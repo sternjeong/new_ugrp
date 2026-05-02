@@ -1,0 +1,8 @@
+{ // MCP 연결 설정을 위한 파일
+  "mcpServers": {
+    "learning-summarizer": {
+      "command": "python3",
+      "args": ["/workspaces/2026-UGRP/mcp-servers/learning_mcp.py"]
+    }
+  }
+}
