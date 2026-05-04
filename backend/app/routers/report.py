@@ -43,7 +43,7 @@ def generate(req: GenerateReportRequest):
         top = career_matches[0]
         report_text = (
             f"**{top['name']}** 방향이 {top['score_pct']}% 매칭됩니다.\n"
-            f"(ANTHROPIC_API_KEY 설정 후 상세 분석이 제공됩니다.)"
+            f"(GEMINI_API_KEY 설정 후 상세 분석이 제공됩니다.)"
         )
 
     s.report_text = report_text

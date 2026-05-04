@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../lib/store'
-import { getQuestions, submitAnswer, getFDV } from '../../lib/api'
+import { getQuestions, submitAnswer, getFDV, getHappinessQuestion } from '../../lib/api'
 import type { Question } from '../../lib/api'
 
 interface Props { onComplete: () => void }
@@ -9,10 +9,12 @@ interface Props { onComplete: () => void }
 export default function Interview({ onComplete }: Props) {
   const { sessionId, setFDV, setPhase } = useStore()
   const [questions, setQuestions] = useState<Question[]>([])
+  const [happinessQ, setHappinessQ] = useState<Question | null>(null)
   const [idx, setIdx] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [fetchingHappiness, setFetchingHappiness] = useState(false)
 
   useEffect(() => {
     setLoading(true)
@@ -27,12 +29,16 @@ export default function Interview({ onComplete }: Props) {
     )
   }
 
-  const q = questions[idx]
-  const isLast = idx === questions.length - 1
-  const progress = ((idx + 1) / questions.length) * 100
+  // 일반 질문이 끝난 뒤 행복 질문 단계인지 여부
+  const isHappinessPhase = idx === questions.length
+  const totalSteps = questions.length + 1  // +1 for happiness question
+  const currentQ: Question | null = isHappinessPhase ? happinessQ : questions[idx]
+  const progress = ((idx + (isHappinessPhase ? 1 : 0)) / totalSteps) * 100
+  const isLast = isHappinessPhase
 
   const toggle = (key: string) => {
-    if (q.multi) {
+    if (!currentQ) return
+    if (currentQ.multi) {
       setSelected(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])
     } else {
       setSelected([key])
@@ -40,15 +46,28 @@ export default function Interview({ onComplete }: Props) {
   }
 
   const handleNext = async () => {
-    if (!sessionId || selected.length === 0) return
+    if (!sessionId || selected.length === 0 || !currentQ) return
     setSubmitting(true)
     try {
-      await submitAnswer(sessionId, q.id, selected)
+      await submitAnswer(sessionId, currentQ.id, selected)
+
       if (isLast) {
+        // 행복 질문까지 완료 → FDV 가져오고 다음 phase로
         const fdvData = await getFDV(sessionId)
         setFDV(fdvData.fdv)
         setPhase(2)
         onComplete()
+      } else if (idx === questions.length - 1) {
+        // 마지막 일반 질문 완료 → 행복 질문 fetch
+        setIdx(i => i + 1)
+        setSelected([])
+        setFetchingHappiness(true)
+        try {
+          const hq = await getHappinessQuestion(sessionId)
+          setHappinessQ(hq)
+        } finally {
+          setFetchingHappiness(false)
+        }
       } else {
         setIdx(i => i + 1)
         setSelected([])
@@ -58,12 +77,27 @@ export default function Interview({ onComplete }: Props) {
     }
   }
 
+  // 행복 질문 로딩 중
+  if (isHappinessPhase && fetchingHappiness) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-3">
+        <div className="text-white/40 text-sm animate-pulse">답변을 바탕으로 마지막 질문을 준비 중...</div>
+        <div className="w-32 h-1 bg-white/8 rounded-full overflow-hidden">
+          <motion.div className="h-full bg-[#c9a97a] rounded-full"
+            animate={{ width: ['0%', '100%', '0%'] }} transition={{ duration: 1.4, repeat: Infinity }} />
+        </div>
+      </div>
+    )
+  }
+
+  if (!currentQ) return null
+
   return (
     <div className="max-w-2xl mx-auto px-6 py-10">
       {/* Progress */}
       <div className="mb-8">
         <div className="flex justify-between text-xs text-white/40 mb-2">
-          <span>질문 {idx + 1} / {questions.length}</span>
+          <span>질문 {Math.min(idx + 1, totalSteps)} / {totalSteps}</span>
           <span>{Math.round(progress)}% 완료</span>
         </div>
         <div className="h-1 bg-white/8 rounded-full overflow-hidden">
@@ -73,22 +107,23 @@ export default function Interview({ onComplete }: Props) {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div key={q.id}
+        <motion.div key={currentQ.id}
           initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.3 }}>
 
           {/* Slot badge */}
-          <span className="text-xs font-semibold tracking-widest text-[#c9a97a]/60 uppercase">
-            Slot {q.slot}
+          <span className={`text-xs font-semibold tracking-widest uppercase
+            ${isHappinessPhase ? 'text-[#2ECC71]/60' : 'text-[#c9a97a]/60'}`}>
+            {isHappinessPhase ? '✦ 마지막 질문 · 나에게 맞춤' : `Slot ${currentQ.slot}`}
           </span>
 
           {/* Question */}
-          <h2 className="text-2xl font-semibold text-white mt-3 leading-snug">{q.text}</h2>
-          <p className="text-white/40 text-sm mt-2">{q.subtext}</p>
+          <h2 className="text-xl font-semibold text-white mt-3 leading-snug">{currentQ.text}</h2>
+          <p className="text-white/40 text-sm mt-2">{currentQ.subtext}</p>
 
           {/* Options */}
           <div className="mt-8 space-y-3">
-            {q.options.map((opt, i) => {
+            {currentQ.options.map((opt, i) => {
               const isSelected = selected.includes(opt.key)
               return (
                 <motion.button key={opt.key}
@@ -120,9 +155,9 @@ export default function Interview({ onComplete }: Props) {
             })}
           </div>
 
-          {/* Next */}
+          {/* Navigation */}
           <div className="mt-8 flex gap-3">
-            {idx > 0 && (
+            {idx > 0 && !isHappinessPhase && (
               <button onClick={() => { setIdx(i => i - 1); setSelected([]) }}
                 className="px-4 py-3 text-sm text-white/40 hover:text-white/70 transition-colors">
                 ← 이전

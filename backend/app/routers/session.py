@@ -16,6 +16,8 @@ class Session:
     answers: list[dict] = field(default_factory=list)
     phase: int = 0  # 0=domain, 1=interview, 2=fdv_review, 4=report
     report_text: str = ""
+    completed_courses: list[str] = field(default_factory=list)
+    experience_activities: list[dict] = field(default_factory=list)
 
 
 def create_session() -> Session:
@@ -30,7 +32,8 @@ def get_session(session_id: str) -> Session | None:
 
 
 def require_session(session_id: str) -> Session:
+    from fastapi import HTTPException
     s = get_session(session_id)
     if s is None:
-        raise KeyError(f"Session {session_id} not found")
+        raise HTTPException(status_code=404, detail=f"Session {session_id} not found (서버가 재시작되었을 수 있습니다)")
     return s

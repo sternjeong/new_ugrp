@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { RadarChart, PolarGrid, PolarAngleAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts'
 import { useStore } from '../../lib/store'
@@ -21,6 +22,8 @@ const FRAMEWORK_LABELS: Record<string, string> = {
 
 export default function FDVViewer({ onComplete }: Props) {
   const { sessionId, fdv, setPhase, setReport } = useStore()
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [genError, setGenError] = useState<string | null>(null)
 
   if (!fdv) return null
 
@@ -59,11 +62,22 @@ export default function FDVViewer({ onComplete }: Props) {
 
   const handleGenerateReport = async () => {
     if (!sessionId) return
-    const apiKeySet = true // Will attempt, gracefully degrade if no key
-    const data = await generateReport(sessionId, apiKeySet)
-    setReport(data)
-    setPhase(4)
-    onComplete()
+    setIsGenerating(true)
+    setGenError(null)
+    try {
+      const data = await generateReport(sessionId, true)
+      setReport(data)
+      setPhase(4)
+      onComplete()
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : '알 수 없는 오류'
+      // axios error
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const detail = (e as any)?.response?.data?.detail
+      setGenError(detail ?? msg)
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   return (
@@ -118,11 +132,20 @@ export default function FDVViewer({ onComplete }: Props) {
           </p>
         </motion.div>
 
+        {genError && (
+          <div className="mt-4 p-4 rounded-xl border border-red-400/30 bg-red-400/5 text-sm text-red-400/80">
+            보고서 생성 중 오류: {genError}
+          </div>
+        )}
+
         <motion.button whileTap={{ scale: 0.97 }}
           onClick={handleGenerateReport}
-          className="w-full mt-6 py-4 px-6 rounded-xl bg-[#c9a97a] text-[#060d18] font-semibold text-sm
-            hover:bg-[#d4b896] transition-colors shadow-[0_0_32px_rgba(201,169,122,0.3)]">
-          진로 분석 보고서 생성하기 →
+          disabled={isGenerating}
+          className={`w-full mt-6 py-4 px-6 rounded-xl font-semibold text-sm transition-colors
+            ${isGenerating
+              ? 'bg-white/10 text-white/30 cursor-not-allowed'
+              : 'bg-[#c9a97a] text-[#060d18] hover:bg-[#d4b896] shadow-[0_0_32px_rgba(201,169,122,0.3)]'}`}>
+          {isGenerating ? '분석 중... (약 10~20초 소요)' : '진로 분석 보고서 생성하기 →'}
         </motion.button>
       </motion.div>
     </div>
