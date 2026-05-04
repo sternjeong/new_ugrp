@@ -1,0 +1,135 @@
+{"department": "Physics", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Physics", "specialization": "생물/", "fields": [], "professors": ["통계물리"]}
+{"department": "Physics", "specialization": "나노/", "fields": [], "professors": ["응용광학", "아토초/펨토초광학"]}
+{"department": "Physics", "specialization": "플라즈마/", "fields": [], "professors": ["가속기물리"]}
+{"department": "Chemistry", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Chemistry", "specialization": "• 물리화학:", "fields": [], "professors": ["이론화학", "전산화학", "분광학", "동력학", "단백질 기능학", "생물리화"]}
+{"department": "Chemistry", "specialization": "• 유기화학:", "fields": [], "professors": ["유기합성", "촉매화학", "분자인지화학", "효소유기화학", "의약화학", "화학"]}
+{"department": "Chemistry", "specialization": "• 무기화학:", "fields": [], "professors": ["재료화학", "생무기화학", "초분자화학", "고체화학", "나노화학", "유기금"]}
+{"department": "Chemistry", "specialization": "• 분석화학:", "fields": [], "professors": ["생분석화학", "질량분석화학", "분광분석화학", "분자구조분석화학", "전"]}
+{"department": "Chemistry", "specialization": "• 고분자화학:", "fields": [], "professors": ["고분자합성", "고분자 물리 및 분석화학", "기능성 고분자", "생체"]}
+{"department": "Chemistry", "specialization": "• 생화학:", "fields": [], "professors": ["바이오센서", "단백질구조학", "효소생화학", "전기생화학", "화학생물학"]}
+{"department": "Chemistry", "specialization": "• 바이오메디컬화학:", "fields": [], "professors": ["의약화학", "분자영상", "융합생명공학", "콤비켐", "의약생명화"]}
+{"department": "Bioscience", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Materials Science and Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Materials Science and Engineering", "specialization": "(Healthcare Technology)", "fields": ["(Energy Technology)", "강병우, 권순호, 김용태, 박규영(JA), 이상민(JA),", "(Information Technology)"], "professors": ["김연수", "오승수", "이준민", "정성준", "정운룡", "한세광"]}
+{"department": "Materials Science and Engineering", "specialization": "분석∙", "fields": [], "professors": ["전산재료과학 및 구조재료기술"]}
+{"department": "Materials Science and Engineering", "specialization": "강윤배(JA), 김형섭(JA), 서동우(JA),", "fields": ["(Analytical·Computational Materials Science & Structural", "Materials Technology)"], "professors": ["이동화", "최시영"]}
+{"department": "Mechanical Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Mechanical Engineering", "specialization": "나노/", "fields": [], "professors": ["마이크로 기계공학"]}
+{"department": "Electrical Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Electrical Engineering", "specialization": "VLSI", "fields": [], "professors": ["설계 자동화 및 최적화 강석형 집적회로 및 양자컴퓨팅 심재윤"]}
+{"department": "Electrical Engineering", "specialization": "Management Systems) 김상우^", "fields": ["제어, 영상처리, 고장진단, BMS(Battery"], "professors": ["차세대 무선 통신 (6G)", "신호처리", "머신러닝 이남윤"]}
+{"department": "Electrical Engineering", "specialization": "Computer Architecture 김예성^ Integrated Circuits and Systems", "fields": ["Next-Generation Edge Intelligence /"], "professors": ["이선규"]}
+{"department": "Electrical Engineering", "specialization": "Nanoscale Photonics & Integrated Manufacturing", "fields": [], "professors": ["노준석 정보통신 및 신호처리 조준호"]}
+{"department": "Electrical Engineering", "specialization": "AI", "fields": [], "professors": ["기반 소자 공정 백록현^ 실시간 강화학습", "로보틱스", "배터리 정보학 한수희"]}
+{"department": "Electrical Engineering", "specialization": "RF/", "fields": [], "professors": ["아날로그 회로"]}
+{"department": "Computer Science", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Chemical Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Chemical Engineering", "specialization": "에너지&", "fields": [], "professors": ["환경"]}
+{"department": "Chemical Engineering", "specialization": "IT", "fields": [], "professors": ["융합공학과"]}
+{"department": "Chemical Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": [], "professors": ["학업 성취도(성적)", "자기소개서", "연구계획서", "영어 성적 등을 통해 지원자의 잠재력과 학업능력을 평가"]}
+{"department": "Chemical Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": ["• 인성 평가: 도전정신, 가치관, 성실성, 열정, 성격 등의 자질을 평가함."], "professors": ["전공구술 면접: 지원자는 학부(또는 석사) 전공에 대한 배경지식을 향후 IT분야와 어떻게 접목시켜"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": ["융합 연구를 할 것인지에 관하여 발표하고, 이를 바탕으로 전공에 대한 기본소양 및 연구계획을 평가함."], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Chemical Engineering", "specialization": "석ᆞ", "fields": [], "professors": ["박사통합"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": ["인성 도전정신, 가치관, 성실성, 열정, 성격 주임교수 평가(10분)"], "professors": ["전공 지식 및 연구실적의 우수성"]}
+{"department": "Chemical Engineering", "specialization": "• IT", "fields": [], "professors": ["융합분야의 연구계획 우수성"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": [], "professors": ["창의력 및 인문학적 상상력"]}
+{"department": "Chemical Engineering", "specialization": "•", "fields": [], "professors": ["융합 사고 능력"]}
+{"department": "Chemical Engineering", "specialization": "(", "fields": ["• 연구실적/연구계획 발표 및 Q&A", "- 석사 및 통합과정: 15분 발표, 15분 Q&A", "- 박사과정: 20분 발표, 20분 Q&A"], "professors": ["박사과정 지원자들은 석사 학위논문"]}
+{"department": "Chemical Engineering", "specialization": "3.", "fields": ["발표를 포함하여 향후 연구계획을 발표함)", "희망지도교수의 승인여부가 기재된 지도의향확인서를 기한 내 제출해야 함.", "(서류평가 합격자 대상 개별 안내)"], "professors": ["전공 분야"]}
+{"department": "Chemical Engineering", "specialization": "Medical Device, Real-time Image & Signal Processing", "fields": ["Systems Neuroscience, Electrophysiology, Brain-Machine Interface, Brain-Computer Interface,", "Cognition"], "professors": ["김철홍"]}
+{"department": "Chemical Engineering", "specialization": "Medical Ultrasound", "fields": [], "professors": ["김형함"]}
+{"department": "Chemical Engineering", "specialization": "Neuroimmunology, Vascular Biology, Ophthalmology", "fields": [], "professors": ["김종신"]}
+{"department": "Chemical Engineering", "specialization": "Bioelectronic Medicine and Digital Healthcare", "fields": [], "professors": ["박성민"]}
+{"department": "Chemical Engineering", "specialization": "IoT/Smart Cities, Healthcare Architecture, Digital Design and Fabrication", "fields": [], "professors": ["박주홍"]}
+{"department": "Chemical Engineering", "specialization": "Advanced Nano Devices, Energy Devices, Optical Devices, IoT Sensor Applications", "fields": [], "professors": ["백창기"]}
+{"department": "Chemical Engineering", "specialization": "Cardiometabolic Disease, Pediatrics", "fields": [], "professors": ["안용주"]}
+{"department": "Chemical Engineering", "specialization": "Autonomous System Hazardous Environment Robotics", "fields": [], "professors": ["유선철"]}
+{"department": "Chemical Engineering", "specialization": "Systems Neuroscience, Social Behavior, Brain-Body Interaction, Electrophysiology", "fields": [], "professors": ["유창현"]}
+{"department": "Chemical Engineering", "specialization": "Computing and Control Engineering", "fields": [], "professors": ["한수희"]}
+{"department": "Chemical Engineering", "specialization": "Analog IC & CAD", "fields": [], "professors": ["김병섭"]}
+{"department": "Chemical Engineering", "specialization": "Intelligent Control and Systems", "fields": [], "professors": ["김상우"]}
+{"department": "Chemical Engineering", "specialization": "Control and Signal Processing", "fields": [], "professors": ["박부견"]}
+{"department": "Chemical Engineering", "specialization": "Biofabrication and Translational Medicine", "fields": [], "professors": ["장진아"]}
+{"department": "Chemical Engineering", "specialization": "3D Flexible Electronic Device & Circuit, 3D Bioprinting & Biofabrication", "fields": [], "professors": ["정성준"]}
+{"department": "Chemical Engineering", "specialization": "Computer Vision", "fields": [], "professors": ["조민수"]}
+{"department": "Chemical Engineering", "specialization": "Haptics and Virtual Reality", "fields": [], "professors": ["최승문"]}
+{"department": "Chemical Engineering", "specialization": "Database and Data Mining", "fields": [], "professors": ["한욱신"]}
+{"department": "Chemical Engineering", "specialization": "Nano Bio THz Photonics", "fields": [], "professors": ["한해욱"]}
+{"department": "Chemical Engineering", "specialization": "VLSI CAD / SoC Design", "fields": [], "professors": ["강석형"]}
+{"department": "Chemical Engineering", "specialization": "Biomedical Engineering", "fields": [], "professors": ["김기훈"]}
+{"department": "Chemical Engineering", "specialization": "Nanoscale Photonics & Integrated Manufacturing", "fields": [], "professors": ["노준석"]}
+{"department": "Chemical Engineering", "specialization": "Computer Architecture, Machine Learning, Efficient AI, HW/SW Co-design", "fields": [], "professors": ["박은혁"]}
+{"department": "Chemical Engineering", "specialization": "Multimedia Networking", "fields": [], "professors": ["서영주"]}
+{"department": "Chemical Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Chemical Engineering", "specialization": "-", "fields": [], "professors": ["학업 성취도(성적)", "자기소개서", "연구계획서", "연구실적물을 통해 학과 심의를 거쳐 합격자 선정"]}
+{"department": "Chemical Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Chemical Engineering", "specialization": "-", "fields": [], "professors": ["학업 성취도 우수성", "제출 자료(자기소개서", "연구계획서", "연구실적물)를 통한 다양한 경험과 연구 참여 경력"]}
+{"department": "Chemical Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Chemical Engineering", "specialization": "-", "fields": [], "professors": ["박사과정의 경우 석사학위(연구)논문 요약 발표 및 평가"]}
+{"department": "Chemical Engineering", "specialization": "-", "fields": [], "professors": ["서류전형에서 우수한 성적을 받은 지원자는 인성 면접으로 선발"]}
+{"department": "Chemical Engineering", "specialization": "-", "fields": [], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Chemical Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Chemical Engineering", "specialization": "석∙", "fields": [], "professors": ["박사통합"]}
+{"department": "Chemical Engineering", "specialization": "석∙", "fields": [], "professors": ["박사통합 및 박사과정은"]}
+{"department": "Environmental Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Environmental Engineering", "specialization": "(1)", "fields": ["최종 합격자 발표^", "- 학업 성취도(전공 및 성적 전체), 자기소개서, 연구계획서, 연구실적물 등 학문적 소양과 대학원 수학(修學)", "- 박사과정 지원자는 사전에 희망지도 교수를 정하여 면담하고, “지도교수 추천서”를 제출하여야 함."], "professors": ["평가 요소 및 평가 기준"]}
+{"department": "Environmental Engineering", "specialization": "-", "fields": [], "professors": ["구술면접 : 지원자의 석사논문과 수행한 연구결과를 발표하고 연구내용 및 전공지식에 대해 평가"]}
+{"department": "Environmental Engineering", "specialization": "-", "fields": [], "professors": ["인성면접 : 학문적 소양", "연구 역량 및 열의 등을 평가"]}
+{"department": "Environmental Engineering", "specialization": "-", "fields": ["- 지도교수 선정(모든 지원자가 대상이 아닐수 있으며, 랩별 절차를 통해 진행됨(랩별 절차가 상이함.))"], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Environmental Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 방법"]}
+{"department": "Environmental Engineering", "specialization": "-", "fields": [], "professors": ["석사과정 및 석‧박사 통합과정: 전공필기시험 또는 인성면접을 통하여 평가"]}
+{"department": "Environmental Engineering", "specialization": "- 박사과정:", "fields": [], "professors": ["구술면접 또는 인성면접을 통하여 평가"]}
+{"department": "Environmental Engineering", "specialization": "석·", "fields": ["- 서류전형에서 우수한 성적을 받은 지원자는 인성 면접으로만 선발할 수 있음."], "professors": ["박사통합"]}
+{"department": "AI Graduate School", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "AI Graduate School", "specialization": "인간-", "fields": ["미디어 AI"], "professors": ["컴퓨터 상호작용", "건강정보학 조은경"]}
+{"department": "AI Graduate School", "specialization": "IoT", "fields": ["데이터 AI"], "professors": ["데이터 분석", "AIoT 서영주"]}
+{"department": "AI Graduate School", "specialization": "AI", "fields": [], "professors": ["시스템", "빅데이터 시스템", "클라우드 컴퓨팅 전명재"]}
+{"department": "AI Graduate School", "specialization": "AI", "fields": [], "professors": ["이론"]}
+{"department": "Advanced Materials Science", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "SMR", "fields": [], "professors": ["및 차세대 원자력 안전/시스템 설계"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "원자력-", "fields": [], "professors": ["인공지능 융합", "원자력 안전을 위한 유지보수", "폐기물관리의"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "원자력-", "fields": [], "professors": ["인문사회 융합"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "(1)", "fields": ["석사, 통합, 박사 10% 5% 25% 40% 20% 100%"], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["대학 전 학년 또는 대학원 전 학년(박사과정) 성적증명서와 연구계획서를 바탕으로 평가"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["전공 및 출신 학과를 고려하여 관련 분야의 기초지식 및 사고능력 평가"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["박사과정 응시자는 석사학위 논문 또는 응시자가 연구한 논문에 대한 주제발표 후", "발표 내"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["수학 능력이 탁월하다고 인정되는 자는 전공구술시험을 면제할 수 있음"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["인성면접을 통해 다 학제간 연구를 위한 소양", "연구 열의 등을 평가"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "-", "fields": [], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "석∙", "fields": [], "professors": ["박사통합"]}
+{"department": "Advanced Nuclear Engineering", "specialization": "석∙", "fields": ["구술 40% 30% 30% 100%", "인성 50% - 50% 100%", "50% 30%", "(화상면접)", "20%", "(화상면접)", "100%"], "professors": ["박사통합"]}
+{"department": "Systems Life Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Systems Life Engineering", "specialization": "(1)", "fields": ["(Bio-Complexity and Theoretical Biology)", "(Nanoscale Bioimaging)", "생체 재료 분야 (Bio-Material)"], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Systems Life Engineering", "specialization": "(2)", "fields": [], "professors": ["평가기준"]}
+{"department": "Systems Life Engineering", "specialization": "(1)", "fields": [], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["서류전형에서 우수한 성적을 받은 지원자는 인성 면접으로 선발"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Systems Life Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Systems Life Engineering", "specialization": "석·", "fields": [], "professors": ["박사통합"]}
+{"department": "Systems Life Engineering", "specialization": "(", "fields": [], "professors": ["통계 및 데이터 분석", "프로그램"]}
+{"department": "Systems Life Engineering", "specialization": "석·", "fields": [], "professors": ["박사통합 과"]}
+{"department": "Systems Life Engineering", "specialization": "2", "fields": [], "professors": ["년이내 박사"]}
+{"department": "Systems Life Engineering", "specialization": "3.", "fields": [], "professors": ["전공 분야"]}
+{"department": "Systems Life Engineering", "specialization": "Risk Management,", "fields": [], "professors": ["보험수리 정광민"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["모든 융합대학원 의과학전공 지원자는 아래 두 트랙 중 하나를 선택해서 지원해야 함"]}
+{"department": "Systems Life Engineering", "specialization": "석∙", "fields": [], "professors": ["박사통합과정"]}
+{"department": "Systems Life Engineering", "specialization": "(1)", "fields": ["(약학, 수의학 전공자 포함)", "(석사과정의 전공은 제한 없음)", "(약학, 수의학 전공자 포함)"], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Systems Life Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Systems Life Engineering", "specialization": "(1)", "fields": ["석사, 통합, 박사 10% 5% 25% 40% 20% 100%"], "professors": ["평가 요소 및 평가 방법"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["대학 전 학년 또는 대학원 전 학년(박사과정) 성적증명서와 연구계획서를 바탕으로 평가"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["전공 및 출신 학과를 고려하여 관련 분야의 기초지식 및 사고능력 평가"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["박사과정 응시자는 석사학위 논문 또는 응시자가 연구한 논문에 대한 주제발표 후", "발표 내"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["수학 능력이 탁월하다고 인정되는 자는 전공구술시험을 면제할 수 있음"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["인성면접을 통해 다 학제간 연구를 위한 소양", "연구 열의 등을 평가"]}
+{"department": "Systems Life Engineering", "specialization": "-", "fields": [], "professors": ["최종합격자는 대학원위원회(대학) 등 최종사정을 통해 선발함"]}
+{"department": "Systems Life Engineering", "specialization": "(2)", "fields": [], "professors": ["평가 기준"]}
+{"department": "Systems Life Engineering", "specialization": "석∙", "fields": [], "professors": ["박사통합"]}
+{"department": "Systems Life Engineering", "specialization": "석∙", "fields": ["구술 40% 30% 30% 100%", "인성 50% - 50% 100%", "50%", "30%", "(화상면접)", "20%", "(화상면접)", "100%"], "professors": ["박사통합"]}
