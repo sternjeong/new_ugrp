@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 mcp-servers/__pycache__/
 backend/.env
+.env

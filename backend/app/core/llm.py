@@ -1,13 +1,14 @@
 """LLM wrapper — provider-agnostic via LiteLLM.
 
 LLM_PROVIDER (env var) 하나로 provider 전환:
-  groq        → groq/llama-3.3-70b-versatile   (기본, 무료)
-  groq_fast   → groq/llama-3.1-8b-instant      (빠른 테스트용)
-  cerebras    → cerebras/llama-3.3-70b          (초고속 무료)
-  ollama      → ollama/qwen2.5:3b               (로컬)
-  ollama_7b   → ollama/qwen2.5:7b-q4_K_M        (로컬 고품질)
-  openrouter  → openrouter/meta-llama/llama-3.3-70b-instruct:free
-  gemini      → gemini/gemini-2.0-flash-lite    (레거시 fallback)
+  groq            → groq/meta-llama/llama-4-scout-17b-16e-instruct  (기본, 10M context)
+  groq_reasoning  → groq/qwen/qwen3-32b                             (추론 특화, 131K context)
+  groq_fast       → groq/llama-3.1-8b-instant                       (빠른 테스트용)
+  cerebras        → cerebras/llama-3.3-70b                          (초고속 무료)
+  ollama          → ollama/qwen2.5:3b                               (로컬)
+  ollama_7b       → ollama/qwen2.5:7b-q4_K_M                       (로컬 고품질)
+  openrouter      → openrouter/meta-llama/llama-4-scout:free
+  gemini          → gemini/gemini-2.0-flash-lite                    (레거시 fallback)
 """
 import os
 import logging
@@ -19,13 +20,14 @@ litellm.drop_params = True  # 미지원 파라미터 자동 무시
 litellm.suppress_debug_info = True
 
 _PROVIDER_MODEL_MAP: dict[str, str] = {
-    "groq":       "groq/llama-3.3-70b-versatile",
-    "groq_fast":  "groq/llama-3.1-8b-instant",
-    "cerebras":   "cerebras/llama-3.3-70b",
-    "ollama":     "ollama/qwen2.5:3b",
-    "ollama_7b":  "ollama/qwen2.5:7b-q4_K_M",
-    "openrouter": "openrouter/meta-llama/llama-3.3-70b-instruct:free",
-    "gemini":     "gemini/gemini-2.0-flash-lite",
+    "groq":           "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+    "groq_reasoning": "groq/qwen/qwen3-32b",
+    "groq_fast":      "groq/llama-3.1-8b-instant",
+    "cerebras":       "cerebras/llama-3.3-70b",
+    "ollama":         "ollama/qwen2.5:3b",
+    "ollama_7b":      "ollama/qwen2.5:7b-q4_K_M",
+    "openrouter":     "openrouter/meta-llama/llama-4-scout:free",
+    "gemini":         "gemini/gemini-2.0-flash-lite",
 }
 
 SYSTEM_PROMPT = """당신은 3분커리의 AI 진로 분석 전문가입니다.
