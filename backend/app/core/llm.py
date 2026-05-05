@@ -1,36 +1,52 @@
-"""Gemini API wrapper for report generation."""
-import os
-from google import genai
-from google.genai import types
-from ..core.fdv_model import FDV
+"""LLM wrapper — provider-agnostic via LiteLLM.
 
-_client: genai.Client | None = None
+LLM_PROVIDER (env var) 하나로 provider 전환:
+  groq        → groq/llama-3.3-70b-versatile   (기본, 무료)
+  groq_fast   → groq/llama-3.1-8b-instant      (빠른 테스트용)
+  cerebras    → cerebras/llama-3.3-70b          (초고속 무료)
+  ollama      → ollama/qwen2.5:3b               (로컬)
+  ollama_7b   → ollama/qwen2.5:7b-q4_K_M        (로컬 고품질)
+  openrouter  → openrouter/meta-llama/llama-3.3-70b-instruct:free
+  gemini      → gemini/gemini-2.0-flash-lite    (레거시 fallback)
+"""
+import os
+import logging
+import litellm
+from .fdv_model import FDV
+
+logger = logging.getLogger(__name__)
+litellm.drop_params = True  # 미지원 파라미터 자동 무시
+litellm.suppress_debug_info = True
+
+_PROVIDER_MODEL_MAP: dict[str, str] = {
+    "groq":       "groq/llama-3.3-70b-versatile",
+    "groq_fast":  "groq/llama-3.1-8b-instant",
+    "cerebras":   "cerebras/llama-3.3-70b",
+    "ollama":     "ollama/qwen2.5:3b",
+    "ollama_7b":  "ollama/qwen2.5:7b-q4_K_M",
+    "openrouter": "openrouter/meta-llama/llama-3.3-70b-instruct:free",
+    "gemini":     "gemini/gemini-2.0-flash-lite",
+}
 
 SYSTEM_PROMPT = """당신은 3분커리의 AI 진로 분석 전문가입니다.
 사용자의 FDV(욕망 벡터) 분석 결과와 매칭 점수를 바탕으로,
 근거 있고 설득력 있는 진로 방향 보고서를 작성합니다.
-구체적인 수치와 차원별 근거를 제시하며, 따뜻하고 명료한 한국어로 작성합니다."""
+구체적인 수치와 차원별 근거를 제시하며, 따뜻하고 명료한 한국어로 작성합니다.
+
+중요: 반드시 한국어로만 작성하세요. 영어·중국어·일어 등 다른 언어를 절대 섞지 마세요."""
 
 
-def _get_client() -> genai.Client:
-    global _client
-    if _client is None:
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
-            raise RuntimeError("GEMINI_API_KEY is not set. Please add it to backend/.env")
-        _client = genai.Client(api_key=api_key)
-    return _client
+def _get_model() -> str:
+    provider = os.environ.get("LLM_PROVIDER", "groq")
+    return _PROVIDER_MODEL_MAP.get(provider, provider)
 
 
-def generate_report(
+def _build_prompt(
     fdv: FDV,
     career_matches: list[dict],
     resource_matches: list[dict],
     domain_selections: list[str],
 ) -> str:
-    """Generate a personalized career report using Gemini."""
-    client = _get_client()
-
     fdv_summary = (
         f"[FDV 욕망 프로파일]\n"
         f"• Maslow: 자아실현 {fdv.maslow['self_actualization']:.2f} / "
@@ -48,21 +64,19 @@ def generate_report(
         f"자율 {fdv.career_anchors['autonomy']:.2f} / "
         f"사회기여 {fdv.career_anchors['social']:.2f}"
     )
-
-    career_summary = "\n".join([
+    career_summary = "\n".join(
         f"• {c['name']} (매칭 {c['score_pct']}%) — {c['market_note']}"
         for c in career_matches[:3]
-    ])
-
-    resource_summary = "\n".join([
+    )
+    resource_summary = "\n".join(
         f"• [{r['type']}] {r['name']} (매칭 {r['score_pct']}%)"
         for r in resource_matches[:5]
-    ])
-
-    prompt = f"""다음 사용자의 진로 분석 결과를 바탕으로 개인화된 보고서를 작성해주세요.
+    )
+    domains_str = ", ".join(domain_selections) if domain_selections else "미선택"
+    return f"""다음 사용자의 진로 분석 결과를 바탕으로 개인화된 보고서를 작성해주세요.
 
 [선택한 관심 도메인]
-{', '.join(domain_selections) if domain_selections else '미선택'}
+{domains_str}
 
 {fdv_summary}
 
@@ -79,15 +93,97 @@ def generate_report(
 4. **지금 바로 시작할 수 있는 것** — 추천 과목/연구실 중 1-2개 집중 소개
 5. **Ikigai 균형 체크** — 4원소 중 보완이 필요한 부분이 있다면 조언
 
-보고서 길이: 약 400-500자 (한국어 기준). 따뜻하고 개인화된 톤으로 작성해주세요.
-"""
+보고서 길이: 약 400-500자 (한국어 기준). 따뜻하고 개인화된 톤으로 작성해주세요."""
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            max_output_tokens=1024,
-        ),
-    )
-    return response.text
+
+def _template_report(
+    fdv: FDV,
+    career_matches: list[dict],
+    resource_matches: list[dict],
+) -> str:
+    """모든 LLM 호출 실패 시 FDV 데이터 기반 템플릿 보고서."""
+    top = career_matches[0] if career_matches else {}
+    second = career_matches[1] if len(career_matches) > 1 else {}
+    third = career_matches[2] if len(career_matches) > 2 else {}
+    top_res = resource_matches[0] if resource_matches else {}
+
+    dominant = max(
+        {
+            "자아실현 지향": fdv.maslow["self_actualization"],
+            "사회기여 지향": fdv.career_anchors["social"],
+            "기술 전문성 지향": fdv.career_anchors["technical"],
+            "자율성 지향": fdv.sdt["autonomy"],
+        }.items(),
+        key=lambda x: x[1],
+    )[0]
+
+    lines = [
+        "**핵심 욕망 프로파일**",
+        f"당신은 {dominant} 성향이 두드러지며, "
+        f"자아실현({fdv.maslow['self_actualization']:.0%})·"
+        f"기술역량({fdv.career_anchors['technical']:.0%})·"
+        f"자율성({fdv.sdt['autonomy']:.0%}) 차원에서 뚜렷한 욕망 벡터를 보입니다.",
+        "",
+        f"**추천 진로 1위: {top.get('name', '—')} ({top.get('score_pct', 0)}% 매칭)**",
+        top.get("description", ""),
+        "",
+    ]
+    if second:
+        lines.append(
+            f"**2위 {second.get('name','')} ({second.get('score_pct',0)}%)** "
+            f"— {second.get('market_note','')}"
+        )
+    if third:
+        lines.append(
+            f"**3위 {third.get('name','')} ({third.get('score_pct',0)}%)** "
+            f"— {third.get('market_note','')}"
+        )
+    if top_res:
+        desc = top_res.get("description", "")[:60]
+        lines += [
+            "",
+            f"**지금 시작할 수 있는 것**: [{top_res.get('type','')}] "
+            f"{top_res.get('name','')} — {desc}…",
+        ]
+    lines += [
+        "",
+        "*(AI 요약 생성 실패 — 템플릿 보고서로 대체되었습니다. "
+        "GROQ_API_KEY를 backend/.env에 설정해 주세요.)*",
+    ]
+    return "\n".join(lines)
+
+
+def generate_report(
+    fdv: FDV,
+    career_matches: list[dict],
+    resource_matches: list[dict],
+    domain_selections: list[str],
+) -> str:
+    """LiteLLM을 통해 보고서를 생성한다. 실패 시 템플릿 fallback."""
+    model = _get_model()
+    prompt = _build_prompt(fdv, career_matches, resource_matches, domain_selections)
+
+    try:
+        response = litellm.completion(
+            model=model,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            max_tokens=1024,
+            temperature=0.7,
+        )
+        text = response.choices[0].message.content
+        if text and text.strip():
+            return text.strip()
+        logger.warning("Empty response from %s", model)
+    except litellm.RateLimitError as e:
+        logger.warning("Rate limit on %s: %s", model, e)
+    except litellm.AuthenticationError as e:
+        logger.error("Auth error on %s (키 확인 필요): %s", model, e)
+    except litellm.BadRequestError as e:
+        logger.error("Bad request to %s: %s", model, e)
+    except Exception as e:
+        logger.error("LLM call failed (%s): %s", model, e)
+
+    return _template_report(fdv, career_matches, resource_matches)

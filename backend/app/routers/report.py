@@ -37,8 +37,8 @@ def generate(req: GenerateReportRequest):
                 resource_matches=resource_matches,
                 domain_selections=domain_labels,
             )
-        except RuntimeError as e:
-            report_text = f"[LLM 보고서 생성 불가: {e}]"
+        except Exception as e:
+            report_text = f"[LLM 보고서 생성 불가: {type(e).__name__}: {e}]"
     else:
         top = career_matches[0]
         report_text = (

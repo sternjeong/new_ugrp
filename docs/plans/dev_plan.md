@@ -1,9 +1,18 @@
 # 3분커리 - 개발 설계 계획서
 
 > 작성일: 2026-05-03  
-> 최종 수정: 2026-05-04  
+> 최종 수정: 2026-05-05  
 > 작성자: 최선우 (w/ Claude Code)  
-> 상태: Draft v5 — MVP 버그픽스 + 입력 흐름 전면 개편
+> 상태: Draft v6 — LLM Provider 추상화 + Groq 개발 환경 구축
+
+### 변경 이력 (v6, 2026-05-05)
+
+| 항목 | 변경 내용 |
+|------|---------|
+| **LLM 레이어 전면 교체** | Gemini SDK 직접 호출 → LiteLLM 기반 provider-agnostic 구조로 전환. `LLM_PROVIDER` 환경변수 하나로 provider 교체 가능 |
+| **Groq API 개발 환경 구축** | Groq 무료 API (llama-3.3-70b-versatile) 를 기본 provider로 채택. Gemini 쿼타 소진 문제 해결 |
+| **500 에러 완전 수정** | Gemini `ClientError`(429)가 `RuntimeError` catch에서 누락돼 500 반환되던 버그 수정. 모든 예외를 잡아 template fallback으로 처리 |
+| **보고서 생성 fallback 강화** | LLM 호출 실패 시 FDV 데이터 기반 템플릿 보고서 자동 반환 — 500 에러 원천 차단 |
 
 ### 변경 이력 (v5, 2026-05-04)
 
@@ -1302,54 +1311,80 @@ Dense SBERT 벡터는 시맨틱 보조 역할로만 사용하며, 직접적인 �
 ## 6. 기술 아키텍처 요약
 
 ```
-Frontend (React/Next.js)
-  ↕ REST API / WebSocket (스트리밍 인터뷰 진행)
+Frontend (React/Vite)
+  ↕ REST API
 Backend (FastAPI / Python)
   ├── Decomposition Service
-  │     └── LLM 서비스 (오픈소스 자체 서빙 — 인터뷰 진행 + FDV 추출)
   │     └── FDV Calculator (21차원 앙상블 벡터 생성)
-  ├── Embedding Engine
+  │     └── Bayesian Updater (답변 → FDV 업데이트)
+  ├── Embedding Engine (Phase B 예정)
   │     └── SBERT (시맨틱 Dense 벡터)
   │     └── Custom Tag Scorer (21개 앵커 문장 기반 프레임워크 벡터)
   ├── Matching Engine
-  │     └── Vector DB (Qdrant 또는 Chroma) — 자원 DB 저장
-  │     └── 코사인 유사도 연산 (프레임워크 벡터 + SBERT 혼합)
+  │     └── 코사인 유사도 연산 (프레임워크 벡터, 현재 in-memory)
+  │     └── Vector DB (Qdrant 또는 Chroma, Phase B 예정)
   ├── Report Generator
-  │     └── LLM 서비스 (차원별 점수 → 자연어 보고서 생성)
+  │     └── LLM 서비스 — LiteLLM 추상화 레이어 (§6.1 참조)
   │     └── Ikigai 검증 모듈
   └── User Profile Store
-        └── PostgreSQL (유저 데이터, FDV 히스토리, 수정 이력)
-        └── Vector DB (유저 FDV 임베딩)
-LLM 서버 (별도)
-  └── 오픈소스 모델 서빙 (vLLM 또는 Ollama) — §6.1 참조
+        └── In-memory (MVP) → PostgreSQL (Phase D)
+LLM 레이어 (backend/app/core/llm.py)
+  └── LiteLLM → provider 라우팅
+        ├── [개발] Groq API (llama-3.3-70b, 무료) ← 현재 기본값
+        ├── [보조] Cerebras API (llama-3.3-70b, 초고속 무료)
+        ├── [프로덕션] OpenRouter (비용 최적화, 다중 모델)
+        └── [fallback] 템플릿 보고서 (LLM 없이 항상 동작 보장)
 ```
 
-**비용 구조 (오픈소스 LLM 전환 후)**:
-- LLM 사용량: per-call API 비용 없음 → GPU 서버 고정 비용으로 전환 (Scalable)
+**비용 구조 (현행 — LiteLLM + Groq 무료 API)**:
+- 개발 단계: Groq 무료 티어 (1,000 req/day, llama-3.3-70b) — **비용 $0**
 - Phase 3 (매칭): LLM 호출 없음, 벡터 연산만 — 핵심 비용 절감 포인트 유지
 - FDV 재사용: 재방문 시 인터뷰 재진행 없으면 LLM 호출 없음
-- 사용자 증가 → LLM 서버 수평 확장으로 대응 (API 종속 없음)
+- 프로덕션 전환 시: `LLM_PROVIDER=openrouter` 한 줄로 교체, 코드 수정 불필요
+- 사용자 증가 → provider 교체 또는 병렬 사용으로 대응 (코드 변경 없음)
 
 ---
 
-### 6.1 오픈소스 LLM 선택 가이드
+### 6.1 LLM 레이어 설계 — LiteLLM Provider 추상화
 
-**선택 기준**: 한국어 성능, 추론 품질, 서빙 효율성, 라이선스
+**핵심 원칙**: `backend/app/core/llm.py`는 LiteLLM을 통해 모든 provider를 동일 인터페이스로 추상화. `LLM_PROVIDER` 환경변수 하나로 코드 변경 없이 provider 전환.
 
-| 모델 | 기관 | 한국어 | 강점 | 비고 |
-|------|------|-------|------|------|
-| **EXAONE 3.5** | LG AI Research | ★★★★★ | 국내 최고 수준 한국어 특화 | 오픈소스, 상업 가능 |
-| **Qwen 2.5** | Alibaba | ★★★★☆ | 강력한 다국어, 코드 능력 | Apache 2.0 |
-| **Llama 3.3 70B** | Meta | ★★★☆☆ | 범용 고성능 | 영어 중심, 한국어 보통 |
-| **Kimi k1.5** | Moonshot AI | ★★★★☆ | 롱 컨텍스트, 다국어 | 접근성 확인 필요 |
-| **Gemma 2 9B** | Google | ★★★☆☆ | 경량, 빠른 서빙 | 한국어 제한적 |
+#### 현행 Provider 구성
 
-**권장 전략**:
-- 인터뷰 진행 (Phase 1): **EXAONE 3.5 7.8B** — 한국어 대화 품질이 핵심
-- 보고서 생성 (Phase 4): **Qwen 2.5 14B** 또는 **Llama 3.3 70B** — 자연어 생성 품질 우선
-- 서빙 프레임워크: **vLLM** (배치 추론, GPU 효율) 또는 **Ollama** (개발 환경)
+| `LLM_PROVIDER` 값 | 실제 모델 | 비용 | 용도 |
+|-------------------|-----------|------|------|
+| `groq` **(기본)** | groq/llama-3.3-70b-versatile | 무료 (1,000 RPD) | 개발 전반 |
+| `groq_fast` | groq/llama-3.1-8b-instant | 무료 (14,400 RPD) | 빠른 테스트 |
+| `cerebras` | cerebras/llama-3.3-70b | 무료 (1M tok/hr) | 속도 최우선 |
+| `openrouter` | llama-3.3-70b-instruct:free | 무료 (rate limit) | 대안 fallback |
+| `gemini` | gemini/gemini-2.0-flash-lite | 무료 (쿼타 한정) | 레거시 |
 
-> 초기 개발 단계에서는 Ollama로 로컬 테스트 → 프로덕션에서 vLLM으로 전환하는 단계적 접근 권장.
+#### 모델 성능 비교 (한국어 기준)
+
+| 모델 | 한국어 | 추론 품질 | 비고 |
+|------|--------|-----------|------|
+| **Llama 3.3 70B** (Groq) | ★★★★★ | ★★★★★ | **현재 기본값** |
+| **Qwen 2.5 72B** (OpenRouter) | ★★★★★ | ★★★★☆ | 한국어 최강 |
+| **DeepSeek R1** (Groq) | ★★★★☆ | ★★★★★ | 추론 특화 |
+| **EXAONE 3.5 7.8B** (자체 서빙) | ★★★★★ | ★★★★☆ | 프로덕션 후보 |
+
+#### Provider 전환 방법
+
+```bash
+# backend/.env 에서 한 줄만 변경
+LLM_PROVIDER=groq        # 개발 (기본)
+LLM_PROVIDER=groq_fast   # 빠른 테스트
+LLM_PROVIDER=cerebras    # 속도 최우선
+LLM_PROVIDER=openrouter  # 프로덕션 전환 시
+```
+
+#### 프로덕션 로드맵
+
+- **개발 단계 (현재)**: Groq 무료 API → 비용 $0
+- **베타 단계**: OpenRouter (pay-per-use, 비용 최소화)
+- **프로덕션**: vLLM 자체 서빙 검토 (EXAONE 3.5 또는 Qwen 2.5, GPU 서버 필요)
+
+> 자체 서빙 전환 시에도 `LLM_PROVIDER=custom_vllm` 한 줄 추가로 대응 가능. 코드 수정 불필요.
 
 ---
 
@@ -1385,7 +1420,7 @@ data/
 | **OQ-2** | 욕망 분해 UX 형태 | ✅ 확정 | 객관식 + 필수 "기타 직접입력" 옵션. 핵심 질문은 3단계 점진적 구체화 방식 |
 | **OQ-3** | FDV 투명성 + Explainability | ✅ 확정 | 투명성 레이어 + 상세 보고서 형태가 1차 목표. 차원별 매칭 근거 + Gap Analysis 포함 |
 | **OQ-4** | 전체 파이프라인 구조 | ✅ 확정 | 인터뷰 → FDV → 커스텀 21차원 벡터 공간 매칭 → 자원 DB(과목·연구실·연구 주제) → 보고서 |
-| **OQ-5** | LLM 모델 선택 | ✅ 확정 | 오픈소스 LLM 자체 서빙 (EXAONE 3.5 / Qwen 2.5 / Llama 3.3). per-call API 비용 제거로 Scalability 확보 |
+| **OQ-5** | LLM 모델 선택 | ✅ 확정 | **개발 단계**: Groq 무료 API (llama-3.3-70b-versatile) + LiteLLM 추상화. **프로덕션**: OpenRouter 또는 자체 서빙(vLLM)으로 전환. `LLM_PROVIDER` 환경변수 하나로 교체 — 코드 수정 불필요. 템플릿 fallback으로 LLM 장애 시에도 서비스 유지 |
 | **OQ-6** | 진로 방향 유형 정의 주체 | ✅ 부분 확정 | 10개 초안 확보. 팀 자체 정의 후 진로 전문가·선배 검증으로 보완. 이후 클러스터링으로 데이터 기반 보완 |
 | **OQ-7** | 인터뷰 시간 제한 | ✅ 확정 | 5분 내외, 10-15문항으로 유연하게 운영 |
 | **OQ-8** | 관심 도메인 트리 확정 | ⏳ 미확정 | L1 6개 초안 확보. L2 세부 영역 목록 및 L3 태그셋은 팀 작업 필요. 학과 구조가 아닌 지식 도메인 분류 체계로 구체화 (학과 비종속 원칙) |
