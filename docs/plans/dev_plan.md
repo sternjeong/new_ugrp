@@ -3,7 +3,18 @@
 > 작성일: 2026-05-03  
 > 최종 수정: 2026-05-05  
 > 작성자: 최선우 (w/ Claude Code)  
-> 상태: Draft v6 — LLM Provider 추상화 + Groq 개발 환경 구축
+> 상태: Draft v7 — 데이터 정제 + POSTECH 학과 기반 Phase 0 재설계
+
+### 변경 이력 (v7, 2026-05-05)
+
+| 항목 | 변경 내용 |
+|------|---------|
+| **curriculum 데이터 정제** | `postech_curriculum_data.jsonl` 전면 재정비: prerequisites 제거, `department` 필드 추가, 멀티과목 분리(7개 → 개별 항목), 연구/캡스톤 과목 18개 학과별 설명 보완 |
+| **courses.jsonl 재정비** | `type`·`prerequisites` 필드 제거, `department` 추가(curriculum과 100% 매칭), 멀티과목 7개 분리로 491 → 499개 |
+| **labs.jsonl 재정비** | `type` 필드 제거, 대학원·특수전공 7개를 학부 학과로 매핑(반도체대학원→반도체공학과, 인공지능대학원→컴퓨터공학과 등), courses와 department 통일 |
+| **백엔드 /interview/courses** | 그룹화 기준을 L2 도메인 → POSTECH 학과(`department` 필드)로 전환. 응답 키 `courses_by_domain` → `courses_by_department` |
+| **Phase 0 수강 과목 UI 전면 재설계** | 6개 임의 그룹 → 12개 POSTECH 학과 아코디언. 학과 선택 UI도 POSTECH 실제 학과명 기반 3열 그리드로 개편. 전체 검색 시 학과 뱃지 표시 |
+| **api.ts 업데이트** | `getCoursesByDomain` → `getCoursesByDepartment`로 함수명·응답타입 변경 |
 
 ### 변경 이력 (v6, 2026-05-05)
 
@@ -20,7 +31,7 @@
 |------|---------|
 | **버그픽스** | 보고서 생성 버튼 무반응 해결 — `try/catch` + 로딩 상태 + 에러 메시지 추가, `require_session` 404 HTTP 에러로 변환 |
 | **Phase 0 재설계** | 입력 단계를 5단계로 재편: 기본정보 → 수강과목 → 관심분야 L1 → L2 → 경험 프로파일 |
-| **수강 과목 선택 UI** | 학과별 토글(아코디언) + 과목 검색 기능 — 491개 POSTECH 과목을 6개 학과 그룹으로 분류 |
+| **수강 과목 선택 UI** | 학과별 토글(아코디언) + 과목 검색 기능 — 499개 POSTECH 과목을 12개 학과로 분류 (v7에서 POSTECH 실제 학과 기준으로 재편) |
 | **경험 프로파일 개편 (Q3)** | 카테고리별 구체적 활동명 자유 입력 + 만족도 슬라이더(1~10) 도입. 만족도 × 카테고리 기본값으로 FDV를 직접 boost |
 | **행복 질문 개인화** | Q10을 정적 목록에서 제거. 9문항 완료 후 세션 FDV의 지배적 차원(challenge/social/technical/autonomy/relatedness/self_actualization)을 분석해 맞춤 질문 동적 생성 |
 | **백엔드 신규 엔드포인트** | `GET /api/interview/courses` — 학과별 과목 목록, `GET /api/interview/happiness-question/{session_id}` — 개인화 행복 질문 |

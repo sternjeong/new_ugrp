@@ -269,17 +269,17 @@ def submit_ucp(req: UCPRequest):
 
 @router.get("/courses")
 def get_courses():
-    """과목 목록을 L2 도메인 기준으로 그룹화해서 반환."""
+    """과목 목록을 POSTECH 학과 기준으로 그룹화해서 반환."""
     from ..core.data_loader import get_resources
     resources = get_resources()
     grouped: dict[str, list[dict]] = {}
     for r in resources:
-        if r.get("type") != "course":
+        # labs는 제외하고 courses만 (id가 COURSE_ 로 시작하는 것)
+        if not r.get("id", "").startswith("COURSE_"):
             continue
-        domains = r.get("l2_domains", [])
-        primary = domains[0] if domains else "etc"
-        grouped.setdefault(primary, []).append({"id": r["id"], "name": r["name"]})
-    return {"courses_by_domain": grouped}
+        dept = r.get("department") or "기타"
+        grouped.setdefault(dept, []).append({"id": r["id"], "name": r["name"]})
+    return {"courses_by_department": grouped}
 
 
 # 행복 질문 개인화 데이터

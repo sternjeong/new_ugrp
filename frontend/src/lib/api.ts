@@ -52,8 +52,8 @@ export const startSession = () =>
 export const getDomains = () =>
   api.get<{ domains: Record<string, unknown> }>('/domains').then(r => r.data)
 
-export const getCoursesByDomain = () =>
-  api.get<{ courses_by_domain: Record<string, { id: string; name: string }[]> }>('/interview/courses').then(r => r.data)
+export const getCoursesByDepartment = () =>
+  api.get<{ courses_by_department: Record<string, { id: string; name: string }[]> }>('/interview/courses').then(r => r.data)
 
 export const submitDomainSelect = (session_id: string, l1_keys: string[], l2_keys: string[], dept_key = 'none') =>
   api.post('/interview/domain-select', { session_id, l1_keys, l2_keys, dept_key }).then(r => r.data)

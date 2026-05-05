@@ -5,6 +5,13 @@ from .data_loader import get_resources
 from ..data.career_types import CAREER_TYPES
 
 
+def _infer_type(resource_id: str) -> str:
+    """id 접두어로 리소스 타입을 파생 (type 필드 제거 대응)."""
+    if resource_id.startswith("LAB_"):
+        return "lab"
+    return "course"
+
+
 def match_resources(fdv: FDV, top_k: int = 5) -> list[dict]:
     """Return top-k resources ranked by cosine similarity with FDV."""
     resources = get_resources()
@@ -15,7 +22,7 @@ def match_resources(fdv: FDV, top_k: int = 5) -> list[dict]:
         score = cosine_sim(fdv_vec, res_vec)
         results.append({
             "id": resource["id"],
-            "type": resource["type"],
+            "type": resource.get("type") or _infer_type(resource["id"]),
             "name": resource["name"],
             "description": resource["description"],
             "l2_domains": resource.get("l2_domains", []),

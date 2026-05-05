@@ -1,51 +1,36 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../../lib/store'
-import { submitDomainSelect, submitUCP, getCoursesByDomain } from '../../lib/api'
+import { submitDomainSelect, submitUCP, getCoursesByDepartment } from '../../lib/api'
 import type { ExperienceActivity } from '../../lib/api'
 
-// ── 정적 데이터 ───────────────────────────────────────────────────────────────
+// ── POSTECH 학과 정의 ────────────────────────────────────────────────────────
 
-const DEPT_OPTIONS = [
-  { key: 'cs_sw', label: '컴퓨터 / 소프트웨어' },
-  { key: 'electronics', label: '전자 / 전기' },
-  { key: 'math_physics', label: '수학 / 물리 / 기초과학' },
-  { key: 'bio_health', label: '생명 / 바이오' },
-  { key: 'chem_mat', label: '화학 / 신소재' },
-  { key: 'social_hum', label: '인문 / 사회 / 융합' },
-  { key: 'none', label: '없음 / 답하고 싶지 않음' },
+const POSTECH_DEPTS = [
+  { key: '수학과',         label: '수학과',         icon: '∑',  color: '#9B59B6' },
+  { key: '물리학과',       label: '물리학과',        icon: '⚛',  color: '#8E44AD' },
+  { key: '화학과',         label: '화학과',          icon: '⚗',  color: '#E74C3C' },
+  { key: '생명과학과',     label: '생명과학과',      icon: '🧬', color: '#2ECC71' },
+  { key: '신소재공학과',   label: '신소재공학과',    icon: '🔬', color: '#1ABC9C' },
+  { key: '기계공학과',     label: '기계공학과',      icon: '⚙',  color: '#F39C12' },
+  { key: '산업경영공학과', label: '산업경영공학과',  icon: '📊', color: '#E67E22' },
+  { key: '전자전기공학과', label: '전자전기공학과',  icon: '⚡', color: '#F7A94F' },
+  { key: '컴퓨터공학과',   label: '컴퓨터공학과',    icon: '💻', color: '#4F8EF7' },
+  { key: '화학공학과',     label: '화학공학과',      icon: '🏭', color: '#E74C3C' },
+  { key: 'IT융합공학과',   label: 'IT융합공학과',    icon: '🔗', color: '#16A085' },
+  { key: '반도체공학과',   label: '반도체공학과',    icon: '🖥', color: '#2980B9' },
+]
+
+// profile step 학과 선택 옵션 (POSTECH 학과 + 기타)
+const DEPT_PROFILE_OPTIONS = [
+  ...POSTECH_DEPTS,
+  { key: 'none', label: '없음 / 미정', icon: '—', color: '#666' },
 ]
 
 const YEAR_OPTIONS = [
   { value: 1, label: '1학년' }, { value: 2, label: '2학년' },
   { value: 3, label: '3학년' }, { value: 4, label: '4학년 이상' },
   { value: 5, label: '대학원' },
-]
-
-// L2 도메인 → 한글 학과 레이블 매핑 (과목 화면에서 사용)
-const L2_TO_DEPT: Record<string, string> = {
-  ml_ai: 'AI / 머신러닝',   systems: '시스템 / 보안',   data: '데이터 / 통계',
-  sw_eng: 'SW 공학 / HCI',  theory_cs: 'CS 이론 / 수학',
-  semiconductor: '반도체',   embedded: '임베디드 / 로보틱스', signal: '신호처리 / 통신',
-  power: '전력 / 에너지',
-  pure_math: '순수수학',     theo_physics: '이론물리',   comp_sci_math: '계산과학',
-  stats_prob: '통계 / 확률',
-  mol_cell: '분자 / 세포생물', sys_bio: '시스템 생물',   med_eng: '의공학',
-  neuro: '신경과학',          comp_bio: '컴퓨테이셔널 바이오',
-  organic_chem: '유기 / 무기화학', materials: '신소재 / 나노', energy_env: '에너지 소재',
-  polymer: '고분자',
-  sci_policy: '과학기술정책', econ_data: '경제 / 데이터경제', edu_edtech: '교육 / EdTech',
-  psych_behav: '심리 / 행동과학', ethics_sts: '윤리 / STS',
-}
-
-// 학과 그룹: 과목 화면에서 버튼 순서 정의
-const COURSE_DEPT_GROUPS = [
-  { key: 'cs', label: 'CS / AI / 데이터', icon: '🤖', l2s: ['ml_ai','systems','data','sw_eng','theory_cs'] },
-  { key: 'ee', label: '전자 / 하드웨어',  icon: '⚡', l2s: ['semiconductor','embedded','signal','power'] },
-  { key: 'math', label: '수학 / 물리',    icon: '∞',  l2s: ['pure_math','theo_physics','comp_sci_math','stats_prob'] },
-  { key: 'bio', label: '생명 / 바이오',   icon: '🧬', l2s: ['mol_cell','sys_bio','med_eng','neuro','comp_bio'] },
-  { key: 'chem', label: '화학 / 소재',    icon: '⚗️', l2s: ['organic_chem','materials','energy_env','polymer'] },
-  { key: 'social', label: '인문 / 사회',  icon: '🌐', l2s: ['sci_policy','econ_data','edu_edtech','psych_behav','ethics_sts'] },
 ]
 
 const L1_DATA = [
@@ -99,8 +84,8 @@ export default function DomainSelector({ onComplete }: Props) {
   const [year, setYear] = useState(2)
 
   // courses step
-  const [coursesByDomain, setCoursesByDomain] = useState<Record<string, { id: string; name: string }[]>>({})
-  const [openDeptGroup, setOpenDeptGroup] = useState<string | null>(null)
+  const [coursesByDept, setCoursesByDept] = useState<Record<string, { id: string; name: string }[]>>({})
+  const [openDept, setOpenDept] = useState<string | null>(null)
   const [selectedCourses, setSelectedCourses] = useState<string[]>([])
   const [courseSearch, setCourseSearch] = useState('')
 
@@ -113,38 +98,38 @@ export default function DomainSelector({ onComplete }: Props) {
     Object.fromEntries(EXP_CATEGORIES.map(c => [c.key, []]))
   )
   const [nextId, setNextId] = useState(0)
-
   const [loading, setLoading] = useState(false)
 
-  // 과목 데이터 fetch
   useEffect(() => {
-    getCoursesByDomain().then(d => setCoursesByDomain(d.courses_by_domain)).catch(() => {})
+    getCoursesByDepartment()
+      .then((d: { courses_by_department: Record<string, { id: string; name: string }[]> }) =>
+        setCoursesByDept(d.courses_by_department))
+      .catch(() => {})
   }, [])
 
   // ── courses step helpers ────────────────────────────────────────────────────
 
-  const toggleCourse = (id: string) => {
-    setSelectedCourses(prev =>
-      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
-    )
+  const toggleCourse = (id: string) =>
+    setSelectedCourses(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id])
+
+  const getDeptCourses = (deptKey: string) => {
+    const list = coursesByDept[deptKey] ?? []
+    if (!courseSearch) return list
+    return list.filter(c => c.name.toLowerCase().includes(courseSearch.toLowerCase()))
   }
 
-  const getGroupCourses = (group: typeof COURSE_DEPT_GROUPS[0]) => {
-    const all: { id: string; name: string; l2: string }[] = []
-    for (const l2 of group.l2s) {
-      for (const c of (coursesByDomain[l2] ?? [])) {
-        if (!courseSearch || c.name.toLowerCase().includes(courseSearch.toLowerCase())) {
-          all.push({ ...c, l2 })
-        }
-      }
-    }
-    return all
-  }
+  // 검색어가 있을 때 모든 학과에서 결과 모음
+  const searchResults = courseSearch
+    ? Object.entries(coursesByDept).flatMap(([dept, courses]) =>
+        courses
+          .filter(c => c.name.toLowerCase().includes(courseSearch.toLowerCase()))
+          .map(c => ({ ...c, dept }))
+      )
+    : []
 
   // ── l1/l2 helpers ──────────────────────────────────────────────────────────
 
   const activeL1 = L1_DATA.filter(l => selL1.includes(l.key))
-  const allL2 = activeL1.flatMap(l => l.l2)
 
   const toggleL1 = (key: string) => {
     if (selL1.includes(key)) {
@@ -161,29 +146,18 @@ export default function DomainSelector({ onComplete }: Props) {
     else if (selL2.length < 6) setSelL2([...selL2, key])
   }
 
-  // ── experiences step helpers ───────────────────────────────────────────────
+  // ── experiences helpers ───────────────────────────────────────────────────
 
   const addActivity = (catKey: string) => {
-    setActivityMap(prev => ({
-      ...prev,
-      [catKey]: [...prev[catKey], { id: nextId, name: '', satisfaction: 5 }],
-    }))
+    setActivityMap(prev => ({ ...prev, [catKey]: [...prev[catKey], { id: nextId, name: '', satisfaction: 5 }] }))
     setNextId(n => n + 1)
   }
 
-  const removeActivity = (catKey: string, id: number) => {
-    setActivityMap(prev => ({
-      ...prev,
-      [catKey]: prev[catKey].filter(a => a.id !== id),
-    }))
-  }
+  const removeActivity = (catKey: string, id: number) =>
+    setActivityMap(prev => ({ ...prev, [catKey]: prev[catKey].filter(a => a.id !== id) }))
 
-  const updateActivity = (catKey: string, id: number, patch: Partial<ActivityEntry>) => {
-    setActivityMap(prev => ({
-      ...prev,
-      [catKey]: prev[catKey].map(a => a.id === id ? { ...a, ...patch } : a),
-    }))
-  }
+  const updateActivity = (catKey: string, id: number, patch: Partial<ActivityEntry>) =>
+    setActivityMap(prev => ({ ...prev, [catKey]: prev[catKey].map(a => a.id === id ? { ...a, ...patch } : a) }))
 
   const allActivities: ExperienceActivity[] = Object.entries(activityMap).flatMap(([cat, entries]) =>
     entries.filter(e => e.name.trim()).map(e => ({ category: cat, name: e.name.trim(), satisfaction: e.satisfaction }))
@@ -223,10 +197,18 @@ export default function DomainSelector({ onComplete }: Props) {
 
             <div className="mt-8">
               <p className="text-sm text-white/60 mb-3">현재 소속 전공 / 학과</p>
-              <div className="grid grid-cols-2 gap-2">
-                {DEPT_OPTIONS.map(d => (
-                  <ChipCard key={d.key} label={d.label} selected={deptKey === d.key}
-                    onClick={() => setLocalDeptKey(d.key)} />
+              <div className="grid grid-cols-3 gap-2">
+                {DEPT_PROFILE_OPTIONS.map(d => (
+                  <button
+                    key={d.key}
+                    onClick={() => setLocalDeptKey(d.key)}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm text-left transition-all
+                      ${deptKey === d.key
+                        ? 'border-[#c9a97a]/50 bg-[#c9a97a]/10 text-[#c9a97a]'
+                        : 'border-white/8 bg-white/3 text-white/60 hover:border-white/20 hover:text-white/80'}`}>
+                    <span className="text-base leading-none w-5 text-center flex-shrink-0">{d.icon}</span>
+                    <span className="leading-tight">{d.label}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -264,68 +246,79 @@ export default function DomainSelector({ onComplete }: Props) {
               className="mt-6 w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#c9a97a]/40"
             />
 
-            {/* 선택된 개수 */}
             {selectedCourses.length > 0 && (
               <p className="mt-2 text-xs text-[#c9a97a]/70">{selectedCourses.length}개 선택됨</p>
             )}
 
-            {/* 학과 토글 그룹 */}
-            <div className="mt-4 space-y-2">
-              {COURSE_DEPT_GROUPS.map(group => {
-                const courses = getGroupCourses(group)
-                const isOpen = openDeptGroup === group.key
-                const selectedInGroup = courses.filter(c => selectedCourses.includes(c.id)).length
-                return (
-                  <div key={group.key} className="rounded-2xl border border-white/8 overflow-hidden">
-                    {/* 학과 버튼 */}
-                    <button
-                      onClick={() => setOpenDeptGroup(isOpen ? null : group.key)}
-                      className="w-full flex items-center justify-between px-5 py-3.5 bg-white/3 hover:bg-white/5 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <span className="text-lg">{group.icon}</span>
-                        <span className="text-sm font-medium text-white/80">{group.label}</span>
-                        {selectedInGroup > 0 && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-[#c9a97a]/20 text-[#c9a97a]">
-                            {selectedInGroup}개 선택
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-white/30 text-sm">{isOpen ? '▲' : '▼'}</span>
-                    </button>
+            {/* 검색 결과 (전체 학과) */}
+            {courseSearch && (
+              <div className="mt-3 rounded-2xl border border-white/8 overflow-hidden">
+                <div className="px-4 py-3 max-h-72 overflow-y-auto space-y-1">
+                  {searchResults.length === 0 && (
+                    <p className="text-xs text-white/30 py-2">검색 결과가 없습니다.</p>
+                  )}
+                  {searchResults.map(c => (
+                    <CourseButton
+                      key={c.id} id={c.id} name={c.name}
+                      badge={c.dept}
+                      selected={selectedCourses.includes(c.id)}
+                      onToggle={toggleCourse}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
-                    {/* 과목 목록 (토글) */}
-                    <AnimatePresence>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden">
-                          <div className="px-4 py-3 grid grid-cols-1 gap-1 max-h-64 overflow-y-auto">
-                            {courses.length === 0 && (
-                              <p className="text-xs text-white/30 py-2">검색 결과가 없습니다.</p>
-                            )}
-                            {courses.map(c => (
-                              <button key={c.id}
-                                onClick={() => toggleCourse(c.id)}
-                                className={`text-left text-sm px-3 py-2 rounded-lg transition-all
-                                  ${selectedCourses.includes(c.id)
-                                    ? 'bg-[#c9a97a]/15 text-[#c9a97a] border border-[#c9a97a]/30'
-                                    : 'text-white/60 hover:bg-white/5 hover:text-white/80'}`}>
-                                {selectedCourses.includes(c.id) && <span className="mr-1.5">✓</span>}
-                                {c.name}
-                                <span className="ml-1.5 text-xs text-white/25">{L2_TO_DEPT[c.l2]}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )
-              })}
-            </div>
+            {/* 학과별 아코디언 (검색 없을 때) */}
+            {!courseSearch && (
+              <div className="mt-4 space-y-2">
+                {POSTECH_DEPTS.map(dept => {
+                  const courses = getDeptCourses(dept.key)
+                  const isOpen = openDept === dept.key
+                  const selectedCount = courses.filter(c => selectedCourses.includes(c.id)).length
+                  return (
+                    <div key={dept.key} className="rounded-2xl border border-white/8 overflow-hidden">
+                      <button
+                        onClick={() => setOpenDept(isOpen ? null : dept.key)}
+                        className="w-full flex items-center justify-between px-5 py-3.5 bg-white/3 hover:bg-white/5 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg w-6 text-center">{dept.icon}</span>
+                          <span className="text-sm font-medium text-white/80">{dept.label}</span>
+                          <span className="text-xs text-white/25">{courses.length}개</span>
+                          {selectedCount > 0 && (
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-[#c9a97a]/20 text-[#c9a97a]">
+                              {selectedCount}개 선택
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-white/30 text-sm">{isOpen ? '▲' : '▼'}</span>
+                      </button>
+
+                      <AnimatePresence>
+                        {isOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden">
+                            <div className="px-4 py-3 max-h-72 overflow-y-auto space-y-1">
+                              {courses.map(c => (
+                                <CourseButton
+                                  key={c.id} id={c.id} name={c.name}
+                                  selected={selectedCourses.includes(c.id)}
+                                  onToggle={toggleCourse}
+                                />
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
 
             <div className="flex gap-3 mt-8">
               <BackBtn onClick={() => setStep('profile')} />
@@ -423,17 +416,13 @@ export default function DomainSelector({ onComplete }: Props) {
                   <div className="space-y-3">
                     {activityMap[cat.key].map(entry => (
                       <div key={entry.id} className="flex items-center gap-3">
-                        {/* 활동명 입력 */}
                         <input
-                          type="text"
-                          maxLength={60}
+                          type="text" maxLength={60}
                           placeholder="활동 이름 (예: 졸업 논문 프로젝트)"
                           value={entry.name}
                           onChange={e => updateActivity(cat.key, entry.id, { name: e.target.value })}
                           className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#c9a97a]/40"
                         />
-
-                        {/* 만족도 슬라이더 */}
                         <div className="flex flex-col items-center gap-0.5 min-w-[80px]">
                           <span className="text-[10px] text-white/30">만족도</span>
                           <input
@@ -448,8 +437,6 @@ export default function DomainSelector({ onComplete }: Props) {
                             <span className="text-[9px] text-white/25">높음</span>
                           </div>
                         </div>
-
-                        {/* 삭제 */}
                         <button onClick={() => removeActivity(cat.key, entry.id)}
                           className="text-white/20 hover:text-red-400/60 transition-colors text-lg leading-none">
                           ×
@@ -483,6 +470,25 @@ function StepHeader({ badge, title, sub }: { badge: string; title: string; sub: 
       <h2 className="text-2xl font-semibold text-white mt-2 leading-snug">{title}</h2>
       <p className="text-white/50 text-sm mt-2">{sub}</p>
     </div>
+  )
+}
+
+function CourseButton({ id, name, badge, selected, onToggle }: {
+  id: string; name: string; badge?: string; selected: boolean; onToggle: (id: string) => void
+}) {
+  return (
+    <button
+      onClick={() => onToggle(id)}
+      className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-all flex items-center justify-between gap-2
+        ${selected
+          ? 'bg-[#c9a97a]/15 text-[#c9a97a] border border-[#c9a97a]/30'
+          : 'text-white/60 hover:bg-white/5 hover:text-white/80 border border-transparent'}`}>
+      <span className="flex items-center gap-1.5 min-w-0">
+        {selected && <span className="flex-shrink-0">✓</span>}
+        <span className="truncate">{name}</span>
+      </span>
+      {badge && <span className="text-xs text-white/25 flex-shrink-0">{badge}</span>}
+    </button>
   )
 }
 
