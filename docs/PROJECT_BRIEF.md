@@ -1,81 +1,55 @@
----
-description: 3분커리 프로젝트 컨텍스트 — 모든 AI 어시스턴트 대화에 자동 포함 (Continue rules + CLAUDE.md 공통)
----
+# 프로젝트 요약
 
-# 3분커리 — 프로젝트 요약 (AI 어시스턴트 컨텍스트)
+## 목적과 대상
 
-> 단일 소스: `docs/PROJECT_BRIEF.md` → `.continue/rules/project-brief.md` (심링크)로 Continue에 자동 주입
-> 상세 내용은 `docs/plans/plan_*.md` 분할 파일을 참고하세요.
+이 프로젝트는 진로를 고민하며 연구참여·수업·교내 활동을 탐색하는 POSTECH 1~3학년 학생에게서 개인 선택 지향 프로필(FDV)을 구성한다. 현재 팀 분업상 이 저장소의 핵심 책임은 **사용자 입력에서 FDV를 얻어 추천 단계에 전달할 수 있는 구조로 만드는 것**이다. 교내 자원 데이터와 FDV를 비교해 추천하는 로직은 현재 구현 범위가 아니다.
 
-## 프로젝트 정체성
+## FDV 정의
 
-**3분커리 (3-min Curri)** — POSTECH 학생 맞춤형 AI 진로·학술 추천 플랫폼  
-목표: "개인이 진정으로 행복한 일을 찾도록 돕는 AI 진로 설계 파트너"  
-상태: MVP 개발 중 (Phase A 진행, 2026 UGRP 프로젝트)
+FDV는 단일 유형이나 하나의 긴 벡터가 아니다. 비교 가능한 공통 측정과 개인 맥락을 다음처럼 분리한 프로필이다.
 
-## 기술 스택
+| 영역 | 역할 |
+|---|---|
+| `value_profile` | PVQ-RR 기반 Schwartz 19가치 우선순위 |
+| `interest_profile` | 관심 분야와 대상 |
+| `contextual_value_profile` | 현재 고민에서 활성화·충돌하는 가치 |
+| `experience_preferences` | 몰입과 만족을 만드는 과업·환경·관계·보상 조건 |
+| `personal_context` | 사용자의 언어로 보존한 개인 의미와 서사 |
+| `decision_context` | 현재 선택지와 시간·학업·접근성 등의 제약 |
+| `evidence`, `unresolved` | 경험 근거, 확인 상태, 상충하거나 미분류된 정보 |
 
-| 레이어 | 기술 |
-|--------|------|
-| Backend | Python 3.14 + FastAPI + LiteLLM |
-| LLM | Groq API (Llama 4 Scout, 기본) / OpenRouter (대용량 context) |
-| Frontend | React + Vite |
-| 데이터 | POSTECH 과목 491개 + 연구실 JSONL DB |
-| 배포 환경 | GitHub Codespaces |
+Schwartz 19가치는 공통 가치 기반이지만 흥미, 역량, 현실 제약, 행복과 몰입 전체를 대체하지 않는다. 설문 점수는 대화나 LLM 추론으로 보정하지 않는다. 대화는 가치가 어떤 조건에서 발현되는지와 사용자가 어떤 경험을 선호하는지를 별도 필드에 기록한다.
 
-## 핵심 개념 — FDV (Fundamental Desire Vector)
+## 사용자 흐름
 
-4개 심리학 프레임워크를 앙상블해 21차원 벡터로 욕망을 수치화:
-- **Maslow** 4차원: self_actualization, esteem, belonging, safety
-- **RIASEC** 6차원: R, I, A, S, E, C
-- **SDT** 3차원: autonomy, competence, relatedness
-- **Career Anchors** 8차원: technical, managerial, autonomy, security, entrepreneurial, social, challenge, lifestyle
-- Ikigai = 검증 레이어 (passion/profession/mission/vocation)
+1. 확정된 PVQ-RR 형식으로 57문항에 응답한다.
+2. 현재 상황, 고민, 선택지와 제약을 입력한다.
+3. 첫 경험은 중립적으로 묻고, 이후 가치 우선순위·가치 간 긴장·근거 공백·반례에 따라 한 번에 하나의 질문을 제시한다.
+4. 답변에서 사실, 선호, 조건, 반례를 원자 단위 근거로 추출한다.
+5. 모델의 후보 해석과 사용자 확인 상태를 분리한다.
+6. 확인된 가치 맥락과 경험 선호를 FDV에 반영한다.
 
-**UCP** (User Capability Profile) = 역량 벡터 (~30차원, L2 도메인 기반)  
-매칭 공식: `score = α×FDV_sim + β×UCP_leverage + γ×SBERT_sim` (α=0.60, β=0.20, γ=0.20)
+## 현재 구현 경계
 
-## 시스템 파이프라인
+완료된 기반:
 
-```
-관심도메인 선택(L1→L2) → 인터뷰 10-15문항 → FDV 계산(베이지안)
-  → FDV 시각화 + 유저 보정 → 21차원 벡터 매칭 → Explainability 보고서
-```
+- 영어·한국어 남성형·여성형 4개 원본에서 228문항 카탈로그 재생성
+- 57개 응답 검증과 19가치 raw·MRAT·centered 점수 계산
+- 원본 해시, 문항 순서와 채점 재현성 테스트
 
-## 주요 파일 구조
+아직 구현되지 않은 기능:
 
-```
-backend/
-  app/core/llm.py        — LiteLLM provider 추상화 (LLM_PROVIDER 환경변수)
-  app/core/fdv_model.py  — FDV 데이터 모델
-  app/core/bayesian.py   — 베이지안 FDV 업데이트
-  app/core/matching.py   — 코사인 유사도 매칭 엔진
-  app/routers/           — interview / report / session 엔드포인트
-data/processed/postech/  — courses.jsonl / labs.jsonl (FDV 프로파일 포함)
-docs/plans/              — dev_plan.md (원본) + plan_*.md (분할본)
-```
+- 현재 웹 UI와 HTTP API
+- 사용자 세션, 동의, 저장과 삭제 흐름
+- 상황·고민 입력 및 적응형 경험 대화
+- FDV 전체 스키마 저장과 추천팀 전달 계약
+- 자원 측 경험 속성 수집과 매칭
 
-## LLM Provider 전략
+## 작업 기준
 
-| 용도 | Provider | 모델 | 한계 |
-|------|----------|------|------|
-| 일반 코딩/질의 | Groq | Llama 4 Scout 17B | TPM 6K/min |
-| 대용량 문서 첨부 | OpenRouter | Qwen3 235B / Coder 480B | 요청수 200/day |
-| 프로덕션 보고서 | LiteLLM → Groq/OpenRouter | env로 교체 | — |
+- 설계 SSOT: `docs/research/fdv-setting-design.md`
+- 측정 구현 계획: `docs/plans/2026-09-06-fdv-measurement.md`
+- Schwartz 원본·메모: `docs/references/schwartz/`
+- 이전 버전: `legacy/v1-21d-prototype/`의 참고용 아카이브
 
-> **주의**: `@file plan_pipeline.md` (50KB) 등 대용량 파일 첨부 시 반드시 OpenRouter 모델 선택
-
-## 현재 개발 단계 (Phase A)
-
-- 핵심 FDV 엔진 (베이지안 업데이트) — 구현 완료
-- 인터뷰 API (5단계 Phase 0 + 10문항) — 구현 완료
-- 보고서 생성 LLM API — 구현 완료 (LiteLLM fallback 포함)
-- 데이터: courses.jsonl 491개, labs.jsonl 구축 완료
-- **미완**: 관심 도메인 L2 트리 확정, 행복 질문 슬롯, 캐릭터 인터뷰 UI
-
-## 코딩 컨벤션
-
-- 한국어 주석/설명, 영어 코드 식별자
-- LLM 레이어: `backend/app/core/llm.py` — `LLM_PROVIDER` 환경변수로 provider 교체
-- 보안: API 키는 `.env`에만, 절대 코드에 하드코딩 금지
-- 새 엔드포인트는 `backend/app/routers/` 아래 라우터 파일에 추가
+현재 코드나 문서는 legacy 모듈에 의존하지 않는다. 과거 21차원 자원 점수를 Schwartz 19가치로 자동 변환하지 않는다.

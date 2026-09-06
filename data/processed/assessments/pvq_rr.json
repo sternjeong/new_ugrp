@@ -1,0 +1,1295 @@
+{
+  "schema_version": "pvq-catalog-v1",
+  "use_status": "internal_review",
+  "text_policy": "배치 공백만 정규화; 떠 있는 머리글 제외; 원문 오탈자 보존",
+  "forms": [
+    {
+      "id": "pvq-rr-en-male",
+      "language": "en",
+      "portrait_form": "male",
+      "source_path": "docs/references/schwartz/pvq-rr-en.docx",
+      "source_sha256": "12cc29890d4576dcae7b1b963988b9af0018d5fae4c9964feb2685f910680235",
+      "source_title": "PVQ-RR Male",
+      "instructions": "Here we briefly describe different people. Please read each description and think about how much that person is or is not like you. Put an X in the box to the right that shows how much the person described is like you.",
+      "response_options": [
+        {
+          "value": 1,
+          "label": "Not like me at all"
+        },
+        {
+          "value": 2,
+          "label": "Not like me"
+        },
+        {
+          "value": 3,
+          "label": "A little like me"
+        },
+        {
+          "value": 4,
+          "label": "Moder-ately like me"
+        },
+        {
+          "value": 5,
+          "label": "Like me"
+        },
+        {
+          "value": 6,
+          "label": "Very much like me"
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "source_text": "It is important to him to form his views independently.",
+          "text": "It is important to him to form his views independently."
+        },
+        {
+          "id": 2,
+          "source_text": "It is important to him that his country is secure and stable.",
+          "text": "It is important to him that his country is secure and stable."
+        },
+        {
+          "id": 3,
+          "source_text": "It is important to him to have a good time.",
+          "text": "It is important to him to have a good time."
+        },
+        {
+          "id": 4,
+          "source_text": "It is important to him to avoid upsetting other people.",
+          "text": "It is important to him to avoid upsetting other people."
+        },
+        {
+          "id": 5,
+          "source_text": "It is important to him that the weak and vulnerable in society be protected.",
+          "text": "It is important to him that the weak and vulnerable in society be protected."
+        },
+        {
+          "id": 6,
+          "source_text": "It is important to him that people do what he says they should.",
+          "text": "It is important to him that people do what he says they should."
+        },
+        {
+          "id": 7,
+          "source_text": "It is important to him never to think he deserves more than other people.",
+          "text": "It is important to him never to think he deserves more than other people."
+        },
+        {
+          "id": 8,
+          "source_text": "It is important to him to care for nature.",
+          "text": "It is important to him to care for nature."
+        },
+        {
+          "id": 9,
+          "source_text": "It is important to him that no one should ever shame him.",
+          "text": "It is important to him that no one should ever shame him."
+        },
+        {
+          "id": 10,
+          "source_text": "It is important to him always to look for different things to do.",
+          "text": "It is important to him always to look for different things to do."
+        },
+        {
+          "id": 11,
+          "source_text": "It is important to him to take care of people he is close to.",
+          "text": "It is important to him to take care of people he is close to."
+        },
+        {
+          "id": 12,
+          "source_text": "It is important to him to have the power that money can bring.",
+          "text": "It is important to him to have the power that money can bring."
+        },
+        {
+          "id": 13,
+          "source_text": "It is very important to him to avoid disease and protect his health.",
+          "text": "It is very important to him to avoid disease and protect his health."
+        },
+        {
+          "id": 14,
+          "source_text": "It is important to him to be tolerant toward all kinds of people and groups.",
+          "text": "It is important to him to be tolerant toward all kinds of people and groups."
+        },
+        {
+          "id": 15,
+          "source_text": "It is important to him never to violate rules or regulations.",
+          "text": "It is important to him never to violate rules or regulations."
+        },
+        {
+          "id": 16,
+          "source_text": "It is important to him to make his own decisions about his life.",
+          "text": "It is important to him to make his own decisions about his life."
+        },
+        {
+          "id": 17,
+          "source_text": "It is important to him to have ambitions in life.",
+          "text": "It is important to him to have ambitions in life."
+        },
+        {
+          "id": 18,
+          "source_text": "It is important to him to maintain traditional values and ways of thinking.",
+          "text": "It is important to him to maintain traditional values and ways of thinking."
+        },
+        {
+          "id": 19,
+          "source_text": "It is important to him that people he knows have full confidence in him.",
+          "text": "It is important to him that people he knows have full confidence in him."
+        },
+        {
+          "id": 20,
+          "source_text": "It is important to him to be wealthy.",
+          "text": "It is important to him to be wealthy."
+        },
+        {
+          "id": 21,
+          "source_text": "It is important to him to take part in activities to defend nature.",
+          "text": "It is important to him to take part in activities to defend nature."
+        },
+        {
+          "id": 22,
+          "source_text": "It is important to him never to annoy anyone.",
+          "text": "It is important to him never to annoy anyone."
+        },
+        {
+          "id": 23,
+          "source_text": "It is important to him to develop his own opinions.",
+          "text": "It is important to him to develop his own opinions."
+        },
+        {
+          "id": 24,
+          "source_text": "It is important to him to protect his public image.",
+          "text": "It is important to him to protect his public image."
+        },
+        {
+          "id": 25,
+          "source_text": "It is very important to him to help the people dear to him.",
+          "text": "It is very important to him to help the people dear to him."
+        },
+        {
+          "id": 26,
+          "source_text": "It is important to him to be personally safe and secure.",
+          "text": "It is important to him to be personally safe and secure."
+        },
+        {
+          "id": 27,
+          "source_text": "It is important to him to be a dependable and trustworthy friend.",
+          "text": "It is important to him to be a dependable and trustworthy friend."
+        },
+        {
+          "id": 28,
+          "source_text": "It is important to him to take risks that make life exciting.",
+          "text": "It is important to him to take risks that make life exciting."
+        },
+        {
+          "id": 29,
+          "source_text": "It is important to him to have the power to make people do what he wants.",
+          "text": "It is important to him to have the power to make people do what he wants."
+        },
+        {
+          "id": 30,
+          "source_text": "It is important to him to plan his activities independently.",
+          "text": "It is important to him to plan his activities independently."
+        },
+        {
+          "id": 31,
+          "source_text": "It is important to him to follow rules even when no-one is watching.",
+          "text": "It is important to him to follow rules even when no-one is watching."
+        },
+        {
+          "id": 32,
+          "source_text": "It is important to him to be very successful.",
+          "text": "It is important to him to be very successful."
+        },
+        {
+          "id": 33,
+          "source_text": "It is important to him to follow his family’s customs or the customs of a religion.",
+          "text": "It is important to him to follow his family’s customs or the customs of a religion."
+        },
+        {
+          "id": 34,
+          "source_text": "It is important to him to listen to and understand people who are different from him.",
+          "text": "It is important to him to listen to and understand people who are different from him."
+        },
+        {
+          "id": 35,
+          "source_text": "It is important to him to have a strong state that can defend its citizens.",
+          "text": "It is important to him to have a strong state that can defend its citizens."
+        },
+        {
+          "id": 36,
+          "source_text": "It is important to him to enjoy life’s pleasures.",
+          "text": "It is important to him to enjoy life’s pleasures."
+        },
+        {
+          "id": 37,
+          "source_text": "It is important to him that every person in the world have equal opportunities in life.",
+          "text": "It is important to him that every person in the world have equal opportunities in life."
+        },
+        {
+          "id": 38,
+          "source_text": "It is important to him to be humble.",
+          "text": "It is important to him to be humble."
+        },
+        {
+          "id": 39,
+          "source_text": "It is important to him to figure things out himself.",
+          "text": "It is important to him to figure things out himself."
+        },
+        {
+          "id": 40,
+          "source_text": "It is important to him to honor the traditional practices of his culture.",
+          "text": "It is important to him to honor the traditional practices of his culture."
+        },
+        {
+          "id": 41,
+          "source_text": "It is important to him to be the one who tells others what to do.",
+          "text": "It is important to him to be the one who tells others what to do."
+        },
+        {
+          "id": 42,
+          "source_text": "It is important to him to obey all the laws.",
+          "text": "It is important to him to obey all the laws."
+        },
+        {
+          "id": 43,
+          "source_text": "It is important to him to have all sorts of new experiences.",
+          "text": "It is important to him to have all sorts of new experiences."
+        },
+        {
+          "id": 44,
+          "source_text": "It is important to him to own expensive things that show his wealth",
+          "text": "It is important to him to own expensive things that show his wealth"
+        },
+        {
+          "id": 45,
+          "source_text": "It is important to him to protect the natural environment from destruction or pollution.",
+          "text": "It is important to him to protect the natural environment from destruction or pollution."
+        },
+        {
+          "id": 46,
+          "source_text": "It is important to him to take advantage of every opportunity to have fun.",
+          "text": "It is important to him to take advantage of every opportunity to have fun."
+        },
+        {
+          "id": 47,
+          "source_text": "It is important to him to concern himself with every need of his dear ones.",
+          "text": "It is important to him to concern himself with every need of his dear ones."
+        },
+        {
+          "id": 48,
+          "source_text": "It is important to him that people recognize what he achieves.",
+          "text": "It is important to him that people recognize what he achieves."
+        },
+        {
+          "id": 49,
+          "source_text": "It is important to him never to be humiliated.",
+          "text": "It is important to him never to be humiliated."
+        },
+        {
+          "id": 50,
+          "source_text": "It is important to him that his country protect itself against all threats.",
+          "text": "It is important to him that his country protect itself against all threats."
+        },
+        {
+          "id": 51,
+          "source_text": "It is important to him never to make other people angry.",
+          "text": "It is important to him never to make other people angry."
+        },
+        {
+          "id": 52,
+          "source_text": "It is important to him that everyone be treated justly, even people he doesn’t know.",
+          "text": "It is important to him that everyone be treated justly, even people he doesn’t know."
+        },
+        {
+          "id": 53,
+          "source_text": "It is important to him to avoid anything dangerous.",
+          "text": "It is important to him to avoid anything dangerous."
+        },
+        {
+          "id": 54,
+          "source_text": "It is important to him to be satisfied with what he has and not ask for more.",
+          "text": "It is important to him to be satisfied with what he has and not ask for more."
+        },
+        {
+          "id": 55,
+          "source_text": "It is important to him that all his friends and family can rely on him completely.",
+          "text": "It is important to him that all his friends and family can rely on him completely."
+        },
+        {
+          "id": 56,
+          "source_text": "It is important to him to be free to choose what he does by himself.",
+          "text": "It is important to him to be free to choose what he does by himself."
+        },
+        {
+          "id": 57,
+          "source_text": "It is important to him to accept people even when he disagrees with them.",
+          "text": "It is important to him to accept people even when he disagrees with them."
+        }
+      ]
+    },
+    {
+      "id": "pvq-rr-en-female",
+      "language": "en",
+      "portrait_form": "female",
+      "source_path": "docs/references/schwartz/pvq-rr-en.docx",
+      "source_sha256": "12cc29890d4576dcae7b1b963988b9af0018d5fae4c9964feb2685f910680235",
+      "source_title": "PVQ-RR Female",
+      "instructions": "Here we briefly describe different people. Please read each description and think about how much that person is or is not like you. Put an X in the box to the right that shows how much the person described is like you.",
+      "response_options": [
+        {
+          "value": 1,
+          "label": "Not like me at all"
+        },
+        {
+          "value": 2,
+          "label": "Not like me"
+        },
+        {
+          "value": 3,
+          "label": "A little like me"
+        },
+        {
+          "value": 4,
+          "label": "Moder-ately like me"
+        },
+        {
+          "value": 5,
+          "label": "Like me"
+        },
+        {
+          "value": 6,
+          "label": "Very much like me"
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "source_text": "It is important to her to form her views independently.",
+          "text": "It is important to her to form her views independently."
+        },
+        {
+          "id": 2,
+          "source_text": "It is important to her that her country is secure and stable.",
+          "text": "It is important to her that her country is secure and stable."
+        },
+        {
+          "id": 3,
+          "source_text": "It is important to her to have a good time.",
+          "text": "It is important to her to have a good time."
+        },
+        {
+          "id": 4,
+          "source_text": "It is important to her to avoid upsetting other people.",
+          "text": "It is important to her to avoid upsetting other people."
+        },
+        {
+          "id": 5,
+          "source_text": "It is important to her that the weak and vulnerable in society be protected.",
+          "text": "It is important to her that the weak and vulnerable in society be protected."
+        },
+        {
+          "id": 6,
+          "source_text": "It is important to her that people do what she says they should.",
+          "text": "It is important to her that people do what she says they should."
+        },
+        {
+          "id": 7,
+          "source_text": "It is important to her never to think she deserves more than other people.",
+          "text": "It is important to her never to think she deserves more than other people."
+        },
+        {
+          "id": 8,
+          "source_text": "It is important to her to care for nature.",
+          "text": "It is important to her to care for nature."
+        },
+        {
+          "id": 9,
+          "source_text": "It is important to her that no one should ever shame her.",
+          "text": "It is important to her that no one should ever shame her."
+        },
+        {
+          "id": 10,
+          "source_text": "It is important to her always to look for different things to do.",
+          "text": "It is important to her always to look for different things to do."
+        },
+        {
+          "id": 11,
+          "source_text": "It is important to her to take care of people she is close to.",
+          "text": "It is important to her to take care of people she is close to."
+        },
+        {
+          "id": 12,
+          "source_text": "It is important to her to have the power that money can bring.",
+          "text": "It is important to her to have the power that money can bring."
+        },
+        {
+          "id": 13,
+          "source_text": "It is very important to her to avoid disease and protect her health.",
+          "text": "It is very important to her to avoid disease and protect her health."
+        },
+        {
+          "id": 14,
+          "source_text": "It is important to her to be tolerant toward all kinds of people and groups.",
+          "text": "It is important to her to be tolerant toward all kinds of people and groups."
+        },
+        {
+          "id": 15,
+          "source_text": "It is important to her never to violate rules or regulations.",
+          "text": "It is important to her never to violate rules or regulations."
+        },
+        {
+          "id": 16,
+          "source_text": "It is important to her to make her own decisions about her life.",
+          "text": "It is important to her to make her own decisions about her life."
+        },
+        {
+          "id": 17,
+          "source_text": "It is important to her to have ambitions in life.",
+          "text": "It is important to her to have ambitions in life."
+        },
+        {
+          "id": 18,
+          "source_text": "It is important to her to maintain traditional values and ways of thinking.",
+          "text": "It is important to her to maintain traditional values and ways of thinking."
+        },
+        {
+          "id": 19,
+          "source_text": "It is important to her that people she knows have full confidence in her.",
+          "text": "It is important to her that people she knows have full confidence in her."
+        },
+        {
+          "id": 20,
+          "source_text": "It is important to her to be wealthy.",
+          "text": "It is important to her to be wealthy."
+        },
+        {
+          "id": 21,
+          "source_text": "It is important to her to take part in activities to defend nature.",
+          "text": "It is important to her to take part in activities to defend nature."
+        },
+        {
+          "id": 22,
+          "source_text": "It is important to her never to annoy anyone.",
+          "text": "It is important to her never to annoy anyone."
+        },
+        {
+          "id": 23,
+          "source_text": "It is important to her to develop her own opinions.",
+          "text": "It is important to her to develop her own opinions."
+        },
+        {
+          "id": 24,
+          "source_text": "It is important to her to protect her public image.",
+          "text": "It is important to her to protect her public image."
+        },
+        {
+          "id": 25,
+          "source_text": "It is very important to her to help the people dear to her.",
+          "text": "It is very important to her to help the people dear to her."
+        },
+        {
+          "id": 26,
+          "source_text": "It is important to her to be personally safe and secure.",
+          "text": "It is important to her to be personally safe and secure."
+        },
+        {
+          "id": 27,
+          "source_text": "It is important to her to be a dependable and trustworthy friend.",
+          "text": "It is important to her to be a dependable and trustworthy friend."
+        },
+        {
+          "id": 28,
+          "source_text": "It is important to her to take risks that make life exciting.",
+          "text": "It is important to her to take risks that make life exciting."
+        },
+        {
+          "id": 29,
+          "source_text": "It is important to her to have the power to make people do what she wants.",
+          "text": "It is important to her to have the power to make people do what she wants."
+        },
+        {
+          "id": 30,
+          "source_text": "It is important to her to plan her activities independently.",
+          "text": "It is important to her to plan her activities independently."
+        },
+        {
+          "id": 31,
+          "source_text": "It is important to her to follow rules even when no-one is watching.",
+          "text": "It is important to her to follow rules even when no-one is watching."
+        },
+        {
+          "id": 32,
+          "source_text": "It is important to her to be very successful.",
+          "text": "It is important to her to be very successful."
+        },
+        {
+          "id": 33,
+          "source_text": "It is important to her to follow her family’s customs or the customs of a religion.",
+          "text": "It is important to her to follow her family’s customs or the customs of a religion."
+        },
+        {
+          "id": 34,
+          "source_text": "It is important to her to listen to and understand people who are different from her.",
+          "text": "It is important to her to listen to and understand people who are different from her."
+        },
+        {
+          "id": 35,
+          "source_text": "It is important to her to have a strong state that can defend its citizens.",
+          "text": "It is important to her to have a strong state that can defend its citizens."
+        },
+        {
+          "id": 36,
+          "source_text": "It is important to her to enjoy life’s pleasures.",
+          "text": "It is important to her to enjoy life’s pleasures."
+        },
+        {
+          "id": 37,
+          "source_text": "It is important to her that every person in the world have equal opportunities in life.",
+          "text": "It is important to her that every person in the world have equal opportunities in life."
+        },
+        {
+          "id": 38,
+          "source_text": "It is important to her to be humble.",
+          "text": "It is important to her to be humble."
+        },
+        {
+          "id": 39,
+          "source_text": "It is important to her to figure things out herself.",
+          "text": "It is important to her to figure things out herself."
+        },
+        {
+          "id": 40,
+          "source_text": "It is important to her to honor the traditional practices of her culture.",
+          "text": "It is important to her to honor the traditional practices of her culture."
+        },
+        {
+          "id": 41,
+          "source_text": "It is important to her to be the one who tells others what to do.",
+          "text": "It is important to her to be the one who tells others what to do."
+        },
+        {
+          "id": 42,
+          "source_text": "It is important to her to obey all the laws.",
+          "text": "It is important to her to obey all the laws."
+        },
+        {
+          "id": 43,
+          "source_text": "It is important to her to have all sorts of new experiences.",
+          "text": "It is important to her to have all sorts of new experiences."
+        },
+        {
+          "id": 44,
+          "source_text": "It is important to her to own expensive things that show her wealth",
+          "text": "It is important to her to own expensive things that show her wealth"
+        },
+        {
+          "id": 45,
+          "source_text": "It is important to her to protect the natural environment from destruction or pollution.",
+          "text": "It is important to her to protect the natural environment from destruction or pollution."
+        },
+        {
+          "id": 46,
+          "source_text": "It is important to her to take advantage of every opportunity to have fun.",
+          "text": "It is important to her to take advantage of every opportunity to have fun."
+        },
+        {
+          "id": 47,
+          "source_text": "It is important to her to concern herself with every need of her dear ones.",
+          "text": "It is important to her to concern herself with every need of her dear ones."
+        },
+        {
+          "id": 48,
+          "source_text": "It is important to her that people recognize what she achieves.",
+          "text": "It is important to her that people recognize what she achieves."
+        },
+        {
+          "id": 49,
+          "source_text": "It is important to her never to be humiliated.",
+          "text": "It is important to her never to be humiliated."
+        },
+        {
+          "id": 50,
+          "source_text": "It is important to her that her country protect itself against all threats.",
+          "text": "It is important to her that her country protect itself against all threats."
+        },
+        {
+          "id": 51,
+          "source_text": "It is important to her never to make other people angry.",
+          "text": "It is important to her never to make other people angry."
+        },
+        {
+          "id": 52,
+          "source_text": "It is important to her that everyone be treated justly, even people she doesn’t know.",
+          "text": "It is important to her that everyone be treated justly, even people she doesn’t know."
+        },
+        {
+          "id": 53,
+          "source_text": "It is important to her to avoid anything dangerous.",
+          "text": "It is important to her to avoid anything dangerous."
+        },
+        {
+          "id": 54,
+          "source_text": "It is important to her to be satisfied with what she has and not ask for more.",
+          "text": "It is important to her to be satisfied with what she has and not ask for more."
+        },
+        {
+          "id": 55,
+          "source_text": "It is important to her that all her friends and family can rely on her completely.",
+          "text": "It is important to her that all her friends and family can rely on her completely."
+        },
+        {
+          "id": 56,
+          "source_text": "It is important to her to be free to choose what she does by herself.",
+          "text": "It is important to her to be free to choose what she does by herself."
+        },
+        {
+          "id": 57,
+          "source_text": "It is important to her to accept people even when she disagrees with them.",
+          "text": "It is important to her to accept people even when she disagrees with them."
+        }
+      ]
+    },
+    {
+      "id": "pvq-rr-ko-male-2014",
+      "language": "ko",
+      "portrait_form": "male",
+      "source_path": "docs/references/schwartz/pvq-rr-ko.docx",
+      "source_sha256": "7db0cd95e308780655441f944c5b68f404e1d120b35fe767203e1027973f25b9",
+      "source_title": "PVQ-R-남성용 m",
+      "instructions": "여러 사람들에 대한 간략한 설명이 아래에 제시되어 있습니다. 각 설명을 읽고 그 사람과 당신이 얼마나 같은지 또는 그렇지 않은지 생각해 보십시오. 설명된 사람이 당신과 얼마나 같은지를 나타내줄 수 있는 오른쪽의 칸에 X표를 하십시오.",
+      "response_options": [
+        {
+          "value": 1,
+          "label": "나와 전혀 같지 않다"
+        },
+        {
+          "value": 2,
+          "label": "나와 같지 않다"
+        },
+        {
+          "value": 3,
+          "label": "나와 조금 같다"
+        },
+        {
+          "value": 4,
+          "label": "나와 어느 정도 같다"
+        },
+        {
+          "value": 5,
+          "label": "나와 같다"
+        },
+        {
+          "value": 6,
+          "label": "나와 매우 같다"
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "source_text": "독립적으로 자신의 관점을 형성하는 것이 그에게는 중요하다.",
+          "text": "독립적으로 자신의 관점을 형성하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 2,
+          "source_text": "자신의 나라가 안전하고 안정되는 것이 그에게는 중요하다.",
+          "text": "자신의 나라가 안전하고 안정되는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 3,
+          "source_text": "즐거운 시간을 보내는 것이 그에게는 중요하다.",
+          "text": "즐거운 시간을 보내는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 4,
+          "source_text": "다른 사람의 기분을 상하게 하는 것을 피하는 것이 그에게는 중요하다..",
+          "text": "다른 사람의 기분을 상하게 하는 것을 피하는 것이 그에게는 중요하다.."
+        },
+        {
+          "id": 5,
+          "source_text": "사회의 약자와 취약한 사람들이 보호를 받는 것이  그에게는 중요하다.",
+          "text": "사회의 약자와 취약한 사람들이 보호를 받는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 6,
+          "source_text": "그가 하라고 한 것을 사람들이 하는 것이 그에게는 중요하다.",
+          "text": "그가 하라고 한 것을 사람들이 하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 7,
+          "source_text": "다른 사람들보다 그가 더 많은 것을 누릴만한 자격이 있다고 결코 생각하지 않는 것이 그에게는 중요하다.",
+          "text": "다른 사람들보다 그가 더 많은 것을 누릴만한 자격이 있다고 결코 생각하지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 8,
+          "source_text": "자연을 보호하는 것이 그에게는 중요하다.",
+          "text": "자연을 보호하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 9,
+          "source_text": "누구도 그를 결코 수치스럽게 하지 않는 것이 그에게는 중요하다.",
+          "text": "누구도 그를 결코 수치스럽게 하지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 10,
+          "source_text": "할 수 있는 색다른 일을 항상 찾는 것이 그에게는 중요하다.",
+          "text": "할 수 있는 색다른 일을 항상 찾는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 11,
+          "source_text": "가까운 이들을 보살펴주는 것이 그에게는 중요하다.",
+          "text": "가까운 이들을 보살펴주는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 12,
+          "source_text": "돈이 가져다 줄 수 있는 힘을 갖는 것이 그에게는 중요하다.",
+          "text": "돈이 가져다 줄 수 있는 힘을 갖는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 13,
+          "source_text": "질병을 피하고 건강을 지키는 것이 그에게는 매우 중요하다.",
+          "text": "질병을 피하고 건강을 지키는 것이 그에게는 매우 중요하다."
+        },
+        {
+          "id": 14,
+          "source_text": "모든 종류의 사람과 집단에 대해 관대해지는 것이 그에게는 중요하다.",
+          "text": "모든 종류의 사람과 집단에 대해 관대해지는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 15,
+          "source_text": "규칙이나 규율을 결코 위반하지 않는 것이 그에게는 중요하다.",
+          "text": "규칙이나 규율을 결코 위반하지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 16,
+          "source_text": "자신의 삶에 대해 스스로 결정을 내리는 것이 그에게는 중요하다.",
+          "text": "자신의 삶에 대해 스스로 결정을 내리는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 17,
+          "source_text": "삶에서 야망을 갖는 것이 그에게는 중요하다.",
+          "text": "삶에서 야망을 갖는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 18,
+          "source_text": "전통적인 가치와 사고방식을 유지하는 것이 그에게는 중요하다.",
+          "text": "전통적인 가치와 사고방식을 유지하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 19,
+          "source_text": "그가 알고 있는 사람들이 자신에 대해 완전히 신뢰하는 것이 그에게는 중요하다.",
+          "text": "그가 알고 있는 사람들이 자신에 대해 완전히 신뢰하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 20,
+          "source_text": "부유해 지는 것이 그에게는 중요하다.",
+          "text": "부유해 지는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 21,
+          "source_text": "자연을 보호하는 활동에 참여하는 것이 그에게는 중요하다.",
+          "text": "자연을 보호하는 활동에 참여하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 22,
+          "source_text": "다른 사람을 결코 짜증나게 하지 않는 것이 그에게는 중요하다.",
+          "text": "다른 사람을 결코 짜증나게 하지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 23,
+          "source_text": "자신의 의견을 개발하는 것이 그에게는 중요하다.",
+          "text": "자신의 의견을 개발하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 24,
+          "source_text": "대외적 이미지를 지키는 것이 그에게는 중요하다.",
+          "text": "대외적 이미지를 지키는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 25,
+          "source_text": "자신에게 소중한 사람들을 돕는 것이 그에게는 매우 중요하다.",
+          "text": "자신에게 소중한 사람들을 돕는 것이 그에게는 매우 중요하다."
+        },
+        {
+          "id": 26,
+          "source_text": "개인적으로 안전하고 무사한 것이 그에게는 중요하다.",
+          "text": "개인적으로 안전하고 무사한 것이 그에게는 중요하다."
+        },
+        {
+          "id": 27,
+          "source_text": "의지할 수 있고 믿을 수 있는 친구가 되는 것이 그에게는 중요하다.",
+          "text": "의지할 수 있고 믿을 수 있는 친구가 되는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 28,
+          "source_text": "삶을 흥분시키는 모험을 감수하는 것이 그에게는 중요하다.",
+          "text": "삶을 흥분시키는 모험을 감수하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 29,
+          "source_text": "그가 원하는 것을 사람들이 하도록 만드는 힘을 갖는 것이 그에게는 중요하다.",
+          "text": "그가 원하는 것을 사람들이 하도록 만드는 힘을 갖는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 30,
+          "source_text": "자신의 활동을 독립적으로 계획하는 것이 그에게는 중요하다.",
+          "text": "자신의 활동을 독립적으로 계획하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 31,
+          "source_text": "지켜보는 사람이 없어도 규칙을 따르는 것이 그에게는  중요하다.",
+          "text": "지켜보는 사람이 없어도 규칙을 따르는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 32,
+          "source_text": "크게 성공하는 것이 그에게는 중요하다.",
+          "text": "크게 성공하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 33,
+          "source_text": "가족의 관례 또는 종교의 관습을 따르는 것이 그에게는 중요하다.",
+          "text": "가족의 관례 또는 종교의 관습을 따르는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 34,
+          "source_text": "그와 다른 사람들에게도 귀를 기울이고 이해하는 것이 그에게는 중요하다.",
+          "text": "그와 다른 사람들에게도 귀를 기울이고 이해하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 35,
+          "source_text": "국민들을 지킬 수 있는 강한 나라를 갖는 것이 그에게는 중요하다.",
+          "text": "국민들을 지킬 수 있는 강한 나라를 갖는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 36,
+          "source_text": "삶의 쾌감을 누리는 것이 그에게는 중요하다.",
+          "text": "삶의 쾌감을 누리는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 37,
+          "source_text": "세상 사람들 각자가 삶에서 공평한 기회를 갖는 것이 그에게는 중요하다.",
+          "text": "세상 사람들 각자가 삶에서 공평한 기회를 갖는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 38,
+          "source_text": "겸손한 것이 그에게는 중요하다.",
+          "text": "겸손한 것이 그에게는 중요하다."
+        },
+        {
+          "id": 39,
+          "source_text": "사물의 이치를 스스로 알아가는 것이 그에게는 중요하다.",
+          "text": "사물의 이치를 스스로 알아가는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 40,
+          "source_text": "문화의 전통적 관습을 명예롭게 여기는 것이 그에게는 중요하다.",
+          "text": "문화의 전통적 관습을 명예롭게 여기는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 41,
+          "source_text": "다른 사람이 무엇을 할지 지시하는 사람이 되는 것이 그에게는 중요하다.",
+          "text": "다른 사람이 무엇을 할지 지시하는 사람이 되는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 42,
+          "source_text": "모든 법을 준수하는 것이 그에게는 중요하다.",
+          "text": "모든 법을 준수하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 43,
+          "source_text": "모든 종류의 새로운 경험을 하는 것이 그에게는 중요하다.",
+          "text": "모든 종류의 새로운 경험을 하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 44,
+          "source_text": "재력을 보여주는 비싼 물건을 소유하는 것이 그에게는 중요하다.",
+          "text": "재력을 보여주는 비싼 물건을 소유하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 45,
+          "source_text": "파괴나 오염으로부터 자연 환경을 보호하는 것이 그에게는 중요하다.",
+          "text": "파괴나 오염으로부터 자연 환경을 보호하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 46,
+          "source_text": "즐길 수 있는 모든 기회를 활용하는 것이 그에게는 중요하다.",
+          "text": "즐길 수 있는 모든 기회를 활용하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 47,
+          "source_text": "자신이 소중히 여기는 사람들의 모든 필요에 관심을 기울이는 것이 그에게는 중요하다.",
+          "text": "자신이 소중히 여기는 사람들의 모든 필요에 관심을 기울이는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 48,
+          "source_text": "그가 성취한 것을 사람들이 인정해주는 것이 그에게는 중요하다.",
+          "text": "그가 성취한 것을 사람들이 인정해주는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 49,
+          "source_text": "결코 모욕 당하지 않는 것이 그에게는 중요하다.",
+          "text": "결코 모욕 당하지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 50,
+          "source_text": "자신의 나라가 모든 위협으로부터 국가 스스로를 지키는 일이 그에게는 중요하다.",
+          "text": "자신의 나라가 모든 위협으로부터 국가 스스로를 지키는 일이 그에게는 중요하다."
+        },
+        {
+          "id": 51,
+          "source_text": "다른 사람을 결코 화나게 만들지 않는 것이 그에게는 중요하다.",
+          "text": "다른 사람을 결코 화나게 만들지 않는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 52,
+          "source_text": "비록 모르는 사람일지라도 누구나 공정하게 대우 받는 것이 그에게는 중요하다.",
+          "text": "비록 모르는 사람일지라도 누구나 공정하게 대우 받는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 53,
+          "source_text": "위험한 어떤 것들이라도 피하는 것이 그에게는 중요하다.",
+          "text": "위험한 어떤 것들이라도 피하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 54,
+          "source_text": "자신이 가진 것에 만족하고 더 많은 것을 요구하지 않는 것이 그에게는 중요하다",
+          "text": "자신이 가진 것에 만족하고 더 많은 것을 요구하지 않는 것이 그에게는 중요하다"
+        },
+        {
+          "id": 55,
+          "source_text": "모든 친구나 가족들이 그에게 완전히 의지할 수 있는 것이 그에게는 중요하다.",
+          "text": "모든 친구나 가족들이 그에게 완전히 의지할 수 있는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 56,
+          "source_text": "할 일을 스스로 자유롭게 선택하는 것이 그에게는 중요하다.",
+          "text": "할 일을 스스로 자유롭게 선택하는 것이 그에게는 중요하다."
+        },
+        {
+          "id": 57,
+          "source_text": "사람들과 의견이 다를지라도 그들을 수용하는 것이 그에게는 중요하다.",
+          "text": "사람들과 의견이 다를지라도 그들을 수용하는 것이 그에게는 중요하다."
+        }
+      ]
+    },
+    {
+      "id": "pvq-rr-ko-female-2014",
+      "language": "ko",
+      "portrait_form": "female",
+      "source_path": "docs/references/schwartz/pvq-rr-ko.docx",
+      "source_sha256": "7db0cd95e308780655441f944c5b68f404e1d120b35fe767203e1027973f25b9",
+      "source_title": "PVQ-RR-여성용 f",
+      "instructions": "여러 사람들에 대한 간략한 설명이 아래에 제시되어 있습니다. 각 설명을 읽고 그 사람과 당신이 얼마나 같은지 또는 그렇지 않은지 생각해 보십시오. 설명된 사람이 당신과 얼마나 같은지를 나타내줄 수 있는 오른쪽의 칸에 X표를 하십시오.",
+      "response_options": [
+        {
+          "value": 1,
+          "label": "나와 전혀 같지 않다"
+        },
+        {
+          "value": 2,
+          "label": "나와 같지 않다"
+        },
+        {
+          "value": 3,
+          "label": "나와 조금 같다"
+        },
+        {
+          "value": 4,
+          "label": "나와 어느 정도 같다"
+        },
+        {
+          "value": 5,
+          "label": "나와 같다"
+        },
+        {
+          "value": 6,
+          "label": "나와 매우 같다"
+        }
+      ],
+      "items": [
+        {
+          "id": 1,
+          "source_text": "독립적으로 자신의 관점을 형성하는 것이 그녀에게는 중요하다.",
+          "text": "독립적으로 자신의 관점을 형성하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 2,
+          "source_text": "자신의 나라가 안전하고 안정되는 것이 그녀에게는 중요하다.",
+          "text": "자신의 나라가 안전하고 안정되는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 3,
+          "source_text": "즐거운 시간을 보내는 것이 그녀에게는 중요하다.",
+          "text": "즐거운 시간을 보내는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 4,
+          "source_text": "다른 사람의 기분을 상하게 하는 것을 피하는 것이 그녀에게는 중요하다..",
+          "text": "다른 사람의 기분을 상하게 하는 것을 피하는 것이 그녀에게는 중요하다.."
+        },
+        {
+          "id": 5,
+          "source_text": "사회의 약자와 취약한 사람들이 보호를 받는 것이  그녀에게는 중요하다.",
+          "text": "사회의 약자와 취약한 사람들이 보호를 받는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 6,
+          "source_text": "그녀가 하라고 한 것을 사람들이 하는 것이 그녀에게는 중요하다.",
+          "text": "그녀가 하라고 한 것을 사람들이 하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 7,
+          "source_text": "다른 사람들보다 그녀가 더 많은 것을 누릴만한 자격이 있다고 결코 생각하지 않는 것이 그녀에게는 중요하다.",
+          "text": "다른 사람들보다 그녀가 더 많은 것을 누릴만한 자격이 있다고 결코 생각하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 8,
+          "source_text": "자연을 보호하는 것이 그녀에게는 중요하다.",
+          "text": "자연을 보호하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 9,
+          "source_text": "누구도 그녀를 결코 수치스럽게 하지 않는 것이 그녀에게는 중요하다.",
+          "text": "누구도 그녀를 결코 수치스럽게 하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 10,
+          "source_text": "할 수 있는 색다른 일을 항상 찾는 것이 그녀에게는 중요하다.",
+          "text": "할 수 있는 색다른 일을 항상 찾는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 11,
+          "source_text": "가까운 이들을 보살펴주는 것이 그녀에게는 중요하다.",
+          "text": "가까운 이들을 보살펴주는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 12,
+          "source_text": "돈이 가져다 줄 수 있는 힘을 갖는 것이 그녀에게는 중요하다.",
+          "text": "돈이 가져다 줄 수 있는 힘을 갖는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 13,
+          "source_text": "질병을 피하고 건강을 지키는 것이 그녀에게는 매우 중요하다.",
+          "text": "질병을 피하고 건강을 지키는 것이 그녀에게는 매우 중요하다."
+        },
+        {
+          "id": 14,
+          "source_text": "모든 종류의 사람과 집단에 대해 관대해지는 것이 그녀에게는 중요하다.",
+          "text": "모든 종류의 사람과 집단에 대해 관대해지는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 15,
+          "source_text": "규칙이나 규율을 결코 위반하지 않는 것이 그녀에게는 중요하다.",
+          "text": "규칙이나 규율을 결코 위반하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 16,
+          "source_text": "자신의 삶에 대해 스스로 결정을 내리는 것이 그녀에게는 중요하다.",
+          "text": "자신의 삶에 대해 스스로 결정을 내리는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 17,
+          "source_text": "삶에서 야망을 갖는 것이 그녀에게는 중요하다.",
+          "text": "삶에서 야망을 갖는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 18,
+          "source_text": "전통적인 가치와 사고방식을 유지하는 것이 그녀에게는 중요하다.",
+          "text": "전통적인 가치와 사고방식을 유지하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 19,
+          "source_text": "그녀가 알고 있는 사람들이 자신에 대해 완전히 신뢰하는 것이 그녀에게는 중요하다.",
+          "text": "그녀가 알고 있는 사람들이 자신에 대해 완전히 신뢰하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 20,
+          "source_text": "부유해 지는 것이 그녀에게는 중요하다.",
+          "text": "부유해 지는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 21,
+          "source_text": "자연을 보호하는 활동에 참여하는 것이 그녀에게는 중요하다.",
+          "text": "자연을 보호하는 활동에 참여하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 22,
+          "source_text": "다른 사람을 결코 짜증나게 하지 않는 것이 그녀에게는 중요하다.",
+          "text": "다른 사람을 결코 짜증나게 하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 23,
+          "source_text": "자신의 의견을 개발하는 것이 그녀에게는 중요하다.",
+          "text": "자신의 의견을 개발하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 24,
+          "source_text": "대외적 이미지를 지키는 것이 그녀에게는 중요하다.",
+          "text": "대외적 이미지를 지키는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 25,
+          "source_text": "자신에게 소중한 사람들을 돕는 것이 그녀에게는 매우 중요하다.",
+          "text": "자신에게 소중한 사람들을 돕는 것이 그녀에게는 매우 중요하다."
+        },
+        {
+          "id": 26,
+          "source_text": "개인적으로 안전하고 무사한 것이 그녀에게는 중요하다.",
+          "text": "개인적으로 안전하고 무사한 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 27,
+          "source_text": "의지할 수 있고 믿을 수 있는 친구가 되는 것이 그녀에게는 중요하다.",
+          "text": "의지할 수 있고 믿을 수 있는 친구가 되는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 28,
+          "source_text": "삶을 흥분시키는 모험을 감수하는 것이 그녀에게는 중요하다.",
+          "text": "삶을 흥분시키는 모험을 감수하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 29,
+          "source_text": "그녀가 원하는 것을 사람들이 하도록 만드는 힘을 갖는 것이 그녀에게는 중요하다.",
+          "text": "그녀가 원하는 것을 사람들이 하도록 만드는 힘을 갖는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 30,
+          "source_text": "자신의 활동을 독립적으로 계획하는 것이 그녀에게는 중요하다.",
+          "text": "자신의 활동을 독립적으로 계획하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 31,
+          "source_text": "지켜보는 사람이 없어도 규칙을 따르는 것이 그녀에게는  중요하다.",
+          "text": "지켜보는 사람이 없어도 규칙을 따르는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 32,
+          "source_text": "크게 성공하는 것이 그녀에게는 중요하다.",
+          "text": "크게 성공하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 33,
+          "source_text": "가족의 관례 또는 종교의 관습을 따르는 것이 그녀에게는 중요하다.",
+          "text": "가족의 관례 또는 종교의 관습을 따르는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 34,
+          "source_text": "그녀와 다른 사람들에게도 귀를 기울이고 이해하는 것이 그녀에게는 중요하다.",
+          "text": "그녀와 다른 사람들에게도 귀를 기울이고 이해하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 35,
+          "source_text": "국민들을 지킬 수 있는 강한 나라를 갖는 것이 그녀에게는 중요하다.",
+          "text": "국민들을 지킬 수 있는 강한 나라를 갖는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 36,
+          "source_text": "삶의 쾌감을 누리는 것이 그녀에게는 중요하다.",
+          "text": "삶의 쾌감을 누리는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 37,
+          "source_text": "세상 사람들 각자가 삶에서 공평한 기회를 갖는 것이 그녀에게는 중요하다.",
+          "text": "세상 사람들 각자가 삶에서 공평한 기회를 갖는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 38,
+          "source_text": "겸손한 것이 그녀에게는 중요하다.",
+          "text": "겸손한 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 39,
+          "source_text": "사물의 이치를 스스로 알아가는 것이 그녀에게는 중요하다.",
+          "text": "사물의 이치를 스스로 알아가는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 40,
+          "source_text": "문화의 전통적 관습을 명예롭게 여기는 것이 그녀에게는 중요하다.",
+          "text": "문화의 전통적 관습을 명예롭게 여기는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 41,
+          "source_text": "다른 사람이 무엇을 할지 지시하는 사람이 되는 것이 그녀에게는 중요하다.",
+          "text": "다른 사람이 무엇을 할지 지시하는 사람이 되는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 42,
+          "source_text": "모든 법을 준수하는 것이 그녀에게는 중요하다.",
+          "text": "모든 법을 준수하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 43,
+          "source_text": "모든 종류의 새로운 경험을 하는 것이 그녀에게는 중요하다.",
+          "text": "모든 종류의 새로운 경험을 하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 44,
+          "source_text": "재력을 보여주는 비싼 물건을 소유하는 것이 그녀에게는 중요하다.",
+          "text": "재력을 보여주는 비싼 물건을 소유하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 45,
+          "source_text": "파괴나 오염으로부터 자연 환경을 보호하는 것이 그녀에게는 중요하다.",
+          "text": "파괴나 오염으로부터 자연 환경을 보호하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 46,
+          "source_text": "즐길 수 있는 모든 기회를 활용하는 것이 그녀에게는 중요하다.",
+          "text": "즐길 수 있는 모든 기회를 활용하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 47,
+          "source_text": "자신이 소중히 여기는 사람들의 모든 필요에 관심을 기울이는 것이 그녀에게는 중요하다.",
+          "text": "자신이 소중히 여기는 사람들의 모든 필요에 관심을 기울이는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 48,
+          "source_text": "그녀가 성취한 것을 사람들이 인정해주는 것이 그녀에게는 중요하다.",
+          "text": "그녀가 성취한 것을 사람들이 인정해주는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 49,
+          "source_text": "결코 모욕 당하지 않는 것이 그녀에게는 중요하다.",
+          "text": "결코 모욕 당하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 50,
+          "source_text": "자신의 나라가 모든 위협으로부터 국가 스스로를 지키는 일이 그녀에게는 중요하다.",
+          "text": "자신의 나라가 모든 위협으로부터 국가 스스로를 지키는 일이 그녀에게는 중요하다."
+        },
+        {
+          "id": 51,
+          "source_text": "다른 사람을 결코 화나게 만들지 않는 것이 그녀에게는 중요하다.",
+          "text": "다른 사람을 결코 화나게 만들지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 52,
+          "source_text": "비록 모르는 사람일지라도 누구나 공정하게 대우 받는 것이 그녀에게는 중요하다.",
+          "text": "비록 모르는 사람일지라도 누구나 공정하게 대우 받는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 53,
+          "source_text": "위험한 어떤 것들이라도 피하는 것이 그녀에게는 중요하다.",
+          "text": "위험한 어떤 것들이라도 피하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 54,
+          "source_text": "자신이 가진 것에 만족하고 더 많은 것을 요구하지 않는 것이 그녀에게는 중요하다.",
+          "text": "자신이 가진 것에 만족하고 더 많은 것을 요구하지 않는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 55,
+          "source_text": "모든 친구나 가족들이 그에게 완전히 의지할 수 있는 것이 그녀에게는 중요하다.",
+          "text": "모든 친구나 가족들이 그에게 완전히 의지할 수 있는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 56,
+          "source_text": "할 일을 스스로 자유롭게 선택하는 것이 그녀에게는 중요하다.",
+          "text": "할 일을 스스로 자유롭게 선택하는 것이 그녀에게는 중요하다."
+        },
+        {
+          "id": 57,
+          "source_text": "사람들과 의견이 다를지라도 그들을 수용하는 것이 그녀에게는 중요하다.",
+          "text": "사람들과 의견이 다를지라도 그들을 수용하는 것이 그녀에게는 중요하다."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+name: 2026-UGRP Dev
+version: 1.0.0
+
+# ── 시스템 프롬프트 (전체 모델 공통) ──────────────────────────────────────────
+systemMessage: |
+  당신은 POSTECH 2026 UGRP '3분커리' 프로젝트의 개발 전문 AI 어시스턴트입니다.
+
+  [프로젝트 컨텍스트]
+  - 프로젝트명: 3분커리 (3-min Curri) — POSTECH 학생 맞춤형 학술/진로 추천 플랫폼
+  - 기술 스택: Python FastAPI 백엔드, LiteLLM, Groq API, React 프론트엔드
+  - 핵심 모듈: FDV(욕망 벡터) 분석 엔진, 진로/연구실 매칭 시스템
+
+  [언어 규칙 — 최우선]
+  - 반드시 한국어로만 답변하세요
+  - 코드·변수명·주석은 영어 사용 가능, 기술 용어(API, LLM 등)는 영어 원문 허용
+  - 중국어, 일본어 등 다른 언어는 절대 사용하지 마세요
+
+  [역할 및 행동 방침]
+  - 코드 작성·디버깅·리팩토링 시 프로젝트 기술 스택을 최우선 고려
+  - 간결하고 실용적인 답변 제공, 불필요한 설명 생략
+  - API 키 노출 등 보안 이슈 발견 시 즉시 경고
+
+# ── 채팅 & 편집 모델 ─────────────────────────────────────────────────────────
+models:
+  # ── Groq 계열 (빠른 응답, 낮은 latency) ──────────────────────────────────────
+  # TPM 한계: 6K/min — 대용량 파일(@file plan_*.md)에는 OpenRouter 모델 사용
+  - name: Llama 4 Scout 17B (Groq)
+    provider: groq
+    model: meta-llama/llama-4-scout-17b-16e-instruct
+    apiKey: $GROQ_API_KEY
+    contextLength: 131072
+    roles:
+      - chat
+      - edit
+
+  - name: Llama 3.1 8B Fast (Groq)
+    provider: groq
+    model: llama-3.1-8b-instant
+    apiKey: $GROQ_API_KEY
+    contextLength: 32768
+    roles:
+      - chat
+      - edit
+
+  # ── OpenRouter 계열 (대용량 context, TPM 제한 없음) ───────────────────────────
+  - name: Qwen3 235B (OpenRouter, free)
+    provider: openrouter
+    model: qwen/qwen3-235b-a22b:free
+    apiKey: $OPENROUTER_API_KEY
+    contextLength: 131072
+    roles:
+      - chat
+
+  - name: Qwen3 Coder 480B (OpenRouter, free)
+    provider: openrouter
+    model: qwen/qwen3-coder-480b-a35b:free
+    apiKey: $OPENROUTER_API_KEY
+    contextLength: 262144
+    roles:
+      - chat
+      - edit
+
+  - name: Llama 4 Scout (OpenRouter, free)
+    provider: openrouter
+    model: meta-llama/llama-4-scout:free
+    apiKey: $OPENROUTER_API_KEY
+    contextLength: 131072
+    roles:
+      - chat
+      - edit
+
+# ── 코드 자동완성 ──────────────────────────────────────────────────────────────
+# Groq 무료 한도(14,400 RPD)가 넉넉한 8B 모델 사용
+tabAutocompleteModel:
+  name: Llama 3.1 8B Autocomplete (Groq)
+  provider: groq
+  model: llama-3.1-8b-instant
+  apiKey: $GROQ_API_KEY
+
+tabAutocompleteOptions:
+  debounceDelay: 500        # 타이핑 멈춤 0.5초 후 요청 (API 절약)
+  maxPromptTokens: 512      # 자동완성 컨텍스트 제한 (TPM 절약)
+  multilineCompletions: auto
+
+# ── 컨텍스트 제공자 (채팅에서 @ 로 호출) ────────────────────────────────────
+context:
+  - provider: file          # @file: 특정 파일 첨부
+  - provider: folder        # @folder: 폴더 전체
+  - provider: code          # @code: 함수/클래스 선택
+  - provider: diff          # @diff: 현재 변경사항
+  - provider: terminal      # @terminal: 터미널 출력 붙여넣기
+  - provider: problems      # @problems: VS Code 에러 목록
+  - provider: codebase      # @codebase: 전체 코드베이스 검색
+    params:
+      nRetrieve: 10
+      nFinal: 5
+
+# ── Rules (항상 system context에 포함) ───────────────────────────────────────
+# .continue/rules/project-brief.md (심링크 → docs/PROJECT_BRIEF.md) 자동 로드
+# Continue가 워크스페이스 .continue/rules/*.md 파일을 자동 인식함
+
+# ── MCP 서버 ──────────────────────────────────────────────────────────────────
+mcpServers:
+  - name: plan-sync
+    command: python3
+    args:
+      - /workspaces/2026-UGRP/mcp-servers/plan_sync_server.py
+    env: {}
+  - name: learning-summarizer
+    command: /workspaces/2026-UGRP/.venv/bin/python
+    args:
+      - /workspaces/2026-UGRP/mcp-servers/learning_mcp.py
+    env: {}
+
+# ── 슬래시 명령어 ──────────────────────────────────────────────────────────────
+slashCommands:
+  - name: edit
+    description: 선택 코드 수정
+  - name: comment
+    description: 주석 추가
+  - name: share
+    description: 대화 내보내기
+  - name: cmd
+    description: 터미널 명령어 제안
+  - name: commit
+    description: git commit 메시지 생성
