@@ -1,6 +1,9 @@
-.venv/
+# Keep imported course content local until its publication source is confirmed.
+/data/courses.jsonl
+
+# Local runtime and Python caches
+.local/
 __pycache__/
 *.pyc
-mcp-servers/__pycache__/
-backend/.env
+.venv/
 .env
