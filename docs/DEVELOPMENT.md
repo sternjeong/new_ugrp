@@ -32,6 +32,16 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 - 저장된 후보와 메모를 다시 확인하고 후보에서 뺄 수 있다. 상세에서 수강·메모를 변경하면 짧은 지연 후 초안을 저장한다. 수강을 변경하면 이전 가이드는 무효화한다.
 - 연구실을 다시 열 때 저장된 수강 선택 중 현재 연관 과목 목록에 없는 과목은 서버가 해제하고 이전 가이드를 지운다(추천 엔진이나 프로필이 바뀐 뒤 과거 세션을 이어갈 때 필요). 화면에도 해제 개수를 알린다.
 
+## 커뮤니티 기능 (2026-10-01 추가)
+
+계획과 결정 사항: [커뮤니티 확장 계획](superpowers/plans/2026-10-01-community.md). 구현은 `curri/community.py`.
+
+- **확장 프로필**: 회원가입 시 이름(실명)·별명(화면 표시명, 중복 불가)·이메일·학교·관심 분야(개념 태그 1개 이상 또는 직접 입력)를 받는다. 학과·복수전공·학년·연구참여 목표·희망 시기·한 줄 소개·자기소개는 선택이며 상단의 별명 버튼 → `내 프로필`에서 수정한다. 프로필 이전에 만든 계정은 필수 항목을 채워야 후기·쪽지를 쓸 수 있다.
+- **연구참여 후기**: 로그인 + 필수 프로필 + '연구참여를 마쳤어요' 자기 신고로 작성한다. 4개 항목 1~5점과 서술형. 연구실당 1개(수정·삭제 가능). 연구실 상세 하단과 상단 메뉴 `연구참여 후기` 게시판에서 본다. 후기에는 별명·학과·학년만 보인다.
+- **대학원생 선배 연락**: 연구실 상세에 정보 공개에 동의한(`contact_consent`) 선배의 이름·과정·연구 분야를 보여주고, 이메일은 로그인 사용자에게만 보인다. 학부생은 웹 안의 쪽지를 보내고, 선배는 `쪽지함`에서 보낸 학생의 프로필(실명·이메일 포함)과 함께 읽고 답장한다. 실제 이메일은 발송하지 않는다. 하루 30건 제한.
+- **더미 데이터**: `data/community_seed.json`(`tools/build_community_seed.py`로 생성)의 가상 선배 30명, 학부생 18명, 후기 49개(18개 연구실), 데모 대화 3개를 서버 시작 시 멱등 삽입한다. 화면에는 구분 표시가 없지만 파일과 DB 행에 `dummy` 표시가 있다. 이메일은 수신 불가 도메인 `@postech.example`. 넣지 않으려면 `--no-demo-data`.
+- **데모 계정**: 모든 더미 계정의 비밀번호는 `curri-demo-2026`이다. 예) 선배 `minji.kwon@postech.example`(곽수하 연구실), 데모 대화가 있는 선배 `wonna.jung@postech.example`(박부견 연구실).
+
 ## 추천 방식과 한계
 
 기본 엔진은 `curri/profile_catalog.py`의 `ProfileCatalog`다. 외부 LLM·임베딩 호출 없이, 사람이 검토하는 **구조화 프로필**을 공유 개념 어휘로 연결하는 규칙 기반 구현이다. 이전 엔진(`curri/catalog.py`, 원문 키워드 매칭)은 `--engine rules`로 남겨 두었고 골드셋 비교의 기준선이다.
@@ -70,11 +80,18 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 | `POST /api/explore` | `{lab_id}`의 상세 탐색 권한 확인 및 과목 제공 |
 | `POST /api/guide` | `{lab_id, selected_ids}`로 가이드 작성·저장 |
 | `POST /api/save` | `{lab_id, selected_ids, note, saved}` 초안·후보 저장 |
-| `POST /api/register` | `{email, password}` 계정 생성 및 익명 탐색 승계 |
+| `POST /api/register` | `{email, password, account}` 필수 프로필과 함께 계정 생성 및 익명 탐색 승계 |
 | `POST /api/login` | `{email, password}` 로그인 및 익명 탐색 승계 |
 | `POST /api/logout` | 현재 세션 종료 및 새 익명 세션 발급 |
+| `GET /api/concepts` | 관심 분야 태그 후보 |
+| `POST /api/account` | 내 프로필 수정 |
+| `GET /api/community?lab_id=` | 연구실 후기 요약·목록, 선배 목록(이메일은 로그인 시) |
+| `GET /api/reviews` | 전체 후기 게시판 |
+| `POST /api/review`, `POST /api/review/delete` | `{lab_id, completed, term, duration, activity, ratings, good, improve, recommend_for}` 후기 작성·수정 / 삭제 |
+| `POST /api/contact` | `{graduate_id, subject, body}` 선배에게 쪽지 |
+| `GET /api/inbox`, `GET /api/thread?id=`, `POST /api/reply` | 쪽지함, 대화 보기(읽음 처리), `{thread_id, body}` 답장 |
 
-두 번째 비회원 상세 요청은 401과 `code: login_required`, 잘못된 인증은 401과 `invalid_credentials`를 반환한다. 검증 오류는 400, 없는 연구실은 404다. API 응답에는 연구실 자료의 로컬 원본 경로나 전체 과목 파일을 노출하지 않는다.
+두 번째 비회원 상세 요청은 401과 `code: login_required`, 잘못된 인증은 401과 `invalid_credentials`, 필수 프로필 미완성은 403과 `profile_required`를 반환한다. 내가 참여하지 않은 쪽지 대화는 404다. 검증 오류는 400, 없는 연구실은 404다. API 응답에는 연구실 자료의 로컬 원본 경로나 전체 과목 파일을 노출하지 않는다.
 
 ## 테스트
 

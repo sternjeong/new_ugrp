@@ -18,6 +18,19 @@ class InvalidCredentials(Exception):
     pass
 
 
+class ProfileRequired(Exception):
+    pass
+
+
+# Added after the MVP; existing local DBs are migrated in place.
+USER_COLUMNS = {'nickname': 'TEXT', 'role': "TEXT NOT NULL DEFAULT 'student'", 'lab_id': 'TEXT', 'account': "TEXT NOT NULL DEFAULT '{}'", 'dummy': 'INTEGER NOT NULL DEFAULT 0'}
+REQUIRED_ACCOUNT = ('real_name', 'school')
+
+
+def profile_complete(nickname, account):
+    return bool(nickname) and all(account.get(k) for k in REQUIRED_ACCOUNT) and bool(account.get('interest_tags') or account.get('interest_text'))
+
+
 def token_hash(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -41,6 +54,11 @@ class Store:
                 previous_versions TEXT NOT NULL DEFAULT '[]', updated REAL NOT NULL,
                 PRIMARY KEY(owner,lab_id));
             ''')
+            existing = {row['name'] for row in db.execute('PRAGMA table_info(users)')}
+            for name, kind in USER_COLUMNS.items():
+                if name not in existing:
+                    db.execute(f'ALTER TABLE users ADD COLUMN {name} {kind}')
+            db.execute('CREATE UNIQUE INDEX IF NOT EXISTS users_nickname ON users(nickname COLLATE NOCASE) WHERE nickname IS NOT NULL')
 
     @contextmanager
     def db(self):
@@ -114,10 +132,35 @@ class Store:
     def snapshot(self, token):
         with self.db() as db:
             session = self._session(db, token)
-            user = db.execute('SELECT email,profile FROM users WHERE id=?', (session['user_id'],)).fetchone() if session['user_id'] else None
+            user = db.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone() if session['user_id'] else None
             rows = db.execute('SELECT * FROM explorations WHERE owner=? ORDER BY updated DESC', (self._owner(session),)).fetchall()
             profile = user['profile'] if user else session['profile']
-            return {'user': {'email': user['email']} if user else None, 'profile': json.loads(profile), 'first_lab_id': session['first_lab_id'], 'explorations': [self._decode(row) for row in rows]}
+            return {'user': self.public_self(user) if user else None, 'profile': json.loads(profile), 'first_lab_id': session['first_lab_id'], 'explorations': [self._decode(row) for row in rows]}
+
+    @staticmethod
+    def public_self(user):
+        """What the signed-in user sees about their own account. Never includes credentials."""
+        account = json.loads(user['account'])
+        return {'email': user['email'], 'nickname': user['nickname'], 'role': user['role'], 'lab_id': user['lab_id'], 'account': account, 'profile_complete': profile_complete(user['nickname'], account)}
+
+    def current_user(self, token, complete=False):
+        """The signed-in user row for this session; raises LoginRequired (or ProfileRequired)."""
+        with self.db() as db:
+            session = self._session(db, token)
+            user = db.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone() if session['user_id'] else None
+        if user is None:
+            raise LoginRequired('로그인이 필요해요.')
+        if complete and not profile_complete(user['nickname'], json.loads(user['account'])):
+            raise ProfileRequired('필수 프로필(이름·별명·학교·관심 분야)을 먼저 완성해 주세요.')
+        return dict(user)
+
+    def update_account(self, token, nickname, account):
+        user = self.current_user(token)
+        with self.db() as db:
+            try:
+                db.execute('UPDATE users SET nickname=?, account=? WHERE id=?', (nickname, json.dumps(account, ensure_ascii=False), user['id']))
+            except sqlite3.IntegrityError:
+                raise ValueError('이미 사용 중인 별명이에요. 다른 별명을 입력해 주세요.') from None
 
     def save_exploration(self, token, lab_id, selected_ids, guide, note, saved):
         with self.db() as db:
@@ -130,7 +173,7 @@ class Store:
                 saved=excluded.saved,updated=excluded.updated''',
                 (self._owner(session), lab_id, json.dumps(selected_ids), json.dumps(guide, ensure_ascii=False) if guide is not None else None, note, int(saved), time.time()))
 
-    def authenticate(self, token, email, password, register=False):
+    def authenticate(self, token, email, password, register=False, nickname=None, account=None):
         email = email.strip().lower()
         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email) or len(email) > 254:
             raise ValueError('이메일 형식을 확인해 주세요.')
@@ -145,10 +188,15 @@ class Store:
             user = db.execute('SELECT * FROM users WHERE email=?', (email,)).fetchone()
             if register and user:
                 raise ValueError('이미 등록된 이메일입니다. 로그인해 주세요.')
+            if register and nickname and db.execute('SELECT 1 FROM users WHERE nickname=? COLLATE NOCASE', (nickname,)).fetchone():
+                raise ValueError('이미 사용 중인 별명이에요. 다른 별명을 입력해 주세요.')
             salt = secrets.token_hex(16) if register else (user['salt'] if user else '0' * 32)
             digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=64*1024*1024).hex()
             if register:
-                uid = db.execute('INSERT INTO users(email,salt,password_hash) VALUES (?,?,?)', (email, salt, digest)).lastrowid
+                try:
+                    uid = db.execute('INSERT INTO users(email,salt,password_hash,nickname,account) VALUES (?,?,?,?,?)', (email, salt, digest, nickname, json.dumps(account or {}, ensure_ascii=False))).lastrowid
+                except sqlite3.IntegrityError:
+                    raise ValueError('이미 등록된 이메일 또는 별명이에요.') from None
                 profile = guest['profile']
             else:
                 if not user or not hmac.compare_digest(user['password_hash'], digest):

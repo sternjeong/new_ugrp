@@ -6,14 +6,16 @@ import json
 from pathlib import Path
 import threading
 import time
-from urllib.parse import urlsplit
-from .store import LoginRequired, InvalidCredentials
+from urllib.parse import urlsplit, parse_qs
+from .community import Community, NotFound
+from .store import LoginRequired, InvalidCredentials, ProfileRequired
 
 STATIC = Path(__file__).parent / 'static'
 
 
-def make_server(host, port, catalog, store, secure_cookie=False):
+def make_server(host, port, catalog, store, secure_cookie=False, community=None):
     attempts = defaultdict(deque)
+    community = community or Community(store, catalog)
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -56,13 +58,42 @@ def make_server(host, port, catalog, store, secure_cookie=False):
                     row['lab'] = catalog.card(row['lab_id'])
                 except KeyError:
                     row['lab'] = None
+            data['unread'] = community.unread(self.token) if data['user'] else 0
             return data
 
+        def fail(self, exc):
+            if isinstance(exc, LoginRequired):
+                return self.respond(401, {'error': str(exc), 'code': 'login_required'})
+            if isinstance(exc, InvalidCredentials):
+                return self.respond(401, {'error': str(exc), 'code': 'invalid_credentials'})
+            if isinstance(exc, ProfileRequired):
+                return self.respond(403, {'error': str(exc), 'code': 'profile_required'})
+            if isinstance(exc, NotFound):
+                return self.respond(404, {'error': str(exc)})
+            if isinstance(exc, KeyError):
+                return self.respond(404, {'error': '탐색할 수 있는 연구실을 찾지 못했습니다.'})
+            if isinstance(exc, (ValueError, UnicodeDecodeError)):
+                return self.respond(400, {'error': str(exc) if not isinstance(exc, json.JSONDecodeError) else 'JSON 입력이 올바르지 않습니다.'})
+            # No credentials, body contents or local paths in the public error.
+            return self.respond(500, {'error': '요청을 처리하지 못했습니다. 입력을 유지한 채 다시 시도해 주세요.'})
+
         def do_GET(self):
-            path = urlsplit(self.path).path
+            url = urlsplit(self.path)
+            path, query = url.path, {k: v[0] for k, v in parse_qs(url.query).items()}
             if path == '/api/session':
                 self.session_token()
                 return self.respond(200, self.snapshot())
+            reads = {'/api/concepts': lambda: {'concepts': community.concepts},
+                     '/api/community': lambda: community.lab_community(self.token, query.get('lab_id')),
+                     '/api/reviews': lambda: community.board(self.token),
+                     '/api/inbox': lambda: community.inbox(self.token),
+                     '/api/thread': lambda: community.thread(self.token, int(query['id']) if query.get('id', '').isdigit() else None)}
+            if path in reads:
+                self.session_token()
+                try:
+                    return self.respond(200, reads[path]())
+                except Exception as exc:
+                    return self.fail(exc)
             allowed = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/styles.css': ('styles.css', 'text/css; charset=utf-8')}
             if path in allowed:
                 name, mime = allowed[path]
@@ -105,11 +136,20 @@ def make_server(host, port, catalog, store, secure_cookie=False):
                         if len(recent) >= 15:
                             return self.respond(429, {'error': '로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.'})
                         recent.append(time.time())
-                    self.token = store.authenticate(self.token, email, password, register=path.endswith('register'))
+                    register = path.endswith('register')
+                    nickname, account = community.clean_account(body.get('account')) if register else (None, None)
+                    self.token = store.authenticate(self.token, email, password, register=register, nickname=nickname, account=account)
                     return self.respond(200, self.snapshot())
                 if path == '/api/logout':
                     self.token = store.logout(self.token)
                     return self.respond(200, self.snapshot())
+                if path == '/api/account':
+                    community.update_account(self.token, body)
+                    return self.respond(200, self.snapshot())
+                writes = {'/api/review': community.save_review, '/api/review/delete': community.delete_review,
+                          '/api/contact': community.contact, '/api/reply': community.reply}
+                if path in writes:
+                    return self.respond(200, writes[path](self.token, body))
                 if path not in ('/api/explore', '/api/guide', '/api/save'):
                     return self.respond(404, {'error': '찾을 수 없는 요청입니다.'})
                 lab_id = body.get('lab_id')
@@ -150,17 +190,8 @@ def make_server(host, port, catalog, store, secure_cookie=False):
                 guide = existing.get('guide') if set(existing.get('selected_ids', [])) == set(selected) else None
                 store.save_exploration(self.token, canonical, selected, guide, note, saved)
                 return self.respond(200, {'ok': True})
-            except LoginRequired as exc:
-                self.respond(401, {'error': str(exc), 'code': 'login_required'})
-            except InvalidCredentials as exc:
-                self.respond(401, {'error': str(exc), 'code': 'invalid_credentials'})
-            except KeyError:
-                self.respond(404, {'error': '탐색할 수 있는 연구실을 찾지 못했습니다.'})
-            except (ValueError, UnicodeDecodeError) as exc:
-                self.respond(400, {'error': str(exc) if not isinstance(exc, json.JSONDecodeError) else 'JSON 입력이 올바르지 않습니다.'})
-            except Exception:
-                # No credentials, body contents or local paths in the public error.
-                self.respond(500, {'error': '요청을 처리하지 못했습니다. 입력을 유지한 채 다시 시도해 주세요.'})
+            except Exception as exc:
+                self.fail(exc)
 
     server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
