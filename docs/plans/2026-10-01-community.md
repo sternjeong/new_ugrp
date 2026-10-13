@@ -6,7 +6,7 @@
 
 **Architecture:** 기존 구조(Python 표준 라이브러리 HTTP 서버 + SQLite + 바닐라 JS, 외부 의존성 없음)를 유지한다. 인증·탐색 소유권은 `curri/store.py`, 새 기능(프로필 검증, 후기, 선배, 쪽지, 더미 시드)은 `curri/community.py`로 분리한다. 실제 연구실·과목 데이터(`labs.jsonl`, `lab_profiles.jsonl`, `concepts.json`)를 그대로 쓰고, 사람 관련 데이터만 `data/community_seed.json`의 더미로 채운다.
 
-**Spec:** [제품 기준](../../PRODUCT_PLAN.md) 11절(이 확장에서 추가).
+**Spec:** [제품 기준](../PRODUCT_PLAN.md) 13절(이 확장에서 추가).
 
 ## 확정한 결정 (2026-10-01, 사용자 결정)
 

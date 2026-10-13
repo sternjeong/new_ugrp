@@ -1,0 +1,54 @@
+# 개발 로그
+
+> 날짜별 작업 기록이다. **추가만 하고 지난 항목은 고치지 않는다.** 새 항목은 아래 `<!-- 새 항목은 이 줄 아래 -->` 바로 밑에 쓴다(최신이 위).
+> 여러 사람과 AI 도구(Claude Code, Codex 등)가 병렬로 작업한다. 그래서 항목마다 작업 도구를 적는다. `.gitattributes`의 `merge=union` 설정으로 동시에 추가한 항목은 충돌 없이 함께 남는다.
+> 현재 상태는 [STATUS.md](STATUS.md), 제품 결정의 이유는 [결정 기록](PRODUCT_PLAN.md#결정-기록)에서 관리한다.
+
+항목 양식:
+
+```markdown
+## YYYY-MM-DD · 작업 제목
+- 작업: 이름 / 도구(Claude Code, Codex, 직접 등) · 브랜치
+- 한 일: 무엇을 바꿨는지 1–3줄
+- 구조 변경: 추가·삭제·이동한 파일과 폴더 (없으면 "없음")
+- 결정: 이번에 정한 것과 이유 (없으면 생략)
+- 검증: 실행한 검사와 결과
+- 다음: 이어서 할 일 (STATUS.md의 다음 할 일과 맞춘다)
+```
+
+<!-- 새 항목은 이 줄 아래 -->
+
+## 2026-10-13 · 문서 구조 개편과 저장소 지도
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: 현재 시점 문서(STATUS)와 누적 로그(DEVLOG)를 새로 만들었다. docs 폴더를 역할별로 나누고, 저장소 구조도 생성기와 커밋 전 검사 훅을 추가했다. 에이전트 공통 지침을 `AGENTS.md`로 모아 특정 AI 도구에 의존하지 않게 했다.
+- 구조 변경: `docs/superpowers/plans/` → `docs/plans/`, `docs/PRODUCT_README_v1.md` → `docs/archive/`, `docs/system-guide.html` → `docs/guides/`. 새 파일은 `AGENTS.md`, `docs/README.md`, `docs/STATUS.md`, `docs/DEVLOG.md`, `docs/archive/README.md`, `docs/repo-map.json`, `docs/repo-map.html`, `tools/build_repo_map.py`, `.githooks/pre-commit`, `.gitattributes`. `CLAUDE.md`는 `AGENTS.md`를 불러오는 진입점으로 줄였다.
+- 결정: PRODUCT_PLAN 9절의 진행 표와 다음 계획(A~H)은 STATUS로 옮겼다. PRODUCT_PLAN에는 제품 기준과 결정만 둔다. 절 번호가 겹치던 커뮤니티 확장 절은 13절로 바꿨다. 저장소 규칙은 어떤 AI 도구로 작업하든 같아야 해서 git 훅과 Python 스크립트로만 강제한다.
+- 검증: `python3 tools/build_repo_map.py --check` 통과, 단위 테스트 33건 통과
+- 다음: STATUS의 A(팀 공유) 마무리, B(골드셋 확정)
+
+## 2026-10-13 · 디자인 시스템 적용 (`df9a655`)
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: Elicit·Toss·Vercel Geist·Are.na의 측정값으로 디자인 토큰을 정의했다(`DESIGN.md`). 화면을 청록 계열로 다시 만들고 Pretendard를 직접 호스팅했다. 학년 선택지를 '4학년 이상'으로 합치고(기존 값 이전), 비밀번호 최소 길이를 10자에서 7자로 줄였다.
+- 구조 변경: `DESIGN.md`, `CLAUDE.md`, `curri/static/fonts.css`, `curri/static/fonts/`(서브셋 92개 + 라이선스) 추가
+- 결정: 주색을 테라코타에서 청록으로 바꿨다. 이유는 결정 기록에 있다.
+- 검증: 단위 테스트 33건, `node --check`, 브라우저 테스트(데스크톱·모바일) 통과
+
+## 2026-10-01 · 커뮤니티 확장 프로토타입 (`ecdeb55`)
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: 가입 시 확장 프로필, 연구참여 후기(자기 신고), 연구실 상세의 선배 정보와 웹 내 쪽지를 추가했다. 사람 데이터는 더미 시드로 채웠다. 같은 날 Codespaces 공개 링크로 팀에 시연했다.
+- 구조 변경: `curri/community.py`, `data/community_seed.json`, `tools/build_community_seed.py`, `tests/test_community.py`, `docs/superpowers/plans/2026-10-01-community.md` 추가
+- 결정: [커뮤니티 확장 계획](plans/2026-10-01-community.md)의 '확정한 결정' 표
+- 검증: 단위·HTTP 테스트, 실제 데이터 HTTP 시나리오(가입 → 후기 → 쪽지 → 답장)
+
+## 2026-09-16 ~ 09-18 · 방향 전환과 로컬 MVP (`021ecaf`, `10ffcd8`)
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: 범용 학술 로드맵에서 연구실 선택 지원으로 방향을 바꿨다. 이전 FastAPI·React·LLM 구조를 걷어내고 의존성 없는 Python 서버, SQLite, 바닐라 JS로 다시 만들었다. 원문 매칭 엔진을 프로필 기반 엔진으로 교체했다.
+- 구조 변경: `curri/`, `data/`(과목·연구실·프로필·골드셋), `tools/`, `tests/`, `docs/PRODUCT_PLAN.md`, `docs/DEVELOPMENT.md` 생성. 이전 구조는 삭제했다([레거시 안내](archive/README.md)).
+- 결정: PRODUCT_PLAN 결정 기록의 2026-09-16 항목들
+- 검증: 단위·HTTP 24건, Playwright 시나리오 1건. 골드셋 상위 5 적중률 0.28 → 0.81, 재현율 0.55 → 0.91
+- 당시 진행 표(09-16 기준): 1 데이터 점검 완료 · 2 흐름 프로토타입 완료 · 3 근거 연결 1차 완료 · 4 준비 가이드 형식 완료 · 5 인증·저장 완료 · 6 사용자 검증 착수 전
+
+## 2026-04-26 ~ 05-24 · 초기 기획과 1차 MVP (레거시)
+- 작업: 팀 / 여러 도구
+- 한 일: v1 기획, 일일 로그, MCP·스킬 실험, FastAPI + React + 오픈소스 LLM 기반 1차 MVP를 만들었다.
+- 구조 변경: 2026-09-17 방향 전환 때 모두 삭제했다. 보는 방법은 [레거시 안내](archive/README.md)에 있다.

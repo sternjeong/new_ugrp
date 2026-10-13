@@ -34,7 +34,7 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 
 ## 커뮤니티 기능 (2026-10-01 추가)
 
-계획과 결정 사항: [커뮤니티 확장 계획](superpowers/plans/2026-10-01-community.md). 구현은 `curri/community.py`.
+계획과 결정 사항: [커뮤니티 확장 계획](plans/2026-10-01-community.md). 구현은 `curri/community.py`.
 
 - **확장 프로필**: 회원가입 시 이름(실명)·별명(화면 표시명, 중복 불가)·이메일·학교·관심 분야(개념 태그 1개 이상 또는 직접 입력)를 받는다. 학과·복수전공·학년·연구참여 목표·희망 시기·한 줄 소개·자기소개는 선택이며 상단의 별명 버튼 → `내 프로필`에서 수정한다. 프로필 이전에 만든 계정은 필수 항목을 채워야 후기·쪽지를 쓸 수 있다.
 - **연구참여 후기**: 로그인 + 필수 프로필 + '연구참여를 마쳤어요' 자기 신고로 작성한다. 4개 항목 1~5점과 서술형. 연구실당 1개(수정·삭제 가능). 연구실 상세 하단과 상단 메뉴 `연구참여 후기` 게시판에서 본다. 후기에는 별명·학과·학년만 보인다.
@@ -55,7 +55,7 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 
 골드셋 25문장(`data/goldset.jsonl`, 초안)에 대한 `tools/eval_goldset.py` 결과는 상위 5개 적중률 0.28→0.81, 재현율 0.55→0.91이다(2026-09-16). 골드셋과 프로필은 검토 전 초안이므로 이 수치는 방향 확인용이다.
 
-한계는 다음과 같다. 프로필과 골드셋 대부분은 Claude 초안이며 9곳만 사람이 판정했다. 어휘 밖 표현은 놓친다. 논문 제목만으로 추정한 연구실 12곳, 자료가 제목 수준인 5곳, 본문이 없는 2곳은 재수집이 필요하다. 가이드는 여전히 공개 자료 탐색·재현 제안이지 실제 진행 중인 프로젝트가 아니다.
+한계는 다음과 같다. 프로필과 골드셋 대부분은 AI(Claude) 작성 초안이며 9곳만 사람이 판정했다. 어휘 밖 표현은 놓친다. 논문 제목만으로 추정한 연구실 12곳, 자료가 제목 수준인 5곳, 본문이 없는 2곳은 재수집이 필요하다. 가이드는 여전히 공개 자료 탐색·재현 제안이지 실제 진행 중인 프로젝트가 아니다.
 
 ## 인증·저장
 
@@ -122,10 +122,40 @@ npm exec --yes --package=@playwright/test -- playwright install-deps chromium
 npm exec --yes --package=@playwright/test -- playwright install chromium
 ```
 
-Playwright가 프로젝트 외부에 설치되어 있다면 `PLAYWRIGHT_MODULE`에 해당 모듈의 절대 경로를 지정할 수 있다. 브라우저 스크립트는 데스크톱·모바일 흐름, 저장·새로고침, 로그인 전환과 입력 경합을 검증하고 `/tmp/curri-screenshots/`에 화면을 저장한다.
+Playwright를 전역 설치하지 않았다면 저장소 밖 임시 폴더에 설치하고, `PLAYWRIGHT_MODULE`에 그 모듈의 절대 경로를 지정한다(2026-10-12 확인, v1.64).
+
+```bash
+mkdir -p /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwright install chromium-headless-shell
+CURRI_URL=http://127.0.0.1:8001 PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tests/browser.cjs
+```
+
+후기 개수를 단언하므로 실행할 때마다 새 DB를 쓴다. 브라우저 스크립트는 데스크톱·모바일 흐름, 저장·새로고침, 로그인 전환과 입력 경합을 검증하고 `/tmp/curri-screenshots/`에 화면을 저장한다.
+
+## 팀 공유 (Codespaces)
+
+Codespaces에서 팀원에게 링크로 시연할 때는 공유용 DB를 따로 쓴다.
+
+```bash
+python3 -m curri --host 0.0.0.0 --port 8000 --secure-cookie --db .local/share.sqlite
+gh codespace ports visibility 8000:public -c $CODESPACE_NAME
+```
+
+링크는 `https://<codespace 이름>-8000.app.github.dev`이다. Codespace가 꺼지면 링크도 끊긴다. HTTPS 프록시 뒤에서도 Origin 검사를 통과하는 것을 확인했다(2026-10-01).
+
+서버를 다시 띄울 때 `pkill -f "curri --port N"`처럼 명령줄 전체로 찾으면 실행 중인 셸까지 함께 종료될 수 있다. `ps`로 PID를 확인한 뒤 `kill <PID>`로 끈다.
+
+## 프로필 검토
+
+연구실 프로필 판정의 **기준 자료는 `data/profile_reviews.json`** 이다. `tools/build_lab_profiles.py`가 이 파일을 읽어 `lab_profiles.jsonl`의 검토 상태에 반영한다.
+
+판정을 입력할 때는 외부 검토 페이지를 썼다: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유). 이 페이지는 claude.ai 계정으로만 열린다. 판정 결과는 반드시 `data/profile_reviews.json`에 옮겨 커밋한다. 그래야 다른 도구와 사람도 같은 결과를 쓴다. 페이지를 쓸 수 없으면 JSON 파일을 직접 고쳐도 된다.
+
+## 문서와 저장소 지도
+
+- 현재 상태: [STATUS.md](STATUS.md), 작업 기록: [DEVLOG.md](DEVLOG.md), 문서 역할: [문서 지도](README.md)
+- 저장소 지도: `python3 tools/build_repo_map.py` → [repo-map.html](repo-map.html). 파일 설명은 [repo-map.json](repo-map.json)에서 고친다.
+- 커밋 전 검사 훅을 클론마다 한 번 켠다: `git config core.hooksPath .githooks`
 
 ## 다음 개발의 초점
 
-우선순위와 완료 기준은 [제품 기준 9절의 다음 개발 계획](PRODUCT_PLAN.md#다음-개발-계획-2026-09-16-작성)을 따른다. 당장은 팀 공유 문서, 골드셋 판정, 자료가 부족한 연구실 재수집 순이다. 검색·가이드를 교체할 때는 `ProfileCatalog`의 인터페이스를 유지하고 `tools/eval_goldset.py`로 전후를 비교한다.
-
-프로필 검토 페이지: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유, 판정은 페이지의 DB에 저장되며 `data/profile_reviews.json`에 스냅샷을 남긴다).
+우선순위와 완료 기준은 [개발 현황의 다음 할 일](STATUS.md#다음-할-일)을 따른다. 검색·가이드를 교체할 때는 `ProfileCatalog`의 인터페이스를 유지하고 `tools/eval_goldset.py`로 전후를 비교한다.

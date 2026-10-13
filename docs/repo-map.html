@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3분커리 저장소 지도</title>
+<meta name="description" content="3분커리 저장소의 파일 구성, 모듈 관계, API, 데이터, 테스트와 현재 개발 현황(자동 생성)">
+<style>
+/* Tokens copied from DESIGN.md. Change DESIGN.md first. */
+:root{--paper:#FBFBF7;--surface:#FFFFFF;--surface-muted:#F1F4F2;--line:#E1E6E3;--line-strong:#B9C4C1;--ink-900:#12292D;--ink-700:#34474B;--ink-500:#5B6E72;--ink-400:#8A9A9D;--brand:#0A5C66;--brand-ink:#083D44;--brand-50:#E5F0EF;--danger:#B42318;
+--font-sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--font-mono:"SF Mono",ui-monospace,Menlo,Consolas,"D2Coding",monospace;
+--r-sm:6px;--r-md:10px;--r-lg:14px;--r-full:999px;--ease-standard:cubic-bezier(0.4,0,0.2,1);--dur-fast:120ms;--gutter:40px;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink-700);font-family:var(--font-sans);font-size:15px;line-height:24px;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}h1,h2,h3{color:var(--ink-900);font-weight:700}
+h1{font-size:30px;line-height:40px;letter-spacing:-.02em;margin-bottom:12px}h2{font-size:22px;line-height:32px;letter-spacing:-.015em;margin-bottom:8px}h3{font-size:17px;line-height:26px;font-weight:650;margin:32px 0 12px}
+a{color:var(--brand);text-underline-offset:3px}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-muted);padding:1px 5px;border-radius:4px;letter-spacing:0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:0}.strong{font-weight:600;color:var(--ink-900)}
+.caption{font-size:13px;line-height:20px;color:var(--ink-500)}.sub{color:var(--ink-500);max-width:42rem;margin-bottom:24px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;color:var(--brand);margin-bottom:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gutter)}
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{display:flex;align-items:center;gap:32px;height:64px}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink-900);font-weight:700;text-decoration:none}
+.mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r-sm);background:var(--brand);color:#fff;font-family:var(--font-mono);font-size:13px}
+.brand-sub{color:var(--ink-500);font-weight:400}
+nav{display:flex;gap:20px;overflow-x:auto;font-size:14px}nav a{color:var(--ink-700);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--ink-900)}
+main{padding-top:40px;padding-bottom:72px}.lede{font-size:17px;line-height:28px;max-width:42rem;margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.stats div{padding:16px 20px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats dt{font-size:13px;color:var(--ink-500)}.stats dd{font-size:22px;line-height:32px;font-weight:700;color:var(--ink-900)}.stats dd .mono{margin-right:2px}
+section{margin-top:72px;scroll-margin-top:80px}
+.summary{padding-left:20px;max-width:42rem}.summary li{margin:6px 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:22px}th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-500);background:var(--surface-muted);letter-spacing:.02em}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);white-space:nowrap;vertical-align:1px}
+.chip-done{background:var(--brand-50);color:var(--brand-ink)}.chip-doing{background:var(--surface);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.chip-todo{background:var(--surface-muted);color:var(--ink-700)}.chip-hold{background:var(--surface-muted);color:var(--ink-500)}
+.todo,.log{list-style:none;padding:0;border-top:1px solid var(--line)}.todo li,.log li{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.log li{grid-template-columns:1fr}.todo-n{font-weight:600;color:var(--brand)}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px;cursor:pointer}.toggle input{accent-color:var(--brand);width:16px;height:16px}
+.diagram{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.edges path{fill:none;stroke:var(--line-strong);stroke-width:1.25;transition:stroke var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-standard)}
+.edges path.on{stroke:var(--brand);stroke-width:2}.edges path.off{opacity:.12}
+.col{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}.col-head{display:flex;flex-direction:column;margin-bottom:4px}.col-head span:first-child{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--brand)}
+.node{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;cursor:pointer;color:var(--ink-700);transition:border-color var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-standard)}
+.node:hover{border-color:var(--line-strong)}.node.virtual{border-style:dashed}
+.node-name{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-900);overflow-wrap:anywhere}.node-desc{font-size:12px;line-height:16px;color:var(--ink-500);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node.sel{border-color:var(--brand);background:var(--brand-50)}.node.rel{border-color:var(--brand)}.node.dim{opacity:.4}
+.detail{margin-top:16px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-muted);font-size:14px}
+.detail h3{margin:0 0 4px}.detail ul{margin:4px 0 0;padding-left:18px}.detail .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.kind{display:inline-block;font-size:12px;line-height:16px;padding:2px 6px;border-radius:4px;background:var(--surface-muted);color:var(--ink-700);white-space:nowrap}
+.kind-code,.kind-ui{background:var(--brand-50);color:var(--brand-ink)}.kind-doc-current{background:var(--brand);color:#fff}.kind-generated{background:var(--surface);color:var(--ink-500);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.filter{width:100%;max-width:420px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:inherit;margin-bottom:16px}.filter:hover{border-color:var(--line-strong)}
+.dir{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);margin-bottom:12px}
+.dir summary{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:baseline;padding:12px 16px;cursor:pointer}
+.dir-name{font-weight:600;color:var(--ink-900)}.dir-desc{font-size:14px;color:var(--ink-700)}.dir[open] summary{border-bottom:1px solid var(--line)}
+.rows{list-style:none;padding:0}.row{display:grid;grid-template-columns:200px 84px 1fr 88px 72px;gap:12px;align-items:baseline;padding:8px 16px;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border-bottom:0}
+.row-name{color:var(--ink-900);font-size:13px;overflow-wrap:anywhere}.row .kind{justify-self:start}.num{text-align:right}
+.doc-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.doc-group{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:20px}
+.doc-group h3{margin:0 0 8px}.doc-group ul{list-style:none;padding:0}.doc-group li{padding:8px 0;border-top:1px solid var(--line)}.doc-group a{font-size:13px}
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:1250px){.wrap{--gutter:40px}}
+@media(max-width:960px){.diagram{grid-template-columns:1fr;gap:20px}.edges{display:none}.row{grid-template-columns:1fr auto;}.row .row-desc{grid-column:1/-1}.row .num{display:none}.dir summary{grid-template-columns:1fr}}
+@media(max-width:850px){.wrap{--gutter:24px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats div:nth-child(4){border-left:0}.stats div:nth-child(n+4){border-top:1px solid var(--line)}.detail .cols{grid-template-columns:1fr}.top-in{gap:20px}}
+@media(max-width:620px){.wrap{--gutter:16px}h1{font-size:26px;line-height:36px}main{padding-top:24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div{border-left:0;border-top:1px solid var(--line)}.stats div:first-child,.stats div:nth-child(2){border-top:0}.stats div:nth-child(even){border-left:1px solid var(--line)}.brand-sub{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap top-in"><a class="brand" href="#overview"><span class="mark" aria-hidden="true">3</span>3분커리 <span class="brand-sub">저장소 지도</span></a><nav aria-label="목차"><a href="#status">현황</a><a href="#diagram">구조도</a><a href="#files">파일</a><a href="#api">API</a><a href="#data">데이터</a><a href="#tests">테스트</a><a href="#docs">문서</a></nav></div></header>
+<main class="wrap" id="overview">
+<p class="eyebrow">자동 생성 · STATUS 기준일 <span class="mono">2026-10-13</span></p>
+<h1>저장소 지도</h1>
+<p class="lede">3분커리 저장소의 구성과 현재 상태를 한 화면에 모았어요. 이 페이지는 <code>python3 tools/build_repo_map.py</code>로 만들어요. 설명은 <a href="repo-map.json">repo-map.json</a>, 상태는 <a href="STATUS.md">STATUS.md</a>에서 고쳐요.</p>
+<dl class="stats"><div><dt>파일</dt><dd><span class="mono">143</span>개</dd></div><div><dt>코드</dt><dd><span class="mono">4,384</span>줄</dd></div><div><dt>단위 테스트</dt><dd><span class="mono">33</span>개</dd></div><div><dt>API 경로</dt><dd><span class="mono">18</span>개</dd></div><div><dt>데이터 파일</dt><dd><span class="mono">8</span>개</dd></div></dl>
+<section id="status"><p class="eyebrow">STEP 01</p><h2>현재 현황</h2>
+<ul class="summary"><li>관심 입력부터 연구실 추천, 과목 선택, 연구 가이드, 저장까지 이어지는 로컬 MVP가 실제 데이터로 동작한다.</li><li>추천은 사람이 검토하는 연구실·과목 프로필을 개념 어휘로 잇는 규칙 기반이다. 외부 AI 호출은 없다.</li><li>연구참여 후기, 확장 프로필, 선배 쪽지 기능은 더미 데이터로만 시연할 수 있다.</li><li>화면은 청록 계열 디자인 시스템(DESIGN.md)과 직접 호스팅한 Pretendard 글꼴을 쓴다.</li><li>학생 대상 사용자 검증은 아직 하지 않았다. 골드셋과 프로필 대부분도 검토 전 초안이다.</li></ul>
+<h3>구현 상태</h3><div class="table-wrap"><table><thead><tr><th>영역</th><th>상태</th><th>내용</th><th>위치</th></tr></thead><tbody>
+<tr><td class="strong">MVP 사용자 흐름</td><td><span class="chip chip-done">완료</span></td><td>입력 → 목록 → 단일 상세 → 과목 → 가이드 → 저장·메모</td><td><code>curri/server.py</code>, <code>curri/static/app.js</code></td></tr>
+<tr><td class="strong">추천 엔진</td><td><span class="chip chip-done">1차 완료</span></td><td>프로필 기반 엔진. 이전 원문 매칭 엔진은 <code>--engine rules</code>로 유지</td><td><code>curri/profile_catalog.py</code>, <code>curri/catalog.py</code></td></tr>
+<tr><td class="strong">인증·저장</td><td><span class="chip chip-done">완료</span></td><td>첫 연구실은 비회원, 두 번째부터 로그인. 익명 탐색은 계정으로 승계</td><td><code>curri/store.py</code></td></tr>
+<tr><td class="strong">커뮤니티</td><td><span class="chip chip-doing">프로토타입</span></td><td>후기·확장 프로필·선배 쪽지. 사람 데이터는 모두 더미이다</td><td><code>curri/community.py</code>, <code>data/community_seed.json</code></td></tr>
+<tr><td class="strong">디자인 시스템</td><td><span class="chip chip-done">적용</span></td><td>토큰 기반 CSS, Pretendard 서브셋 92개 직접 호스팅</td><td><code>DESIGN.md</code>, <code>curri/static/styles.css</code></td></tr>
+<tr><td class="strong">문서·저장소 지도</td><td><span class="chip chip-done">적용</span></td><td>현황(STATUS)·로그(DEVLOG)·자동 생성 구조도, 커밋 전 검사 훅</td><td><code>docs/</code>, <code>tools/build_repo_map.py</code>, <code>.githooks/</code></td></tr>
+</tbody></table></div>
+<h3>다음 할 일</h3><ol class="todo">
+<li><span class="mono todo-n">A</span><div><p class="strong">팀 공유 <span class="chip chip-doing">진행 중</span></p><p class="caption">팀원이 로컬에서 실행해 첫 탐색을 끝내고, 추천 근거 구조를 설명할 수 있다</p></div></li>
+<li><span class="mono todo-n">B</span><div><p class="strong">골드셋 확정 <span class="chip chip-todo">대기</span></p><p class="caption">판정된 골드셋으로 엔진 변경 전후를 비교할 수 있다</p></div></li>
+<li><span class="mono todo-n">C</span><div><p class="strong">재수집 <span class="chip chip-todo">대기</span></p><p class="caption">프로필 상태 <code>insufficient</code> 0곳, 4개 학과 교수진 대비 수록 비율 명시</p></div></li>
+<li><span class="mono todo-n">D</span><div><p class="strong">프로필 검토 마무리 <span class="chip chip-todo">대기</span></p><p class="caption">검토 상태 <code>assumed_ok</code> 0곳</p></div></li>
+<li><span class="mono todo-n">E</span><div><p class="strong">가이드 구체화 <span class="chip chip-todo">대기</span></p><p class="caption">가이드의 모든 주장에 근거 인용이 있다</p></div></li>
+<li><span class="mono todo-n">F</span><div><p class="strong">학생 검증 <span class="chip chip-todo">대기</span></p><p class="caption">후보 압축 여부, 추천 이유 납득도, 사실 오류 목록을 확보한다</p></div></li>
+<li><span class="mono todo-n">G</span><div><p class="strong">검색 확장 판단 <span class="chip chip-hold">보류</span></p><p class="caption">실패 사례 20건 이상에서 임베딩 이득이 확인될 때만 도입한다</p></div></li>
+<li><span class="mono todo-n">H</span><div><p class="strong">범위 확대 <span class="chip chip-hold">보류</span></p><p class="caption">프로필 스키마·검토 도구·골드셋 형식을 그대로 재사용한다</p></div></li>
+</ol>
+<h3>최근 작업 <span class="caption">DEVLOG</span></h3><ol class="log">
+<li><p class="strong">2026-10-13 · 문서 구조 개편과 저장소 지도</p><p class="caption">최선우 / Claude Code · <code>sunwoo</code></p><p>현재 시점 문서(STATUS)와 누적 로그(DEVLOG)를 새로 만들었다. docs 폴더를 역할별로 나누고, 저장소 구조도 생성기와 커밋 전 검사 훅을 추가했다. 에이전트 공통 지침을 <code>AGENTS.md</code>로 모아 특정 AI 도구에 의존하지 않게 했다.</p></li>
+<li><p class="strong">2026-10-13 · 디자인 시스템 적용 (<code>df9a655</code>)</p><p class="caption">최선우 / Claude Code · <code>sunwoo</code></p><p>Elicit·Toss·Vercel Geist·Are.na의 측정값으로 디자인 토큰을 정의했다(<code>DESIGN.md</code>). 화면을 청록 계열로 다시 만들고 Pretendard를 직접 호스팅했다. 학년 선택지를 &#x27;4학년 이상&#x27;으로 합치고(기존 값 이전), 비밀번호 최소 길이를 10자에서 7자로 줄였다.</p></li>
+<li><p class="strong">2026-10-01 · 커뮤니티 확장 프로토타입 (<code>ecdeb55</code>)</p><p class="caption">최선우 / Claude Code · <code>sunwoo</code></p><p>가입 시 확장 프로필, 연구참여 후기(자기 신고), 연구실 상세의 선배 정보와 웹 내 쪽지를 추가했다. 사람 데이터는 더미 시드로 채웠다. 같은 날 Codespaces 공개 링크로 팀에 시연했다.</p></li>
+<li><p class="strong">2026-09-16 ~ 09-18 · 방향 전환과 로컬 MVP (<code>021ecaf</code>, <code>10ffcd8</code>)</p><p class="caption">최선우 / Claude Code · <code>sunwoo</code></p><p>범용 학술 로드맵에서 연구실 선택 지원으로 방향을 바꿨다. 이전 FastAPI·React·LLM 구조를 걷어내고 의존성 없는 Python 서버, SQLite, 바닐라 JS로 다시 만들었다. 원문 매칭 엔진을 프로필 기반 엔진으로 교체했다.</p></li>
+</ol><p class="caption"><a href="DEVLOG.md">전체 개발 로그 보기 →</a></p>
+</section>
+<section id="diagram"><p class="eyebrow">STEP 02</p><h2>구조도</h2><p class="sub">상자를 누르면 그 파일이 쓰는 것과 그 파일을 쓰는 곳이 표시돼요. 연결은 import, 데이터 파일 참조, 정적 파일 연결을 코드에서 자동으로 읽은 결과예요.</p><label class="toggle"><input type="checkbox" id="show-support"> 도구·테스트 연결도 보기</label><div class="diagram" id="diagram-board"><svg class="edges" id="edges" aria-hidden="true"></svg>
+<div class="col" data-layer="ui"><p class="col-head"><span>화면</span><span class="caption">브라우저에서 실행</span></p>
+<button type="button" class="node" data-id="curri/static/app.js"><span class="node-name mono">app.js</span><span class="node-desc">화면 상태와 렌더링, API 호출(바닐라 JS)</span></button>
+<button type="button" class="node" data-id="curri/static/fonts.css"><span class="node-name mono">fonts.css</span><span class="node-desc">Pretendard 서브셋 @font-face 선언(SIL OFL)</span></button>
+<button type="button" class="node" data-id="curri/static/index.html"><span class="node-name mono">index.html</span><span class="node-desc">단일 페이지 뼈대. 헤더·화면 영역·다이얼로그</span></button>
+<button type="button" class="node" data-id="curri/static/styles.css"><span class="node-name mono">styles.css</span><span class="node-desc">DESIGN.md 토큰 기반 스타일</span></button>
+<button type="button" class="node" data-id="curri/static/fonts/*.woff2"><span class="node-name mono">subset.*.woff2</span><span class="node-desc">Pretendard Variable 동적 서브셋</span></button>
+</div>
+<div class="col" data-layer="server"><p class="col-head"><span>서버</span><span class="caption">HTTP 요청 처리</span></p>
+<button type="button" class="node" data-id="curri/__main__.py"><span class="node-name mono">__main__.py</span><span class="node-desc">실행 진입점(python3 -m curri). 옵션을 읽고 엔진·저장소·커뮤니티를 조립해 서버를 띄워요</span></button>
+<button type="button" class="node" data-id="curri/server.py"><span class="node-name mono">server.py</span><span class="node-desc">로컬 JSON API와 정적 파일 서버. 모든 탐색 권한을 서버에서 확인해요</span></button>
+</div>
+<div class="col" data-layer="domain"><p class="col-head"><span>도메인 로직</span><span class="caption">추천·저장·커뮤니티</span></p>
+<button type="button" class="node" data-id="curri/catalog.py"><span class="node-name mono">catalog.py</span><span class="node-desc">이전 원문 매칭 엔진(--engine rules)과 공용 함수. 골드셋 비교의 기준선</span></button>
+<button type="button" class="node" data-id="curri/community.py"><span class="node-name mono">community.py</span><span class="node-desc">확장 프로필, 연구참여 후기, 선배 목록과 쪽지, 더미 시드 삽입</span></button>
+<button type="button" class="node" data-id="curri/profile_catalog.py"><span class="node-name mono">profile_catalog.py</span><span class="node-desc">기본 추천 엔진. 연구실·과목 프로필을 개념 어휘로 연결해 후보·과목·가이드를 만들어요</span></button>
+<button type="button" class="node" data-id="curri/store.py"><span class="node-name mono">store.py</span><span class="node-desc">SQLite 소유권, 세션, 비회원 제한, 로컬 계정(scrypt)</span></button>
+</div>
+<div class="col" data-layer="data"><p class="col-head"><span>데이터</span><span class="caption">읽기 전용 자료와 DB</span></p>
+<button type="button" class="node virtual" data-id=".local/curri.sqlite"><span class="node-name mono">curri.sqlite</span><span class="node-desc">실행 중 생기는 SQLite DB. 계정·세션·탐색·후기·쪽지를 저장해요. Git으로 관리하지 않아요.</span></button>
+<button type="button" class="node" data-id="data/community_seed.json"><span class="node-name mono">community_seed.json</span><span class="node-desc">더미 선배·학부생·후기·대화. 모든 행에 dummy 표시</span></button>
+<button type="button" class="node" data-id="data/concepts.json"><span class="node-name mono">concepts.json</span><span class="node-desc">연구실과 과목이 공유하는 개념 어휘 70개</span></button>
+<button type="button" class="node" data-id="data/course_profiles.jsonl"><span class="node-name mono">course_profiles.jsonl</span><span class="node-desc">과목 419건의 개념 태그</span></button>
+<button type="button" class="node" data-id="data/courses.jsonl"><span class="node-name mono">courses.jsonl</span><span class="node-desc">교과목 419건(설명·목표·선수·진도계획)</span></button>
+<button type="button" class="node" data-id="data/goldset.jsonl"><span class="node-name mono">goldset.jsonl</span><span class="node-desc">추천 평가용 관심 문장 25개와 기대 연구실(초안)</span></button>
+<button type="button" class="node" data-id="data/lab_profiles.jsonl"><span class="node-name mono">lab_profiles.jsonl</span><span class="node-desc">후보 단위 연구실 프로필 58곳. 주제·역할·원문 인용·검토 상태</span></button>
+<button type="button" class="node" data-id="data/labs.jsonl"><span class="node-name mono">labs.jsonl</span><span class="node-desc">교수 기준 연구실 65건(수집 60, 제외 5). 연구 소개·논문 본문과 출처 URL</span></button>
+<button type="button" class="node" data-id="data/profile_reviews.json"><span class="node-name mono">profile_reviews.json</span><span class="node-desc">연구실 프로필 사람 판정 스냅샷. 검토 결과의 기준 자료</span></button>
+</div>
+<div class="col" data-layer="support"><p class="col-head"><span>도구·테스트</span><span class="caption">자료 생성과 검증</span></p>
+<button type="button" class="node" data-id="tests/browser.cjs"><span class="node-name mono">browser.cjs</span><span class="node-desc">데스크톱·모바일 전체 흐름 브라우저 테스트. 새 DB 서버가 필요해요</span></button>
+<button type="button" class="node" data-id="tests/test_catalog.py"><span class="node-name mono">test_catalog.py</span><span class="node-desc">원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드</span></button>
+<button type="button" class="node" data-id="tests/test_community.py"><span class="node-name mono">test_community.py</span><span class="node-desc">커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전</span></button>
+<button type="button" class="node" data-id="tests/test_http.py"><span class="node-name mono">test_http.py</span><span class="node-desc">HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공</span></button>
+<button type="button" class="node" data-id="tests/test_profile_catalog.py"><span class="node-name mono">test_profile_catalog.py</span><span class="node-desc">프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)</span></button>
+<button type="button" class="node" data-id="tests/test_store.py"><span class="node-name mono">test_store.py</span><span class="node-desc">저장소: 비회원 제한, 계정 승계, 동시 요청, 비밀번호 규칙</span></button>
+<button type="button" class="node" data-id="tools/build_community_seed.py"><span class="node-name mono">build_community_seed.py</span><span class="node-desc">더미 커뮤니티 시드 생성(고정 시드, 재실행해도 같은 결과)</span></button>
+<button type="button" class="node" data-id="tools/build_course_profiles.py"><span class="node-name mono">build_course_profiles.py</span><span class="node-desc">과목에 개념 태그를 붙여 course_profiles.jsonl 생성</span></button>
+<button type="button" class="node" data-id="tools/build_lab_profiles.py"><span class="node-name mono">build_lab_profiles.py</span><span class="node-desc">손으로 쓴 초안에서 lab_profiles.jsonl 생성. 모든 인용이 원문에 있는지 대조해요</span></button>
+<button type="button" class="node" data-id="tools/eval_goldset.py"><span class="node-name mono">eval_goldset.py</span><span class="node-desc">골드셋으로 두 추천 엔진의 적중률·재현율 비교</span></button>
+</div>
+</div><div class="detail" id="detail" aria-live="polite"><p class="caption">상자를 하나 고르면 여기에 연결이 나와요.</p></div></section>
+<section id="files"><p class="eyebrow">STEP 03</p><h2>파일</h2><p class="sub">Git이 관리하는 파일과 새로 추가한 파일 143개예요. 실행 DB(<code>.local/</code>)처럼 무시하는 파일은 빠져 있어요.</p><div class="legend"><span class="kind kind-code">코드</span><span class="kind kind-ui">화면</span><span class="kind kind-data">데이터</span><span class="kind kind-test">테스트</span><span class="kind kind-tool">도구</span><span class="kind kind-doc-current">현재 문서</span><span class="kind kind-doc-ref">기준 문서</span><span class="kind kind-doc-plan">계획</span><span class="kind kind-doc-guide">설명 자료</span><span class="kind kind-doc-archive">레거시</span><span class="kind kind-generated">자동 생성</span><span class="kind kind-config">설정</span><span class="kind kind-asset">리소스</span></div><input type="search" id="file-filter" class="filter" placeholder="파일 이름이나 설명으로 찾기" aria-label="파일 찾기">
+<details class="dir" open><summary><span class="mono dir-name">./</span><span class="dir-desc">저장소 최상위</span><span class="caption mono">6 files · 375 lines</span></summary><ul class="rows">
+<li class="row" data-search=".gitattributes devlog 병합 방식(union)과 자동 생성 파일 표시"><a class="mono row-name" href="../.gitattributes">.gitattributes</a><span class="kind kind-config">설정</span><span class="row-desc">DEVLOG 병합 방식(union)과 자동 생성 파일 표시</span><span class="mono caption num">4 lines</span><span class="mono caption num">290 B</span></li>
+<li class="row" data-search=".gitignore 실행 db(.local/), 캐시, 가상환경 제외"><a class="mono row-name" href="../.gitignore">.gitignore</a><span class="kind kind-config">설정</span><span class="row-desc">실행 DB(.local/), 캐시, 가상환경 제외</span><span class="mono caption num">6 lines</span><span class="mono caption num">73 B</span></li>
+<li class="row" data-search="agents.md 사람과 모든 ai 코딩 도구가 따르는 단일 작업 지침. 실행·검증 명령, 커밋 전 절차, 도구 독립 원칙"><a class="mono row-name" href="../AGENTS.md">AGENTS.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">사람과 모든 AI 코딩 도구가 따르는 단일 작업 지침. 실행·검증 명령, 커밋 전 절차, 도구 독립 원칙</span><span class="mono caption num">41 lines</span><span class="mono caption num">3.2 KB</span></li>
+<li class="row" data-search="claude.md claude code용 진입 파일. agents.md와 design.md를 불러오기만 해요"><a class="mono row-name" href="../CLAUDE.md">CLAUDE.md</a><span class="kind kind-config">설정</span><span class="row-desc">Claude Code용 진입 파일. AGENTS.md와 DESIGN.md를 불러오기만 해요</span><span class="mono caption num">7 lines</span><span class="mono caption num">215 B</span></li>
+<li class="row" data-search="design.md 디자인 시스템. 색·글꼴·간격·모서리·모션 토큰, 컴포넌트, 문구 규칙"><a class="mono row-name" href="../DESIGN.md">DESIGN.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">디자인 시스템. 색·글꼴·간격·모서리·모션 토큰, 컴포넌트, 문구 규칙</span><span class="mono caption num">261 lines</span><span class="mono caption num">15.2 KB</span></li>
+<li class="row" data-search="readme.md 저장소 첫 안내. 서비스 소개, 실행 방법, 주요 문서 링크"><a class="mono row-name" href="../README.md">README.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">저장소 첫 안내. 서비스 소개, 실행 방법, 주요 문서 링크</span><span class="mono caption num">56 lines</span><span class="mono caption num">4.1 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">.githooks/</span><span class="dir-desc">저장소에 포함된 git 훅. <code>git config core.hooksPath .githooks</code>로 켜요</span><span class="caption mono">1 files · 20 lines</span></summary><ul class="rows">
+<li class="row" data-search=".githooks/pre-commit 커밋 전 구조도 최신 여부, 설명 누락, 깨진 링크, api 표 누락, devlog 누락을 검사해요"><a class="mono row-name" href="../.githooks/pre-commit">pre-commit</a><span class="kind kind-config">설정</span><span class="row-desc">커밋 전 구조도 최신 여부, 설명 누락, 깨진 링크, API 표 누락, DEVLOG 누락을 검사해요</span><span class="mono caption num">20 lines</span><span class="mono caption num">1.1 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">curri/</span><span class="dir-desc">앱 패키지. 의존성 없는 Python 서버와 정적 프론트엔드</span><span class="caption mono">7 files · 1,279 lines</span></summary><ul class="rows">
+<li class="row" data-search="curri/__init__.py 패키지 표시"><a class="mono row-name" href="../curri/__init__.py">__init__.py</a><span class="kind kind-code">코드</span><span class="row-desc">패키지 표시</span><span class="mono caption num">1 lines</span><span class="mono caption num">34 B</span></li>
+<li class="row" data-search="curri/__main__.py 실행 진입점(`python3 -m curri`). 옵션을 읽고 엔진·저장소·커뮤니티를 조립해 서버를 띄워요"><a class="mono row-name" href="../curri/__main__.py">__main__.py</a><span class="kind kind-code">코드</span><span class="row-desc">실행 진입점(<code>python3 -m curri</code>). 옵션을 읽고 엔진·저장소·커뮤니티를 조립해 서버를 띄워요</span><span class="mono caption num">38 lines</span><span class="mono caption num">1.7 KB</span></li>
+<li class="row" data-search="curri/catalog.py 이전 원문 매칭 엔진(`--engine rules`)과 공용 함수. 골드셋 비교의 기준선"><a class="mono row-name" href="../curri/catalog.py">catalog.py</a><span class="kind kind-code">코드</span><span class="row-desc">이전 원문 매칭 엔진(<code>--engine rules</code>)과 공용 함수. 골드셋 비교의 기준선</span><span class="mono caption num">224 lines</span><span class="mono caption num">15.3 KB</span></li>
+<li class="row" data-search="curri/community.py 확장 프로필, 연구참여 후기, 선배 목록과 쪽지, 더미 시드 삽입"><a class="mono row-name" href="../curri/community.py">community.py</a><span class="kind kind-code">코드</span><span class="row-desc">확장 프로필, 연구참여 후기, 선배 목록과 쪽지, 더미 시드 삽입</span><span class="mono caption num">382 lines</span><span class="mono caption num">22.8 KB</span></li>
+<li class="row" data-search="curri/profile_catalog.py 기본 추천 엔진. 연구실·과목 프로필을 개념 어휘로 연결해 후보·과목·가이드를 만들어요"><a class="mono row-name" href="../curri/profile_catalog.py">profile_catalog.py</a><span class="kind kind-code">코드</span><span class="row-desc">기본 추천 엔진. 연구실·과목 프로필을 개념 어휘로 연결해 후보·과목·가이드를 만들어요</span><span class="mono caption num">206 lines</span><span class="mono caption num">13.7 KB</span></li>
+<li class="row" data-search="curri/server.py 로컬 json api와 정적 파일 서버. 모든 탐색 권한을 서버에서 확인해요"><a class="mono row-name" href="../curri/server.py">server.py</a><span class="kind kind-code">코드</span><span class="row-desc">로컬 JSON API와 정적 파일 서버. 모든 탐색 권한을 서버에서 확인해요</span><span class="mono caption num">205 lines</span><span class="mono caption num">12.3 KB</span></li>
+<li class="row" data-search="curri/store.py sqlite 소유권, 세션, 비회원 제한, 로컬 계정(scrypt)"><a class="mono row-name" href="../curri/store.py">store.py</a><span class="kind kind-code">코드</span><span class="row-desc">SQLite 소유권, 세션, 비회원 제한, 로컬 계정(scrypt)</span><span class="mono caption num">223 lines</span><span class="mono caption num">11.4 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">curri/static/</span><span class="dir-desc">브라우저에 내려가는 정적 파일</span><span class="caption mono">4 files · 1,828 lines</span></summary><ul class="rows">
+<li class="row" data-search="curri/static/app.js 화면 상태와 렌더링, api 호출(바닐라 js)"><a class="mono row-name" href="../curri/static/app.js">app.js</a><span class="kind kind-ui">화면</span><span class="row-desc">화면 상태와 렌더링, API 호출(바닐라 JS)</span><span class="mono caption num">396 lines</span><span class="mono caption num">50.8 KB</span></li>
+<li class="row" data-search="curri/static/fonts.css pretendard 서브셋 @font-face 선언(sil ofl)"><a class="mono row-name" href="../curri/static/fonts.css">fonts.css</a><span class="kind kind-ui">화면</span><span class="row-desc">Pretendard 서브셋 @font-face 선언(SIL OFL)</span><span class="mono caption num">927 lines</span><span class="mono caption num">53.0 KB</span></li>
+<li class="row" data-search="curri/static/index.html 단일 페이지 뼈대. 헤더·화면 영역·다이얼로그"><a class="mono row-name" href="../curri/static/index.html">index.html</a><span class="kind kind-ui">화면</span><span class="row-desc">단일 페이지 뼈대. 헤더·화면 영역·다이얼로그</span><span class="mono caption num">42 lines</span><span class="mono caption num">3.0 KB</span></li>
+<li class="row" data-search="curri/static/styles.css design.md 토큰 기반 스타일"><a class="mono row-name" href="../curri/static/styles.css">styles.css</a><span class="kind kind-ui">화면</span><span class="row-desc">DESIGN.md 토큰 기반 스타일</span><span class="mono caption num">463 lines</span><span class="mono caption num">33.2 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">curri/static/fonts/</span><span class="dir-desc">직접 호스팅하는 Pretendard Variable 글꼴. CSP가 외부 글꼴을 막아서 같은 출처로 제공해요</span><span class="caption mono">93 files · 0 lines</span></summary><ul class="rows">
+<li class="row" data-search="curri/static/fonts/license.txt pretendard 글꼴 라이선스(sil ofl 1.1)"><a class="mono row-name" href="../curri/static/fonts/LICENSE.txt">LICENSE.txt</a><span class="kind kind-asset">리소스</span><span class="row-desc">Pretendard 글꼴 라이선스(SIL OFL 1.1)</span><span class="mono caption num">104 lines</span><span class="mono caption num">4.7 KB</span></li>
+<li class="row" data-search="curri/static/fonts/*.woff2 pretendard variable 동적 서브셋"><span class="mono row-name">*.woff2 × 92</span><span class="kind kind-asset">리소스</span><span class="row-desc">Pretendard Variable 동적 서브셋</span><span class="mono caption num">binary</span><span class="mono caption num">2.8 MB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">data/</span><span class="dir-desc">서비스 데이터와 추천 프로필. 원본 JSONL은 수정하지 않아요</span><span class="caption mono">9 files · 4,736 lines</span></summary><ul class="rows">
+<li class="row" data-search="data/readme.md 데이터 필드, 출처, 품질 표시, 프로필 검토 상태 설명"><a class="mono row-name" href="../data/README.md">README.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">데이터 필드, 출처, 품질 표시, 프로필 검토 상태 설명</span><span class="mono caption num">66 lines</span><span class="mono caption num">5.0 KB</span></li>
+<li class="row" data-search="data/community_seed.json 더미 선배·학부생·후기·대화. 모든 행에 dummy 표시"><a class="mono row-name" href="../data/community_seed.json">community_seed.json</a><span class="kind kind-data">데이터</span><span class="row-desc">더미 선배·학부생·후기·대화. 모든 행에 dummy 표시</span><span class="mono caption num">1,991 lines</span><span class="mono caption num">73.8 KB</span></li>
+<li class="row" data-search="data/concepts.json 연구실과 과목이 공유하는 개념 어휘 70개"><a class="mono row-name" href="../data/concepts.json">concepts.json</a><span class="kind kind-data">데이터</span><span class="row-desc">연구실과 과목이 공유하는 개념 어휘 70개</span><span class="mono caption num">1,598 lines</span><span class="mono caption num">30.2 KB</span></li>
+<li class="row" data-search="data/course_profiles.jsonl 과목 419건의 개념 태그"><a class="mono row-name" href="../data/course_profiles.jsonl">course_profiles.jsonl</a><span class="kind kind-data">데이터</span><span class="row-desc">과목 419건의 개념 태그</span><span class="mono caption num">419 lines</span><span class="mono caption num">309.9 KB</span></li>
+<li class="row" data-search="data/courses.jsonl 교과목 419건(설명·목표·선수·진도계획)"><a class="mono row-name" href="../data/courses.jsonl">courses.jsonl</a><span class="kind kind-data">데이터</span><span class="row-desc">교과목 419건(설명·목표·선수·진도계획)</span><span class="mono caption num">419 lines</span><span class="mono caption num">963.0 KB</span></li>
+<li class="row" data-search="data/goldset.jsonl 추천 평가용 관심 문장 25개와 기대 연구실(초안)"><a class="mono row-name" href="../data/goldset.jsonl">goldset.jsonl</a><span class="kind kind-data">데이터</span><span class="row-desc">추천 평가용 관심 문장 25개와 기대 연구실(초안)</span><span class="mono caption num">25 lines</span><span class="mono caption num">9.3 KB</span></li>
+<li class="row" data-search="data/lab_profiles.jsonl 후보 단위 연구실 프로필 58곳. 주제·역할·원문 인용·검토 상태"><a class="mono row-name" href="../data/lab_profiles.jsonl">lab_profiles.jsonl</a><span class="kind kind-data">데이터</span><span class="row-desc">후보 단위 연구실 프로필 58곳. 주제·역할·원문 인용·검토 상태</span><span class="mono caption num">58 lines</span><span class="mono caption num">160.7 KB</span></li>
+<li class="row" data-search="data/labs.jsonl 교수 기준 연구실 65건(수집 60, 제외 5). 연구 소개·논문 본문과 출처 url"><a class="mono row-name" href="../data/labs.jsonl">labs.jsonl</a><span class="kind kind-data">데이터</span><span class="row-desc">교수 기준 연구실 65건(수집 60, 제외 5). 연구 소개·논문 본문과 출처 URL</span><span class="mono caption num">65 lines</span><span class="mono caption num">1.2 MB</span></li>
+<li class="row" data-search="data/profile_reviews.json 연구실 프로필 사람 판정 스냅샷. 검토 결과의 기준 자료"><a class="mono row-name" href="../data/profile_reviews.json">profile_reviews.json</a><span class="kind kind-data">데이터</span><span class="row-desc">연구실 프로필 사람 판정 스냅샷. 검토 결과의 기준 자료</span><span class="mono caption num">95 lines</span><span class="mono caption num">2.0 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">docs/</span><span class="dir-desc">문서. 현재·기준·계획·설명·레거시로 나눠요(docs/README.md)</span><span class="caption mono">7 files · 750 lines</span></summary><ul class="rows">
+<li class="row" data-search="docs/development.md 실행·구현 범위·추천 방식·인증·api·테스트 안내"><a class="mono row-name" href="DEVELOPMENT.md">DEVELOPMENT.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">실행·구현 범위·추천 방식·인증·API·테스트 안내</span><span class="mono caption num">161 lines</span><span class="mono caption num">14.9 KB</span></li>
+<li class="row" data-search="docs/devlog.md 날짜별 누적 개발 로그. 추가만 해요"><a class="mono row-name" href="DEVLOG.md">DEVLOG.md</a><span class="kind kind-doc-current">현재 문서</span><span class="row-desc">날짜별 누적 개발 로그. 추가만 해요</span><span class="mono caption num">54 lines</span><span class="mono caption num">5.2 KB</span></li>
+<li class="row" data-search="docs/product_plan.md 제품 기준과 결정 기록. 범위 판단의 기준"><a class="mono row-name" href="PRODUCT_PLAN.md">PRODUCT_PLAN.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">제품 기준과 결정 기록. 범위 판단의 기준</span><span class="mono caption num">288 lines</span><span class="mono caption num">27.2 KB</span></li>
+<li class="row" data-search="docs/readme.md 문서 지도. 문서별 역할, 커밋 전 갱신 절차, 훅 검사 항목"><a class="mono row-name" href="README.md">README.md</a><span class="kind kind-doc-ref">기준 문서</span><span class="row-desc">문서 지도. 문서별 역할, 커밋 전 갱신 절차, 훅 검사 항목</span><span class="mono caption num">66 lines</span><span class="mono caption num">5.0 KB</span></li>
+<li class="row" data-search="docs/status.md 현재 개발 현황. 구현 상태·다음 할 일·검증 현황. 덮어써요"><a class="mono row-name" href="STATUS.md">STATUS.md</a><span class="kind kind-doc-current">현재 문서</span><span class="row-desc">현재 개발 현황. 구현 상태·다음 할 일·검증 현황. 덮어써요</span><span class="mono caption num">76 lines</span><span class="mono caption num">6.2 KB</span></li>
+<li class="row" data-search="docs/repo-map.html 저장소 지도. 자동 생성 파일이라 직접 고치지 않아요"><a class="mono row-name" href="repo-map.html">repo-map.html</a><span class="kind kind-generated">자동 생성</span><span class="row-desc">저장소 지도. 자동 생성 파일이라 직접 고치지 않아요</span><span class="mono caption num">—</span><span class="mono caption num">자동 생성</span></li>
+<li class="row" data-search="docs/repo-map.json 저장소 지도에 들어가는 사람이 쓴 설명(이 파일)"><a class="mono row-name" href="repo-map.json">repo-map.json</a><span class="kind kind-doc-current">현재 문서</span><span class="row-desc">저장소 지도에 들어가는 사람이 쓴 설명(이 파일)</span><span class="mono caption num">105 lines</span><span class="mono caption num">10.5 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">docs/archive/</span><span class="dir-desc">레거시 문서. 고치지 않아요</span><span class="caption mono">2 files · 273 lines</span></summary><ul class="rows">
+<li class="row" data-search="docs/archive/product_readme_v1.md 초기 v1 기획(배경 참고용)"><a class="mono row-name" href="archive/PRODUCT_README_v1.md">PRODUCT_README_v1.md</a><span class="kind kind-doc-archive">레거시</span><span class="row-desc">초기 v1 기획(배경 참고용)</span><span class="mono caption num">246 lines</span><span class="mono caption num">10.2 KB</span></li>
+<li class="row" data-search="docs/archive/readme.md 레거시 안내와 삭제된 이전 구조(2026-04~05)를 git 기록에서 보는 방법"><a class="mono row-name" href="archive/README.md">README.md</a><span class="kind kind-doc-archive">레거시</span><span class="row-desc">레거시 안내와 삭제된 이전 구조(2026-04~05)를 git 기록에서 보는 방법</span><span class="mono caption num">27 lines</span><span class="mono caption num">1.3 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">docs/guides/</span><span class="dir-desc">팀원에게 구조와 원리를 설명하는 독립 자료</span><span class="caption mono">1 files · 173 lines</span></summary><ul class="rows">
+<li class="row" data-search="docs/guides/system-guide.html 코드 구조, 추천 원리, 크롤링·임베딩·rag 적용 위치 설명(팀 공유용 초안)"><a class="mono row-name" href="guides/system-guide.html">system-guide.html</a><span class="kind kind-doc-guide">설명 자료</span><span class="row-desc">코드 구조, 추천 원리, 크롤링·임베딩·RAG 적용 위치 설명(팀 공유용 초안)</span><span class="mono caption num">173 lines</span><span class="mono caption num">65.8 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">docs/plans/</span><span class="dir-desc">기능별 구현 계획(YYYY-MM-DD-주제.md)</span><span class="caption mono">2 files · 146 lines</span></summary><ul class="rows">
+<li class="row" data-search="docs/plans/2026-09-16-mvp.md 로컬 mvp 구현 계획(완료)"><a class="mono row-name" href="plans/2026-09-16-mvp.md">2026-09-16-mvp.md</a><span class="kind kind-doc-plan">계획</span><span class="row-desc">로컬 MVP 구현 계획(완료)</span><span class="mono caption num">56 lines</span><span class="mono caption num">5.0 KB</span></li>
+<li class="row" data-search="docs/plans/2026-10-01-community.md 커뮤니티 확장 구현 계획과 확정 결정(완료)"><a class="mono row-name" href="plans/2026-10-01-community.md">2026-10-01-community.md</a><span class="kind kind-doc-plan">계획</span><span class="row-desc">커뮤니티 확장 구현 계획과 확정 결정(완료)</span><span class="mono caption num">90 lines</span><span class="mono caption num">7.9 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">tests/</span><span class="dir-desc">단위·HTTP 테스트(unittest)와 선택 브라우저 테스트(Playwright)</span><span class="caption mono">6 files · 730 lines</span></summary><ul class="rows">
+<li class="row" data-search="tests/browser.cjs 데스크톱·모바일 전체 흐름 브라우저 테스트. 새 db 서버가 필요해요"><a class="mono row-name" href="../tests/browser.cjs">browser.cjs</a><span class="kind kind-test">테스트</span><span class="row-desc">데스크톱·모바일 전체 흐름 브라우저 테스트. 새 DB 서버가 필요해요</span><span class="mono caption num">190 lines</span><span class="mono caption num">14.0 KB</span></li>
+<li class="row" data-search="tests/test_catalog.py 원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드"><a class="mono row-name" href="../tests/test_catalog.py">test_catalog.py</a><span class="kind kind-test">테스트</span><span class="row-desc">원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드</span><span class="mono caption num">90 lines</span><span class="mono caption num">6.0 KB</span></li>
+<li class="row" data-search="tests/test_community.py 커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전"><a class="mono row-name" href="../tests/test_community.py">test_community.py</a><span class="kind kind-test">테스트</span><span class="row-desc">커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전</span><span class="mono caption num">189 lines</span><span class="mono caption num">12.5 KB</span></li>
+<li class="row" data-search="tests/test_http.py http api: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공"><a class="mono row-name" href="../tests/test_http.py">test_http.py</a><span class="kind kind-test">테스트</span><span class="row-desc">HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공</span><span class="mono caption num">107 lines</span><span class="mono caption num">6.6 KB</span></li>
+<li class="row" data-search="tests/test_profile_catalog.py 프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)"><a class="mono row-name" href="../tests/test_profile_catalog.py">test_profile_catalog.py</a><span class="kind kind-test">테스트</span><span class="row-desc">프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)</span><span class="mono caption num">69 lines</span><span class="mono caption num">3.6 KB</span></li>
+<li class="row" data-search="tests/test_store.py 저장소: 비회원 제한, 계정 승계, 동시 요청, 비밀번호 규칙"><a class="mono row-name" href="../tests/test_store.py">test_store.py</a><span class="kind kind-test">테스트</span><span class="row-desc">저장소: 비회원 제한, 계정 승계, 동시 요청, 비밀번호 규칙</span><span class="mono caption num">85 lines</span><span class="mono caption num">4.5 KB</span></li>
+</ul></details>
+<details class="dir" open><summary><span class="mono dir-name">tools/</span><span class="dir-desc">데이터 생성·평가 스크립트와 저장소 지도 생성기</span><span class="caption mono">5 files · 1,474 lines</span></summary><ul class="rows">
+<li class="row" data-search="tools/build_community_seed.py 더미 커뮤니티 시드 생성(고정 시드, 재실행해도 같은 결과)"><a class="mono row-name" href="../tools/build_community_seed.py">build_community_seed.py</a><span class="kind kind-tool">도구</span><span class="row-desc">더미 커뮤니티 시드 생성(고정 시드, 재실행해도 같은 결과)</span><span class="mono caption num">150 lines</span><span class="mono caption num">12.9 KB</span></li>
+<li class="row" data-search="tools/build_course_profiles.py 과목에 개념 태그를 붙여 course_profiles.jsonl 생성"><a class="mono row-name" href="../tools/build_course_profiles.py">build_course_profiles.py</a><span class="kind kind-tool">도구</span><span class="row-desc">과목에 개념 태그를 붙여 course_profiles.jsonl 생성</span><span class="mono caption num">49 lines</span><span class="mono caption num">4.1 KB</span></li>
+<li class="row" data-search="tools/build_lab_profiles.py 손으로 쓴 초안에서 lab_profiles.jsonl 생성. 모든 인용이 원문에 있는지 대조해요"><a class="mono row-name" href="../tools/build_lab_profiles.py">build_lab_profiles.py</a><span class="kind kind-tool">도구</span><span class="row-desc">손으로 쓴 초안에서 lab_profiles.jsonl 생성. 모든 인용이 원문에 있는지 대조해요</span><span class="mono caption num">636 lines</span><span class="mono caption num">67.7 KB</span></li>
+<li class="row" data-search="tools/build_repo_map.py 이 저장소 지도(docs/repo-map.html) 생성기와 커밋 전 검사(--check)"><a class="mono row-name" href="../tools/build_repo_map.py">build_repo_map.py</a><span class="kind kind-tool">도구</span><span class="row-desc">이 저장소 지도(docs/repo-map.html) 생성기와 커밋 전 검사(--check)</span><span class="mono caption num">606 lines</span><span class="mono caption num">39.2 KB</span></li>
+<li class="row" data-search="tools/eval_goldset.py 골드셋으로 두 추천 엔진의 적중률·재현율 비교"><a class="mono row-name" href="../tools/eval_goldset.py">eval_goldset.py</a><span class="kind kind-tool">도구</span><span class="row-desc">골드셋으로 두 추천 엔진의 적중률·재현율 비교</span><span class="mono caption num">33 lines</span><span class="mono caption num">1.6 KB</span></li>
+</ul></details>
+</section>
+<section id="api"><p class="eyebrow">STEP 04</p><h2>API 경로</h2><p class="sub"><code>curri/server.py</code>에서 읽은 경로 18개예요. 설명은 <a href="DEVELOPMENT.md#api">DEVELOPMENT.md의 API 표</a>에서 가져와요.</p><div class="table-wrap"><table><thead><tr><th>메서드</th><th>경로</th><th>역할</th><th>화면에서 호출</th></tr></thead><tbody>
+<tr><td class="mono">POST</td><td class="mono">/api/account</td><td>내 프로필 수정</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/community</td><td>연구실 후기 요약·목록, 선배 목록(이메일은 로그인 시)</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/concepts</td><td>관심 분야 태그 후보</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/contact</td><td><code>{graduate_id, subject, body}</code> 선배에게 쪽지</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/explore</td><td><code>{lab_id}</code>의 상세 탐색 권한 확인 및 과목 제공</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/guide</td><td><code>{lab_id, selected_ids}</code>로 가이드 작성·저장</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/inbox</td><td>쪽지함, 대화 보기(읽음 처리), <code>{thread_id, body}</code> 답장</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/login</td><td><code>{email, password}</code> 로그인 및 익명 탐색 승계</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/logout</td><td>현재 세션 종료 및 새 익명 세션 발급</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/register</td><td><code>{email, password, account}</code> 필수 프로필과 함께 계정 생성 및 익명 탐색 승계</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/reply</td><td>쪽지함, 대화 보기(읽음 처리), <code>{thread_id, body}</code> 답장</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/review</td><td><code>{lab_id, completed, term, duration, activity, ratings, good, improve, recommend_for}</code> 후기 작성·수정 / 삭제</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/review/delete</td><td><code>{lab_id, completed, term, duration, activity, ratings, good, improve, recommend_for}</code> 후기 작성·수정 / 삭제</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/reviews</td><td>전체 후기 게시판</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/save</td><td><code>{lab_id, selected_ids, note, saved}</code> 초안·후보 저장</td><td>예</td></tr>
+<tr><td class="mono">POST</td><td class="mono">/api/search</td><td><code>{interests, goal}</code> 저장 및 후보 검색</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/session</td><td>세션 생성/확인과 사용자 소유 탐색 복원</td><td>예</td></tr>
+<tr><td class="mono">GET</td><td class="mono">/api/thread</td><td>쪽지함, 대화 보기(읽음 처리), <code>{thread_id, body}</code> 답장</td><td>예</td></tr>
+</tbody></table></div></section>
+<section id="data"><p class="eyebrow">STEP 05</p><h2>데이터</h2><p class="sub">레코드 수는 파일에서 직접 셌어요. 필드 설명은 <a href="../data/README.md">data/README.md</a>에 있어요.</p><div class="table-wrap"><table><thead><tr><th>파일</th><th>내용</th><th>레코드</th><th>크기</th><th>쓰는 곳</th></tr></thead><tbody>
+<tr><td class="mono"><a href="../data/community_seed.json">community_seed.json</a></td><td>더미 선배·학부생·후기·대화. 모든 행에 dummy 표시</td><td class="mono">users 48 · reviews 49 · threads 3</td><td class="mono">73.8 KB</td><td><code>community.py</code>, <code>test_community.py</code>, <code>build_community_seed.py</code></td></tr>
+<tr><td class="mono"><a href="../data/concepts.json">concepts.json</a></td><td>연구실과 과목이 공유하는 개념 어휘 70개</td><td class="mono">concepts 70</td><td class="mono">30.2 KB</td><td><code>community.py</code>, <code>profile_catalog.py</code>, <code>test_community.py</code>, <code>build_community_seed.py</code>, <code>build_course_profiles.py</code>, <code>build_lab_profiles.py</code></td></tr>
+<tr><td class="mono"><a href="../data/course_profiles.jsonl">course_profiles.jsonl</a></td><td>과목 419건의 개념 태그</td><td class="mono">419건</td><td class="mono">309.9 KB</td><td><code>profile_catalog.py</code>, <code>build_course_profiles.py</code></td></tr>
+<tr><td class="mono"><a href="../data/courses.jsonl">courses.jsonl</a></td><td>교과목 419건(설명·목표·선수·진도계획)</td><td class="mono">419건</td><td class="mono">963.0 KB</td><td><code>catalog.py</code>, <code>test_http.py</code>, <code>test_profile_catalog.py</code>, <code>build_course_profiles.py</code></td></tr>
+<tr><td class="mono"><a href="../data/goldset.jsonl">goldset.jsonl</a></td><td>추천 평가용 관심 문장 25개와 기대 연구실(초안)</td><td class="mono">25건</td><td class="mono">9.3 KB</td><td><code>eval_goldset.py</code></td></tr>
+<tr><td class="mono"><a href="../data/lab_profiles.jsonl">lab_profiles.jsonl</a></td><td>후보 단위 연구실 프로필 58곳. 주제·역할·원문 인용·검토 상태</td><td class="mono">58건</td><td class="mono">160.7 KB</td><td><code>profile_catalog.py</code>, <code>build_community_seed.py</code>, <code>build_lab_profiles.py</code></td></tr>
+<tr><td class="mono"><a href="../data/labs.jsonl">labs.jsonl</a></td><td>교수 기준 연구실 65건(수집 60, 제외 5). 연구 소개·논문 본문과 출처 URL</td><td class="mono">65건</td><td class="mono">1.2 MB</td><td><code>catalog.py</code>, <code>test_catalog.py</code></td></tr>
+<tr><td class="mono"><a href="../data/profile_reviews.json">profile_reviews.json</a></td><td>연구실 프로필 사람 판정 스냅샷. 검토 결과의 기준 자료</td><td class="mono">항목 10개</td><td class="mono">2.0 KB</td><td><code>build_lab_profiles.py</code></td></tr>
+</tbody></table></div></section>
+<section id="tests"><p class="eyebrow">STEP 06</p><h2>테스트</h2><p class="sub">실행: <code>python3 -m unittest discover -s tests</code>. 브라우저 테스트 방법은 <a href="DEVELOPMENT.md#테스트">DEVELOPMENT.md</a>에 있어요.</p><div class="table-wrap"><table><thead><tr><th>파일</th><th>검증 내용</th><th>테스트</th><th>대상</th></tr></thead><tbody>
+<tr><td class="mono"><a href="../tests/browser.cjs">browser.cjs</a></td><td>데스크톱·모바일 전체 흐름 브라우저 테스트. 새 DB 서버가 필요해요</td><td class="mono">시나리오</td><td><code>app.js</code></td></tr>
+<tr><td class="mono"><a href="../tests/test_catalog.py">test_catalog.py</a></td><td>원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드</td><td class="mono">8개</td><td><code>catalog.py</code>, <code>labs.jsonl</code></td></tr>
+<tr><td class="mono"><a href="../tests/test_community.py">test_community.py</a></td><td>커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전</td><td class="mono">7개</td><td><code>catalog.py</code>, <code>community.py</code>, <code>server.py</code>, <code>store.py</code>, <code>community_seed.json</code>, <code>concepts.json</code>, <code>test_catalog.py</code></td></tr>
+<tr><td class="mono"><a href="../tests/test_http.py">test_http.py</a></td><td>HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공</td><td class="mono">5개</td><td><code>catalog.py</code>, <code>server.py</code>, <code>store.py</code>, <code>courses.jsonl</code>, <code>test_catalog.py</code></td></tr>
+<tr><td class="mono"><a href="../tests/test_profile_catalog.py">test_profile_catalog.py</a></td><td>프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)</td><td class="mono">6개</td><td><code>profile_catalog.py</code>, <code>courses.jsonl</code></td></tr>
+<tr><td class="mono"><a href="../tests/test_store.py">test_store.py</a></td><td>저장소: 비회원 제한, 계정 승계, 동시 요청, 비밀번호 규칙</td><td class="mono">7개</td><td><code>store.py</code></td></tr>
+</tbody></table></div></section>
+<section id="docs"><p class="eyebrow">STEP 07</p><h2>문서</h2><p class="sub">역할별 갱신 방법은 <a href="README.md">문서 지도</a>에 있어요.</p><div class="doc-groups">
+<div class="doc-group"><h3>현재 문서 <span class="mono caption">3</span></h3><ul>
+<li><a class="mono" href="DEVLOG.md">docs/DEVLOG.md</a><p class="caption">날짜별 누적 개발 로그. 추가만 해요</p></li>
+<li><a class="mono" href="STATUS.md">docs/STATUS.md</a><p class="caption">현재 개발 현황. 구현 상태·다음 할 일·검증 현황. 덮어써요</p></li>
+<li><a class="mono" href="repo-map.json">docs/repo-map.json</a><p class="caption">저장소 지도에 들어가는 사람이 쓴 설명(이 파일)</p></li>
+</ul></div>
+<div class="doc-group"><h3>기준 문서 <span class="mono caption">7</span></h3><ul>
+<li><a class="mono" href="../AGENTS.md">AGENTS.md</a><p class="caption">사람과 모든 AI 코딩 도구가 따르는 단일 작업 지침. 실행·검증 명령, 커밋 전 절차, 도구 독립 원칙</p></li>
+<li><a class="mono" href="../DESIGN.md">DESIGN.md</a><p class="caption">디자인 시스템. 색·글꼴·간격·모서리·모션 토큰, 컴포넌트, 문구 규칙</p></li>
+<li><a class="mono" href="../README.md">README.md</a><p class="caption">저장소 첫 안내. 서비스 소개, 실행 방법, 주요 문서 링크</p></li>
+<li><a class="mono" href="../data/README.md">data/README.md</a><p class="caption">데이터 필드, 출처, 품질 표시, 프로필 검토 상태 설명</p></li>
+<li><a class="mono" href="DEVELOPMENT.md">docs/DEVELOPMENT.md</a><p class="caption">실행·구현 범위·추천 방식·인증·API·테스트 안내</p></li>
+<li><a class="mono" href="PRODUCT_PLAN.md">docs/PRODUCT_PLAN.md</a><p class="caption">제품 기준과 결정 기록. 범위 판단의 기준</p></li>
+<li><a class="mono" href="README.md">docs/README.md</a><p class="caption">문서 지도. 문서별 역할, 커밋 전 갱신 절차, 훅 검사 항목</p></li>
+</ul></div>
+<div class="doc-group"><h3>계획 <span class="mono caption">2</span></h3><ul>
+<li><a class="mono" href="plans/2026-09-16-mvp.md">docs/plans/2026-09-16-mvp.md</a><p class="caption">로컬 MVP 구현 계획(완료)</p></li>
+<li><a class="mono" href="plans/2026-10-01-community.md">docs/plans/2026-10-01-community.md</a><p class="caption">커뮤니티 확장 구현 계획과 확정 결정(완료)</p></li>
+</ul></div>
+<div class="doc-group"><h3>설명 자료 <span class="mono caption">1</span></h3><ul>
+<li><a class="mono" href="guides/system-guide.html">docs/guides/system-guide.html</a><p class="caption">코드 구조, 추천 원리, 크롤링·임베딩·RAG 적용 위치 설명(팀 공유용 초안)</p></li>
+</ul></div>
+<div class="doc-group"><h3>레거시 <span class="mono caption">2</span></h3><ul>
+<li><a class="mono" href="archive/PRODUCT_README_v1.md">docs/archive/PRODUCT_README_v1.md</a><p class="caption">초기 v1 기획(배경 참고용)</p></li>
+<li><a class="mono" href="archive/README.md">docs/archive/README.md</a><p class="caption">레거시 안내와 삭제된 이전 구조(2026-04~05)를 git 기록에서 보는 방법</p></li>
+</ul></div>
+</div></section>
+<footer class="foot caption">이 파일은 <code>tools/build_repo_map.py</code>가 만들어요. 직접 고치지 말고 설명은 <code>docs/repo-map.json</code>, 상태는 <code>docs/STATUS.md</code>에서 고친 뒤 다시 생성해요.</footer></main>
+<script type="application/json" id="graph">{"edges": [{"from": "curri/__main__.py", "label": "import", "to": "curri/catalog.py"}, {"from": "curri/__main__.py", "label": "import", "to": "curri/community.py"}, {"from": "curri/__main__.py", "label": "import", "to": "curri/profile_catalog.py"}, {"from": "curri/__main__.py", "label": "import", "to": "curri/server.py"}, {"from": "curri/__main__.py", "label": "import", "to": "curri/store.py"}, {"from": "curri/catalog.py", "label": "데이터 참조", "to": "data/courses.jsonl"}, {"from": "curri/catalog.py", "label": "데이터 참조", "to": "data/labs.jsonl"}, {"from": "curri/community.py", "label": "읽고 씀(store 연결)", "to": ".local/curri.sqlite"}, {"from": "curri/community.py", "label": "import", "to": "curri/store.py"}, {"from": "curri/community.py", "label": "데이터 참조", "to": "data/community_seed.json"}, {"from": "curri/community.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "curri/profile_catalog.py", "label": "import", "to": "curri/catalog.py"}, {"from": "curri/profile_catalog.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "curri/profile_catalog.py", "label": "데이터 참조", "to": "data/course_profiles.jsonl"}, {"from": "curri/profile_catalog.py", "label": "데이터 참조", "to": "data/lab_profiles.jsonl"}, {"from": "curri/server.py", "label": "import", "to": "curri/community.py"}, {"from": "curri/server.py", "label": "글꼴 제공(허용 목록)", "to": "curri/static/fonts/*.woff2"}, {"from": "curri/server.py", "label": "정적 파일 제공", "to": "curri/static/index.html"}, {"from": "curri/server.py", "label": "import", "to": "curri/store.py"}, {"from": "curri/static/app.js", "label": "API 호출", "to": "curri/server.py"}, {"from": "curri/static/fonts.css", "label": "글꼴 선언", "to": "curri/static/fonts/*.woff2"}, {"from": "curri/static/index.html", "label": "불러옴", "to": "curri/static/app.js"}, {"from": "curri/static/index.html", "label": "불러옴", "to": "curri/static/fonts.css"}, {"from": "curri/static/index.html", "label": "불러옴", "to": "curri/static/styles.css"}, {"from": "curri/store.py", "label": "읽고 씀", "to": ".local/curri.sqlite"}, {"from": "tests/browser.cjs", "label": "실제 브라우저로 흐름 검증", "to": "curri/static/app.js"}, {"from": "tests/test_catalog.py", "label": "import", "to": "curri/catalog.py"}, {"from": "tests/test_catalog.py", "label": "데이터 참조", "to": "data/labs.jsonl"}, {"from": "tests/test_community.py", "label": "import", "to": "curri/catalog.py"}, {"from": "tests/test_community.py", "label": "import", "to": "curri/community.py"}, {"from": "tests/test_community.py", "label": "import", "to": "curri/server.py"}, {"from": "tests/test_community.py", "label": "import", "to": "curri/store.py"}, {"from": "tests/test_community.py", "label": "데이터 참조", "to": "data/community_seed.json"}, {"from": "tests/test_community.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "tests/test_community.py", "label": "import", "to": "tests/test_catalog.py"}, {"from": "tests/test_http.py", "label": "import", "to": "curri/catalog.py"}, {"from": "tests/test_http.py", "label": "import", "to": "curri/server.py"}, {"from": "tests/test_http.py", "label": "import", "to": "curri/store.py"}, {"from": "tests/test_http.py", "label": "데이터 참조", "to": "data/courses.jsonl"}, {"from": "tests/test_http.py", "label": "import", "to": "tests/test_catalog.py"}, {"from": "tests/test_profile_catalog.py", "label": "import", "to": "curri/profile_catalog.py"}, {"from": "tests/test_profile_catalog.py", "label": "데이터 참조", "to": "data/courses.jsonl"}, {"from": "tests/test_store.py", "label": "import", "to": "curri/store.py"}, {"from": "tools/build_community_seed.py", "label": "데이터 참조", "to": "data/community_seed.json"}, {"from": "tools/build_community_seed.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "tools/build_community_seed.py", "label": "데이터 참조", "to": "data/lab_profiles.jsonl"}, {"from": "tools/build_course_profiles.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "tools/build_course_profiles.py", "label": "데이터 참조", "to": "data/course_profiles.jsonl"}, {"from": "tools/build_course_profiles.py", "label": "데이터 참조", "to": "data/courses.jsonl"}, {"from": "tools/build_lab_profiles.py", "label": "import", "to": "curri/catalog.py"}, {"from": "tools/build_lab_profiles.py", "label": "데이터 참조", "to": "data/concepts.json"}, {"from": "tools/build_lab_profiles.py", "label": "데이터 참조", "to": "data/lab_profiles.jsonl"}, {"from": "tools/build_lab_profiles.py", "label": "데이터 참조", "to": "data/profile_reviews.json"}, {"from": "tools/eval_goldset.py", "label": "import", "to": "curri/catalog.py"}, {"from": "tools/eval_goldset.py", "label": "import", "to": "curri/profile_catalog.py"}, {"from": "tools/eval_goldset.py", "label": "데이터 참조", "to": "data/goldset.jsonl"}], "nodes": {".local/curri.sqlite": {"desc": "실행 중 생기는 SQLite DB. 계정·세션·탐색·후기·쪽지를 저장해요. Git으로 관리하지 않아요.", "label": "curri.sqlite", "layer": "data"}, "curri/__main__.py": {"desc": "실행 진입점(python3 -m curri). 옵션을 읽고 엔진·저장소·커뮤니티를 조립해 서버를 띄워요", "label": "__main__.py", "layer": "server"}, "curri/catalog.py": {"desc": "이전 원문 매칭 엔진(--engine rules)과 공용 함수. 골드셋 비교의 기준선", "label": "catalog.py", "layer": "domain"}, "curri/community.py": {"desc": "확장 프로필, 연구참여 후기, 선배 목록과 쪽지, 더미 시드 삽입", "label": "community.py", "layer": "domain"}, "curri/profile_catalog.py": {"desc": "기본 추천 엔진. 연구실·과목 프로필을 개념 어휘로 연결해 후보·과목·가이드를 만들어요", "label": "profile_catalog.py", "layer": "domain"}, "curri/server.py": {"desc": "로컬 JSON API와 정적 파일 서버. 모든 탐색 권한을 서버에서 확인해요", "label": "server.py", "layer": "server"}, "curri/static/app.js": {"desc": "화면 상태와 렌더링, API 호출(바닐라 JS)", "label": "app.js", "layer": "ui"}, "curri/static/fonts.css": {"desc": "Pretendard 서브셋 @font-face 선언(SIL OFL)", "label": "fonts.css", "layer": "ui"}, "curri/static/fonts/*.woff2": {"desc": "Pretendard Variable 동적 서브셋", "label": "subset.*.woff2", "layer": "ui"}, "curri/static/index.html": {"desc": "단일 페이지 뼈대. 헤더·화면 영역·다이얼로그", "label": "index.html", "layer": "ui"}, "curri/static/styles.css": {"desc": "DESIGN.md 토큰 기반 스타일", "label": "styles.css", "layer": "ui"}, "curri/store.py": {"desc": "SQLite 소유권, 세션, 비회원 제한, 로컬 계정(scrypt)", "label": "store.py", "layer": "domain"}, "data/community_seed.json": {"desc": "더미 선배·학부생·후기·대화. 모든 행에 dummy 표시", "label": "community_seed.json", "layer": "data"}, "data/concepts.json": {"desc": "연구실과 과목이 공유하는 개념 어휘 70개", "label": "concepts.json", "layer": "data"}, "data/course_profiles.jsonl": {"desc": "과목 419건의 개념 태그", "label": "course_profiles.jsonl", "layer": "data"}, "data/courses.jsonl": {"desc": "교과목 419건(설명·목표·선수·진도계획)", "label": "courses.jsonl", "layer": "data"}, "data/goldset.jsonl": {"desc": "추천 평가용 관심 문장 25개와 기대 연구실(초안)", "label": "goldset.jsonl", "layer": "data"}, "data/lab_profiles.jsonl": {"desc": "후보 단위 연구실 프로필 58곳. 주제·역할·원문 인용·검토 상태", "label": "lab_profiles.jsonl", "layer": "data"}, "data/labs.jsonl": {"desc": "교수 기준 연구실 65건(수집 60, 제외 5). 연구 소개·논문 본문과 출처 URL", "label": "labs.jsonl", "layer": "data"}, "data/profile_reviews.json": {"desc": "연구실 프로필 사람 판정 스냅샷. 검토 결과의 기준 자료", "label": "profile_reviews.json", "layer": "data"}, "tests/browser.cjs": {"desc": "데스크톱·모바일 전체 흐름 브라우저 테스트. 새 DB 서버가 필요해요", "label": "browser.cjs", "layer": "support"}, "tests/test_catalog.py": {"desc": "원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드", "label": "test_catalog.py", "layer": "support"}, "tests/test_community.py": {"desc": "커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전", "label": "test_community.py", "layer": "support"}, "tests/test_http.py": {"desc": "HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공", "label": "test_http.py", "layer": "support"}, "tests/test_profile_catalog.py": {"desc": "프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)", "label": "test_profile_catalog.py", "layer": "support"}, "tests/test_store.py": {"desc": "저장소: 비회원 제한, 계정 승계, 동시 요청, 비밀번호 규칙", "label": "test_store.py", "layer": "support"}, "tools/build_community_seed.py": {"desc": "더미 커뮤니티 시드 생성(고정 시드, 재실행해도 같은 결과)", "label": "build_community_seed.py", "layer": "support"}, "tools/build_course_profiles.py": {"desc": "과목에 개념 태그를 붙여 course_profiles.jsonl 생성", "label": "build_course_profiles.py", "layer": "support"}, "tools/build_lab_profiles.py": {"desc": "손으로 쓴 초안에서 lab_profiles.jsonl 생성. 모든 인용이 원문에 있는지 대조해요", "label": "build_lab_profiles.py", "layer": "support"}, "tools/eval_goldset.py": {"desc": "골드셋으로 두 추천 엔진의 적중률·재현율 비교", "label": "eval_goldset.py", "layer": "support"}}}</script>
+<script>
+(() => {
+  const graph = JSON.parse(document.getElementById('graph').textContent);
+  const board = document.getElementById('diagram-board'), svg = document.getElementById('edges');
+  const detail = document.getElementById('detail'), support = document.getElementById('show-support');
+  const nodes = [...board.querySelectorAll('.node')], byId = Object.fromEntries(nodes.map(n => [n.dataset.id, n]));
+  const order = Object.fromEntries([...board.querySelectorAll('.col')].map((c, i) => [c.dataset.layer, i]));
+  let selected = null;
+  const isSupport = id => graph.nodes[id] && graph.nodes[id].layer === 'support';
+  const visible = e => byId[e.from] && byId[e.to] && (support.checked || selected && (e.from === selected || e.to === selected) || !(isSupport(e.from) || isSupport(e.to)));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function draw() {
+    if (getComputedStyle(svg).display === 'none') return;
+    const box = board.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    svg.innerHTML = graph.edges.filter(visible).map(e => {
+      const a = byId[e.from].getBoundingClientRect(), b = byId[e.to].getBoundingClientRect();
+      const ca = order[graph.nodes[e.from].layer], cb = order[graph.nodes[e.to].layer];
+      const ay = a.top + a.height / 2 - box.top, by = b.top + b.height / 2 - box.top;
+      let d;
+      if (ca === cb) { const x = a.right - box.left, x2 = b.right - box.left, bend = Math.max(x, x2) + 18; d = `M${x} ${ay} C${bend} ${ay} ${bend} ${by} ${x2} ${by}`; }
+      else { const fwd = ca < cb, x = (fwd ? a.right : a.left) - box.left, x2 = (fwd ? b.left : b.right) - box.left, m = (x + x2) / 2; d = `M${x} ${ay} C${m} ${ay} ${m} ${by} ${x2} ${by}`; }
+      const cls = !selected ? '' : (e.from === selected || e.to === selected ? 'on' : 'off');
+      return `<path class="${cls}" d="${d}"><title>${esc(e.from)} → ${esc(e.to)} (${esc(e.label)})</title></path>`;
+    }).join('');
+  }
+  function select(id) {
+    selected = selected === id ? null : id;
+    const related = new Set();
+    graph.edges.forEach(e => { if (e.from === selected) related.add(e.to); if (e.to === selected) related.add(e.from); });
+    nodes.forEach(n => { n.classList.toggle('sel', n.dataset.id === selected); n.classList.toggle('rel', related.has(n.dataset.id)); n.classList.toggle('dim', !!selected && n.dataset.id !== selected && !related.has(n.dataset.id)); n.setAttribute('aria-pressed', n.dataset.id === selected); });
+    if (!selected) { detail.innerHTML = '<p class="caption">상자를 하나 고르면 여기에 연결이 나와요.</p>'; draw(); return; }
+    const out = graph.edges.filter(e => e.from === selected), inn = graph.edges.filter(e => e.to === selected);
+    const list = (items, key) => items.length ? '<ul>' + items.map(e => `<li><code>${esc(e[key])}</code> <span class="caption">${esc(e.label)}</span></li>`).join('') + '</ul>' : '<p class="caption">없음</p>';
+    detail.innerHTML = `<h3 class="mono">${esc(selected)}</h3><p>${esc(graph.nodes[selected].desc)}</p><div class="cols"><div><p class="strong">이 파일이 쓰는 것 <span class="mono caption">${out.length}</span></p>${list(out, 'to')}</div><div><p class="strong">이 파일을 쓰는 곳 <span class="mono caption">${inn.length}</span></p>${list(inn, 'from')}</div></div>`;
+    draw();
+  }
+  nodes.forEach(n => n.addEventListener('click', () => select(n.dataset.id)));
+  support.addEventListener('change', draw);
+  addEventListener('resize', draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+  draw();
+  const filter = document.getElementById('file-filter');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase();
+    document.querySelectorAll('.dir').forEach(dir => {
+      let shown = 0;
+      dir.querySelectorAll('.row').forEach(row => { const hit = !q || row.dataset.search.includes(q); row.hidden = !hit; shown += hit; });
+      dir.hidden = !shown; if (q && shown) dir.open = true;
+    });
+  });
+})();
+</script>
+</body></html>
