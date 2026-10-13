@@ -374,6 +374,10 @@
       "desc": "코드 구조, 추천 원리, 크롤링·임베딩·RAG 적용 위치 설명(팀 공유용 초안)",
       "kind": "doc-guide"
     },
+    "docs/guides/data-model.html": {
+      "desc": "추천 흐름(관심분야→연구실→과목→연구주제) 데이터 모델 제안. ERD, 관계 의미(온톨로지), 기준 데이터 충족도, 임베딩·개념 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 기존 MVP 추천과의 비교(검토 중)",
+      "kind": "doc-guide"
+    },
     "docs/archive/": {
       "desc": "레거시 문서. 고치지 않아요",
       "kind": "doc-archive"

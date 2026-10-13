@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- page:start -->
+<title>추천 흐름 데이터 모델</title>
+<meta name="description" content="관심분야 → 연구실 → 과목 → 연구주제 추천 흐름을 위한 이상적인 데이터 스키마와 관계 정의(ERD·온톨로지)">
+<style>
+/* Layout: one wide ERD board on top, then step paths, relation dictionary and gap list. Single light theme by choice (matches the app). */
+/* Tokens copied from DESIGN.md. Change DESIGN.md first. */
+:root{
+  --paper:#FBFBF7;--surface:#FFFFFF;--surface-muted:#F1F4F2;--line:#E1E6E3;--line-strong:#B9C4C1;
+  --ink-900:#12292D;--ink-700:#34474B;--ink-500:#5B6E72;--ink-400:#8A9A9D;
+  --brand:#0A5C66;--brand-hover:#084A52;--brand-ink:#083D44;--brand-50:#E5F0EF;--danger:#B42318;
+  --font-sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --font-mono:"SF Mono",ui-monospace,Menlo,Consolas,"D2Coding",monospace;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-full:999px;
+  --ease-standard:cubic-bezier(0.4,0,0.2,1);--dur-fast:120ms;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink-700);font-family:var(--font-sans);font-size:15px;line-height:24px;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h1,h2,h3{color:var(--ink-900);font-weight:700;text-wrap:balance}
+h1{font-size:30px;line-height:40px;letter-spacing:-.02em}
+h2{font-size:22px;line-height:32px;letter-spacing:-.015em}
+h3{font-size:17px;line-height:26px;font-weight:650;letter-spacing:-.01em}
+a{color:var(--brand);text-underline-offset:3px}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+code,.mono{font-family:var(--font-mono);letter-spacing:0;font-variant-numeric:tabular-nums}
+code{font-size:.88em;background:var(--surface-muted);padding:1px 5px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:40px}
+.eyebrow{display:block;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;color:var(--brand);margin-bottom:8px}
+.caption{font-size:13px;line-height:20px;color:var(--ink-500)}
+.sub{color:var(--ink-500);max-width:42rem}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r-sm);background:var(--brand);color:#fff;font-family:var(--font-mono);font-size:13px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink-900);font-weight:700;white-space:nowrap}
+.brand span.sub2{color:var(--ink-500);font-weight:400}
+main{padding-block:40px 72px;display:grid;gap:72px}
+section{display:grid;gap:16px;min-width:0}
+.lede{font-size:17px;line-height:28px;max-width:44rem}
+.intro{display:grid;gap:16px}
+/* flow stepper */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.step{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;transition:border-color var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard)}
+.step:hover{border-color:var(--line-strong)}
+.step[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-50)}
+.step b{color:var(--ink-900);font-weight:600}
+.step .mono{font-size:12px;color:var(--brand);font-weight:600}
+.step:active{transform:scale(.98)}
+/* board */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:14px;color:var(--ink-700)}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--brand-50);color:var(--brand-ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-500)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{flex:none}
+.board{width:min(1400px,calc(100vw - 48px));margin-left:calc(50% - min(700px,calc(50vw - 24px)));border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow-x:auto}
+.board svg{display:block;width:100%;min-width:1100px;height:auto}
+.panel{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-muted);padding:20px 24px;display:grid;gap:12px;min-height:120px}
+.panel h3 .en{font-family:var(--font-mono);font-size:13px;color:var(--ink-500);font-weight:400;margin-left:8px}
+.panel dl{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;font-size:14px;line-height:22px}
+.panel dt{color:var(--ink-500)}
+.panel dd{min-width:0}
+.panel ul{padding-left:18px}
+/* svg */
+.zone-label{font-size:12px;font-weight:600;letter-spacing:.04em;fill:var(--brand)}
+.zone{fill:var(--paper);stroke:var(--line);stroke-width:1}
+.ent{cursor:pointer}
+.ent rect.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.25;transition:stroke var(--dur-fast) var(--ease-standard)}
+.ent rect.head{fill:var(--surface-muted)}
+.ent .t{font-size:14px;font-weight:650;fill:var(--ink-900)}
+.ent .en{font-size:11px;fill:var(--ink-500);font-family:var(--font-mono)}
+.ent .f{font-size:11.5px;fill:var(--ink-700);font-family:var(--font-mono)}
+.ent .f.key{fill:var(--brand-ink);font-weight:600}
+.ent .chip{font-size:10.5px;font-weight:600}
+.ent:hover rect.box{stroke:var(--ink-500)}
+.ent.sel rect.box{stroke:var(--brand);stroke-width:2.5}
+.edge path.line{fill:none;stroke:var(--ink-400);stroke-width:1.4;transition:stroke var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-standard)}
+.edge path.hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.lab{cursor:pointer}
+.lab rect{fill:var(--surface);stroke:var(--line);stroke-width:1;transition:stroke var(--dur-fast) var(--ease-standard)}
+.lab text{font-size:11.5px;fill:var(--ink-700);font-weight:600}
+.lab:hover rect{stroke:var(--ink-500)}
+.lab.on rect{stroke:var(--brand)}
+.lab.sel rect{stroke:var(--brand);fill:var(--brand-50)}
+.lab.sel text{fill:var(--brand-ink)}
+.edge.derived path.line{stroke-dasharray:6 4}
+.edge.sel path.line,.edge.on path.line{stroke:var(--brand);stroke-width:2.2}
+.dim{opacity:.18}
+/* coverage mode */
+.cov .edge[data-st="have"] path.line{stroke:var(--brand);stroke-width:2;stroke-dasharray:none}
+.cov .edge[data-st="partial"] path.line{stroke:var(--brand);stroke-width:1.6;stroke-dasharray:7 4}
+.cov .edge[data-st="missing"] path.line{stroke:var(--danger);stroke-width:1.6;stroke-dasharray:2 4}
+.cov .edge[data-st="derived"] path.line,.cov .edge[data-st="app"] path.line{stroke:var(--ink-400);stroke-dasharray:6 4}
+.cov .ent[data-st="have"] rect.box{stroke:var(--brand);stroke-width:2}
+.cov .ent[data-st="partial"] rect.box{stroke:var(--brand);stroke-dasharray:7 4;stroke-width:1.6}
+.cov .ent[data-st="missing"] rect.box{stroke:var(--danger);stroke-dasharray:2 4;stroke-width:1.8}
+/* chips (html) */
+.st{display:inline-block;font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);white-space:nowrap}
+.st-have{background:var(--brand-50);color:var(--brand-ink)}
+.st-partial{background:var(--surface);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.st-missing{background:var(--surface);color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.st-app,.st-derived{background:var(--surface-muted);color:var(--ink-700)}
+/* steps */
+.steps{list-style:none;padding:0;display:grid;gap:16px;counter-reset:s}
+.steps>li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;display:grid;gap:12px;min-width:0}
+.steps .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.steps .num{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--brand)}
+.path{font-size:14px;line-height:26px;background:var(--surface-muted);border-radius:var(--r-sm);padding:10px 14px;overflow-x:auto}
+.path .n{font-weight:600;color:var(--ink-900)}
+.path .r{color:var(--brand);font-size:13px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 16px;font-size:14px;line-height:22px}
+.kv dt{color:var(--ink-500)}
+.kv dd{min-width:0}
+.example{border-left:2px solid var(--line-strong);padding-left:14px;font-size:13px;line-height:20px;color:var(--ink-500);display:grid;gap:4px}
+.example b{color:var(--ink-700);font-weight:600}
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:21px;min-width:880px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-500);background:var(--surface-muted);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.triple{white-space:nowrap}
+td.triple b{color:var(--ink-900);font-weight:600}
+td.triple .r{color:var(--brand);font-weight:600}
+tr.rowlink{cursor:pointer}
+tr.rowlink:hover td{background:var(--paper)}
+/* gaps */
+.gaps{list-style:none;padding:0;border-top:1px solid var(--line)}
+.gaps li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.gaps .mono{font-weight:600;color:var(--brand)}
+.gaps p+p{margin-top:4px}
+.principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.principles div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;display:grid;gap:6px;min-width:0}
+.questions{padding-left:20px;display:grid;gap:6px;max-width:48rem}
+footer{border-top:1px solid var(--line);padding-top:20px}
+/* compare */
+.note{background:var(--surface-muted);border-radius:var(--r-md);padding:14px 18px;font-size:14px;line-height:22px;max-width:48rem}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.scale div{padding:14px 16px;border-left:1px solid var(--line);display:grid;gap:4px;min-width:0}
+.scale div:first-child{border-left:0}
+.scale .k{font-size:12px;font-weight:600;color:var(--ink-500)}
+.scale .v{font-size:13px;line-height:20px}
+.scale .v b{font-family:var(--font-mono);font-size:15px;color:var(--ink-900)}
+.scale .to{color:var(--brand);font-weight:600}
+.cmp-head,.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);gap:12px}
+.cmp-head{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--brand);padding-inline:4px}
+.cmp{display:grid;gap:12px}
+.cmp-step{display:flex;align-items:baseline;gap:10px;margin-top:12px}
+.cmp-step .mono{font-size:12px;font-weight:600;color:var(--brand)}
+.cell{border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;display:grid;gap:10px;align-content:start;min-width:0}
+.cell.old{background:var(--surface-muted)}
+.cell.new{background:var(--surface);border-color:var(--line-strong)}
+.cell .lbl{font-size:12px;font-weight:600;color:var(--ink-500)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;line-height:20px}
+.chain .n{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-sm);padding:2px 8px;color:var(--ink-900);font-weight:600;white-space:nowrap}
+.chain .n.d{border-style:dashed}
+.chain .rel{color:var(--brand);font-size:12.5px;white-space:nowrap}
+.chain .br{flex-basis:100%;height:0}
+.cell p{font-size:14px;line-height:22px}
+.cell ul{padding-left:18px;font-size:13.5px;line-height:21px;color:var(--ink-700);display:grid;gap:2px}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px 4px}
+.mid .arrow{font-size:22px;line-height:1;color:var(--brand)}
+.mid p{font-size:12.5px;line-height:19px;color:var(--ink-500)}
+.mid b{color:var(--ink-900);font-weight:600}
+/* concept system */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 24px;display:grid;gap:10px;align-content:start;min-width:0}
+.card ul,.card ol{padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:22px}
+.card .lbl{font-size:12px;font-weight:600;color:var(--brand)}
+.ladder{list-style:none;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.ladder li{display:grid;grid-template-columns:96px minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:14px 20px;border-top:1px solid var(--line);align-items:start}
+.ladder li:first-child{border-top:0}
+.ladder .lv{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--brand)}
+.ladder .lv span{display:block;font-family:var(--font-sans);font-size:12px;font-weight:400;color:var(--ink-500)}
+.ladder b{color:var(--ink-900);font-weight:600}
+.ladder .ex{font-size:13px;line-height:20px;color:var(--ink-500)}
+.ladder li.core{background:var(--brand-50)}
+.ladder li.cut{background:var(--surface-muted);padding:8px 20px;font-size:12px;font-weight:600;color:var(--ink-500);display:block}
+.ladder li.below .lv{color:var(--ink-500)}
+.tests{list-style:none;padding:0;counter-reset:t;display:grid;gap:0;border-top:1px solid var(--line)}
+.tests li{counter-increment:t;display:grid;grid-template-columns:40px 140px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:22px}
+.tests li::before{content:counter(t,decimal-leading-zero);font-family:var(--font-mono);font-weight:600;color:var(--brand)}
+.tests b{color:var(--ink-900);font-weight:600}
+table.compact{min-width:640px}
+table.compact td:first-child{white-space:nowrap}
+/* suggestion pipeline */
+.pipe{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pipe li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0;position:relative}
+.pipe li.llm{border-color:var(--brand);background:var(--brand-50)}
+.pipe .mono{font-size:12px;font-weight:600;color:var(--brand)}
+.pipe b{color:var(--ink-900);font-weight:600}
+.pipe p{font-size:13px;line-height:20px;color:var(--ink-700)}
+.who{justify-self:start;font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:var(--r-full);background:var(--surface-muted);color:var(--ink-700)}
+.pipe li.llm .who{background:var(--brand);color:#fff}
+pre.schema{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:20px;background:var(--surface-muted);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;color:var(--ink-700);letter-spacing:0}
+pre.schema .c{color:var(--ink-500)}
+section>h3{margin-top:16px}
+.diffs td:first-child{white-space:nowrap;font-weight:600;color:var(--ink-900)}
+.diffs td:nth-child(2){color:var(--ink-500)}
+@media(max-width:960px){.cmp-head{display:none}.cmp-row{grid-template-columns:1fr}.mid{flex-direction:row;justify-content:flex-start;text-align:left;padding:0 4px}.mid .arrow{transform:rotate(90deg)}.pipe{grid-template-columns:1fr}.ladder li{grid-template-columns:1fr;gap:4px}.two{grid-template-columns:1fr}.scale{grid-template-columns:1fr 1fr}.scale div{border-left:0;border-top:1px solid var(--line)}.scale div:first-child,.scale div:nth-child(2){border-top:0}.scale div:nth-child(even){border-left:1px solid var(--line)}}
+@media(max-width:850px){.wrap{padding-inline:24px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.principles{grid-template-columns:1fr}.panel dl,.kv{grid-template-columns:1fr}.panel dt,.kv dt{margin-top:6px}}
+@media(max-width:620px){.wrap{padding-inline:16px}.tests li{grid-template-columns:32px minmax(0,1fr)}.tests li>b{grid-column:2}.tests li>span{grid-column:2}h1{font-size:26px;line-height:36px}main{padding-block:24px 56px;gap:56px}.flow{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.step:active{transform:none}}
+</style>
+<!-- page:head-end -->
+</head>
+<body>
+<!-- page:body-start -->
+<header class="top"><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true">3</span>3분커리 <span class="sub2">데이터 모델 제안</span></span></div></header>
+<main class="wrap">
+
+<section class="intro" aria-labelledby="title">
+  <div>
+    <span class="eyebrow">데이터 모델 제안 · 2026-10-13 · 검토 전</span>
+    <h1 id="title">추천 흐름 데이터 모델</h1>
+  </div>
+  <p class="lede">관심분야 → 연구실 → 과목 → 연구주제로 이어지는 추천을 하려면 데이터가 어떻게 연결돼야 하는지 정리한 제안이에요. 엔티티는 ERD로, 엔티티 사이의 화살표는 온톨로지처럼 <b>주어 —관계→ 목적어</b>의 의미로 정의했어요.</p>
+  <p class="sub">각 엔티티와 관계에는 지금 기준 데이터(<code>data/final_*.jsonl</code>)로 채울 수 있는지 표시했어요. 데이터를 보완할 때 어디부터 채울지 판단하는 데 쓰면 돼요. 아래 단계를 누르면 그 단계에서 쓰는 엔티티와 관계만 강조돼요.</p>
+  <p class="sub">핵심 설계는 단계별 경로 아래에 따로 정리했어요: <a href="#hybrid">임베딩과 개념의 역할 분담</a>, <a href="#concepts">개념 체계 정의</a>, <a href="#interpret">관심 입력 해석</a>, <a href="#suggest">LLM 연구주제 제안</a>. 맨 아래에는 <a href="#compare">기존 MVP 추천과의 비교</a>가 있어요.</p>
+  <nav class="flow" aria-label="추천 흐름 단계" id="flow"></nav>
+</section>
+
+<section aria-labelledby="erd-title">
+  <div class="toolbar">
+    <div><span class="eyebrow">ERD · 관계 정의</span><h2 id="erd-title">엔티티와 관계</h2></div>
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button type="button" id="mode-rel" aria-pressed="true">관계 보기</button>
+      <button type="button" id="mode-cov" aria-pressed="false">데이터 충족도 보기</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <figure class="board" id="board" aria-label="엔티티 관계도"></figure>
+  <div class="panel" id="panel" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="steps-title">
+  <div><span class="eyebrow">추천 흐름</span><h2 id="steps-title">단계별 데이터 경로</h2></div>
+  <p class="sub">각 단계가 묻는 질문, 그 답을 찾으려고 따라가는 관계, 필요한 데이터와 지금 상태예요. 예시는 기준 데이터에 실제로 있는 BIRD Lab(기계공학과 신원동 교수) 사례로 들었어요.</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section aria-labelledby="hy-title" id="hybrid">
+  <div><span class="eyebrow">핵심 설계 · 임베딩</span><h2 id="hy-title">임베딩과 개념의 역할 분담</h2></div>
+  <p class="sub">과목·연구실·연구주제를 같은 임베딩 모델로 표현하는 방법은 현실적으로 가능하고, 비슷한 것을 찾는 일은 개념보다 잘해요. 하지만 필요한 과목, 빠진 지식, 추천 이유처럼 <b>방향과 이름이 있는 정보</b>는 벡터로 나타낼 수 없어요. 그래서 <b>찾기는 임베딩이, 구조와 설명은 개념이</b> 맡아요.</p>
+  <p class="note"><code>feat/vectorRAG</code>의 실험이 근거예요. bge-m3로 연구소개·논문·강의 조각 5,636개를 임베딩한 지도교수 검색은 질의 30개에서 상위 5 적중률 0.93, MRR 0.82였어요(TF-IDF 0.50). 놓친 사례도 있어요. "deep learning for medical image analysis"에 단일분자 생물물리 연구실이 1위로 나왔어요. 표면 어휘("imaging")에 끌린 결과예요.</p>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>단계</th><th>임베딩만으로</th><th>이유</th><th>맡는 층</th></tr></thead>
+    <tbody>
+      <tr><td>1 관심 → 개념</td><td><b>잘 돼요</b></td><td>바꿔 말한 표현, 한·영이 섞인 문장도 가까운 후보를 찾아요</td><td>임베딩으로 후보를 찾고 개념으로 확정</td></tr>
+      <tr><td>2 개념 → 연구실</td><td><b>잘 돼요</b></td><td>비슷한 글을 찾는 검색 문제라 임베딩이 가장 잘하는 일이에요</td><td>개념 경로 + 임베딩 유사도를 합친 점수</td></tr>
+      <tr><td>3 연구실 → 과목</td><td><b>약해요</b></td><td>유사도는 "주제가 비슷하다"를 재요. 로봇 제어 연구실에 꼭 필요한 동역학·선형대수는 연구소개와 의미가 멀어서 낮게 나와요</td><td>개념("가르친다", 선수관계)</td></tr>
+      <tr><td>4 준비도·빠진 지식</td><td><b>안 돼요</b></td><td>"무엇이 빠졌나"를 말하려면 셀 수 있고 이름이 있는 단위가 필요해요</td><td>개념</td></tr>
+      <tr><td>방향이 있는 관계</td><td><b>안 돼요</b></td><td>선수 지식, 상위·하위는 방향이 있어요. 코사인 유사도는 양쪽이 같아요</td><td>개념</td></tr>
+      <tr><td>설명과 수정</td><td><b>약해요</b></td><td>"유사도 0.71"은 학생에게 이유가 되지 않고, 틀렸을 때 고칠 곳이 마땅치 않아요. 개념은 연결 하나를 고치면 돼요</td><td>개념</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="card"><span class="lbl">임베딩이 맡는 것</span>
+      <ul>
+        <li>관심 입력에서 개념·연구주제 후보 찾기</li>
+        <li>2단계 연구실 후보 찾기와 점수 보조</li>
+        <li>개념 체계를 만들 때 같은 뜻의 후보 묶기, 태깅 초안</li>
+        <li>비슷한 연구주제·연구실 찾기</li>
+      </ul></div>
+    <div class="card"><span class="lbl">개념이 맡는 것</span>
+      <ul>
+        <li>과목 연결("가르친다")과 선수관계</li>
+        <li>준비도와 빠진 지식, 보완 과목</li>
+        <li>화면에 보이는 추천 이유</li>
+        <li>사람이 확인하고 고칠 수 있는 연결</li>
+      </ul></div>
+    <div class="card"><span class="lbl">개념 체계가 가벼워져요</span>
+      <ul>
+        <li>바꿔 말한 표현은 임베딩이 처리해요. 별칭은 정확 일치용 대표 표현만 둬요.</li>
+        <li>개념은 "매칭"이 아니라 "구조와 설명"만 맡아서 L2를 성기게 잡아도 돼요(200–400개 예상).</li>
+      </ul></div>
+    <div class="card"><span class="lbl">운영 방식</span>
+      <ul>
+        <li>질의와 문서는 같은 모델(bge-m3)로 임베딩해요. 모델을 바꾸면 전부 다시 계산해요. 조각 5,636개라 Colab GPU에서 한 번에 다시 계산할 수 있는 규모예요.</li>
+        <li>벡터 파일, 모델 digest, 조각 텍스트 해시를 함께 관리해요(<code>feat/vectorRAG</code>의 방식).</li>
+        <li>임베딩은 별도 서비스(Ollama)로 두고 앱 서버는 표준 라이브러리 HTTP로 호출해요. 서비스가 꺼져 있으면 어휘 일치만으로 동작해요.</li>
+      </ul></div>
+  </div>
+  <p class="caption">3단계에 개념이 정말 필요한지는 실험으로 확인해요. 연구실 10–20곳의 "필요한 과목" 정답을 사람이 만들고, 임베딩 상위 과목과 개념 경로로 찾은 과목을 비교해요.</p>
+</section>
+
+<section aria-labelledby="cs-title" id="concepts">
+  <div><span class="eyebrow">핵심 설계 · 개념</span><h2 id="cs-title">개념 체계 정의</h2></div>
+  <p class="sub">개념은 관심·연구주제·과목·논문이 만나는 공통 어휘예요. 연구 분야는 본래 서로 겹쳐서 체계 전체를 MECE로 나눌 수 없어요. 그래서 배타적으로 나누는 것은 꼭 필요한 곳에만 두고, 나머지 겹침은 관계와 정의문으로 다뤄요.</p>
+
+  <div class="two">
+    <div class="card"><span class="lbl">배타적으로 나누는 것 (MECE)</span>
+      <ul>
+        <li><b>종류</b>: 개념 하나는 대상·방법·기초 중 하나예요. 체계를 정리하는 기본값이에요.</li>
+        <li><b>층</b>: 개념 하나는 L0·L1·L2 중 한 층에 있어요.</li>
+        <li><b>이름</b>: 같은 뜻은 개념 하나로 합치고, 나머지 표현은 별칭으로 둬요.</li>
+      </ul></div>
+    <div class="card"><span class="lbl">겹침을 허용하는 것</span>
+      <ul>
+        <li><b>상위 개념</b>: 여러 개를 둘 수 있어요. 예: 강화학습 → 기계학습, 제어</li>
+        <li><b>역할</b>: 같은 개념도 어떤 연구주제에서는 대상, 다른 연구주제에서는 방법이에요. 역할은 개념이 아니라 관계(대상으로 다룬다·방법으로 쓴다)가 가져요.</li>
+        <li><b>경계</b>: 부분적으로 겹치는 개념(컴퓨터 비전·영상 처리)은 둘 다 두고, 정의문에 포함·제외 예시를 써서 구분해요.</li>
+      </ul></div>
+  </div>
+
+  <h3>넓이와 깊이</h3>
+  <p class="sub">넓이는 포스텍 전체(연구실 365건, 과목 1,316개)를 덮어야 해요. 깊이는 <b>과목이 가르칠 수 있고 여러 연구실이 공유하는 크기(L2)</b>에서 멈춰요. 그보다 좁은 것은 개념이 아니라 별칭이나 연구주제로 둬요.</p>
+  <ol class="ladder">
+    <li><span class="lv">L0<span>분야</span></span><div><b>약 10–15개</b><p class="caption">탐색 화면의 큰 갈래. 학과보다 넓어요</p></div><p class="caption">뼈대는 OpenAlex Field(26개) 중 포스텍에 해당하는 것과 학과 구성에서 사람이 정해요</p><p class="ex">공학 · 컴퓨팅 · 생명과학 · 물리과학</p></li>
+    <li><span class="lv">L1<span>세부 분야</span></span><div><b>약 60–120개</b><p class="caption">관심이 너무 좁을 때 넓혀 올라가는 단위예요</p></div><p class="caption">OpenAlex Subfield(252개)와 학과의 전공 구분을 참고해 사람이 정해요</p><p class="ex">로봇공학 · 제어공학 · 기계학습 · 전기화학</p></li>
+    <li class="core"><span class="lv">L2<span>핵심 개념</span></span><div><b>수백 개</b> <span class="caption">(아래 기준으로 정해지며 200–400개로 예상. 바꿔 말한 표현은 임베딩이 처리해서 촘촘할 필요가 없어요)</span><p class="caption"><b>매칭의 기본 단위</b>예요. 관심 해석, 연구주제 연결, "가르친다", 준비도가 모두 이 층에서 계산돼요</p></div><p class="caption">강의계획서·연구소개·연구실 키워드·논문 주제에서 후보를 뽑고 채택 기준으로 판정해요</p><p class="ex">이동 로봇 · 로봇 제어 · 동역학 · 생체모방 설계 · 강화학습</p></li>
+    <li class="cut">여기 아래는 개념이 아니에요</li>
+    <li class="below"><span class="lv">별칭</span><div><b>개념마다 여러 개</b><p class="caption">정확 일치용 대표 표현만 둬요. 나머지 바꿔 말한 표현은 임베딩이 처리해요</p></div><p class="caption">개념에 딸린 목록이에요</p><p class="ex">legged robot · 보행 로봇 · 다리 로봇 → 이동 로봇</p></li>
+    <li class="below"><span class="lv">연구주제</span><div><b>연구실마다 3–6개</b><p class="caption">한 연구실의 구체적 연구로, 개념 여러 개의 조합이에요</p></div><p class="caption">별도 엔티티예요(연구주제)</p><p class="ex">지상·공중 전환 로봇 = 이동 로봇 + 비행 로봇 + 생체모방 설계</p></li>
+  </ol>
+  <p class="caption">OpenAlex Topic(약 4,500개)을 L2로 바로 쓰지 않아요. 논문 묶음을 기준으로 만든 영어 이름이라서 과목이 가르치는 단위와 맞지 않아요. 대신 개념의 <code>external_ids</code>로 대응시켜, 분야의 최근 논문을 받아올 때 검색 키로 써요.</p>
+
+  <h3>L2 개념으로 채택하는 기준</h3>
+  <ol class="tests">
+    <li><b>공유</b><span>연구실 2곳 이상, 또는 연구실 1곳과 과목 1개 이상에 붙어요. 한 연구실에만 있으면 그 연구실의 연구주제로 둬요.</span></li>
+    <li><b>변별</b><span>붙는 연구실이 전체의 약 10%(36곳)를 넘으면 너무 넓어요. 하위 개념으로 나누거나 L1로 올려요. "인공지능"은 L1이고, 매칭은 그 아래 개념으로 해요.</span></li>
+    <li><b>학습 가능</b><span>기초·방법 개념은 과목 하나나 과목의 한 단원 크기예요. 그래야 "가르친다"와 준비도를 계산할 수 있어요.</span></li>
+    <li><b>표현 가능</b><span>학생이 실제로 쓸 만한 한국어 대표 표현이 있어요. 바꿔 말한 표현까지 모을 필요는 없어요.</span></li>
+    <li><b>정의 가능</b><span>한 문장 정의와 포함·제외 예시를 쓸 수 있어요. 경계를 쓸 수 없으면 둘로 나누거나 하나로 합쳐요.</span></li>
+  </ol>
+  <p class="caption">기준값(2곳, 10%)은 첫 태깅 결과를 보고 조정할 제안값이에요.</p>
+
+  <h3>겹침을 다루는 규칙</h3>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>상황</th><th>예</th><th>처리</th></tr></thead>
+    <tbody>
+      <tr><td>같은 뜻, 다른 이름</td><td>딥러닝 · 심층학습 · deep learning</td><td>개념 하나로 합치고 나머지는 별칭</td></tr>
+      <tr><td>포함</td><td>강화학습 ⊂ 기계학습</td><td>상위 개념으로 이어요. 부모가 여럿이어도 돼요</td></tr>
+      <tr><td>부분 겹침</td><td>컴퓨터 비전 · 영상 처리</td><td>둘 다 두고 정의문에 경계를 써요</td></tr>
+      <tr><td>대상이자 방법</td><td>최적화, 시뮬레이션</td><td>종류는 하나로 정하고, 연구주제에서의 역할은 관계가 정해요</td></tr>
+      <tr><td>너무 넓은 관심</td><td>"AI 하고 싶어요"</td><td>L1로 해석하고, 하위 개념 후보를 보여주며 되물어요</td></tr>
+      <tr><td>너무 좁은 표현</td><td>"착지 충격 흡수 다리"</td><td>임베딩으로 가까운 연구주제를 먼저 찾고, 그 연구주제의 개념으로 넓혀요(<a href="#interpret">관심 입력 해석</a>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="two">
+    <div class="card"><span class="lbl">만드는 순서</span>
+      <ol>
+        <li><b>뼈대</b>: L0·L1을 사람이 정해요. 수십 개라 직접 정하는 편이 빨라요.</li>
+        <li><b>후보</b>: 강의목표·진도계획, 연구소개, 연구실 키워드(1,118개), 논문 주제(715종)에서 용어를 뽑고, 임베딩 군집으로 같은 뜻끼리 묶어요.</li>
+        <li><b>판정</b>: 채택 기준을 자동 지표(붙는 연구실·과목 수)와 사람 검토로 판정해요. 태깅 초안은 임베딩 유사도와 LLM이 내고, 정의문·별칭 초안도 LLM이 써도 되지만, 확정은 사람이 해요.</li>
+        <li><b>태깅과 반복</b>: 연구주제·과목에 개념을 붙여 보고, 오른쪽 지표가 나쁘면 개념을 나누거나 합쳐요. 2–3회 반복을 예상해요.</li>
+        <li><b>고정</b>: id는 바꾸지 않아요. 지우지 않고 폐기 표시와 대체 개념을 남겨요. 버전과 변경 기록을 둬요.</li>
+      </ol></div>
+    <div class="card"><span class="lbl">좋은 체계인지 보는 지표</span>
+      <ul>
+        <li><b>커버리지</b>: 연구주제마다 대상·방법 개념이 1개 이상, 학부 과목의 90% 이상에 개념이 1개 이상 있어요.</li>
+        <li><b>변별력</b>: 개념마다 붙는 연구실 수를 봐요. 10%를 넘는 L2 개념이 없어야 해요.</li>
+        <li><b>연결성</b>: 연구실에만 있는 개념과 과목에만 있는 개념을 따로 봐요. 연구실에만 있는 개념은 "학부에서 배우지 않는 연구 지식"이라 4단계 제안에서 중요한 신호예요.</li>
+        <li><b>일치도</b>: 같은 과목 30개를 두 사람(또는 사람과 모델)이 따로 태깅해 일치율을 봐요.</li>
+        <li><b>해석 실패율</b>: 학생 관심 문장 표본에서 개념을 찾지 못한 비율이에요.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="in-title" id="interpret">
+  <div><span class="eyebrow">핵심 설계 · 관심 해석</span><h2 id="in-title">개념에 딱 맞지 않는 관심 입력</h2></div>
+  <p class="sub">관심 입력도 임베딩해요. 다만 유사도 기준값 하나로 개념을 정하지 않아요. bge-m3의 코사인 값은 좁은 구간에 몰려 있고 문장 길이와 언어에 따라 분포가 달라서, 고정 기준값이 잘 맞지 않아요. 대신 후보를 넓게 찾고, 목록 안에서 고르고, 학생에게 확인받아요.</p>
+  <ol class="pipe">
+    <li><span class="mono">01</span><b>어휘 일치</b><span class="who">코드</span><p>개념 이름·별칭이 문장에 정확히 있으면 먼저 잡아요. 싸고 정확해요</p></li>
+    <li><span class="mono">02</span><b>임베딩 검색</b><span class="who">임베딩</span><p>입력 벡터로 개념, 연구주제, 연구실 원문 조각을 함께 검색해요. 개념에 대응되지 않아도 연구실로 가는 길이 남아요</p></li>
+    <li class="llm"><span class="mono">03</span><b>고르기</b><span class="who">LLM</span><p>후보 개념 20개를 주고 1–5개를 고르게 해요. 맞는 게 없으면 "없음"이라고 답해요. 목록 밖 개념은 만들 수 없어요</p></li>
+    <li><span class="mono">04</span><b>확인</b><span class="who">앱</span><p>해석을 칩으로 보여주고 학생이 빼거나 더해요. "AI"처럼 넓으면 하위 개념을 골라 달라고 해요</p></li>
+    <li><span class="mono">05</span><b>모으기</b><span class="who">코드</span><p>점수가 낮았던 입력을 저장해요. 주기적으로 보고 별칭이나 새 개념 후보로 추가해요</p></li>
+  </ol>
+  <div class="two">
+    <div class="card"><span class="lbl">개념에 대응되지 않을 때</span>
+      <ul>
+        <li>02의 연구주제·원문 검색 결과로 2단계에 바로 가요. 추천이 개념 때문에 막히지 않아요.</li>
+        <li>화면에는 "가까운 분야를 찾지 못해 연구 내용이 비슷한 연구실을 보여드려요"처럼 짧게 알려요.</li>
+        <li>이때 3·4단계는 그 연구실 연구주제의 개념으로 이어 가요.</li>
+        <li>모은 입력은 개념 체계를 실제 학생 표현에 맞춰 키우는 재료예요. 운영 부담이 가장 적은 보완 방법이에요.</li>
+      </ul></div>
+    <div class="card"><span class="lbl">입력 임베딩 비용</span>
+      <ul>
+        <li>질의 하나당 임베딩 1회예요. 같은 문장은 텍스트 해시로 캐시해요.</li>
+        <li>개념 벡터는 수백 개뿐이라 별도 벡터 DB 없이 행렬 곱으로 충분해요.</li>
+        <li>응답 시간은 측정이 필요해요. Codespaces CPU에서 긴 원문 조각 하나에 약 3초였고, 짧은 질의는 더 빠를 것으로 예상해요.</li>
+        <li>03의 LLM 대신 재순위 모델(예: bge-reranker)을 쓰면 비용을 줄일 수 있어요. 평가 세트로 두 방식을 비교해 정해요.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="sg-title" id="suggest">
+  <div><span class="eyebrow">핵심 설계 · 연구주제 제안</span><h2 id="sg-title">LLM 연구주제 제안</h2></div>
+  <p class="sub">4단계 제안은 LLM이 써요. 학생의 관심과 지금의 연구 동향을 엮어 흥미로운 주제를 내되, <b>무엇을 근거로 쓸지는 시스템이 정하고 LLM은 그 안에서만 써요.</b> 그래야 결과를 검증할 수 있고, 모델을 바꿔도 같은 기준을 적용할 수 있어요.</p>
+  <ol class="pipe">
+    <li><span class="mono">01</span><b>계산</b><span class="who">코드</span><p>준비도, now·next 구분, 빠진 개념, 선수 순서에 따른 보완 과목</p></li>
+    <li><span class="mono">02</span><b>근거 묶음</b><span class="who">코드</span><p>연구주제와 원문 인용, 연구실 최근 논문 3–5편, OpenAlex에서 받아온 최근 주요 논문, 학생 관심 문장과 수강 과목. 항목마다 id가 붙어요</p></li>
+    <li class="llm"><span class="mono">03</span><b>생성</b><span class="who">LLM</span><p>엄격한 프롬프트와 출력 스키마(JSON)로 주제·연구 질문·동기·첫 단계를 써요</p></li>
+    <li><span class="mono">04</span><b>검증</b><span class="who">코드</span><p>인용 id, 개념 id, track, 스키마, 금지 표현을 확인해요. 실패하면 한 번 다시 만들고, 그래도 실패하면 보여주지 않아요</p></li>
+    <li><span class="mono">05</span><b>저장·표시</b><span class="who">앱</span><p>제안과 함께 모델, 프롬프트 버전, 입력 해시를 저장해요. 같은 입력이면 저장된 제안을 다시 써요</p></li>
+  </ol>
+
+  <div class="two">
+    <div class="card"><span class="lbl">시스템이 정하는 것</span>
+      <ul>
+        <li>어떤 연구실·연구주제를 다룰지</li>
+        <li>준비도와 now·next 구분</li>
+        <li>보완 과목과 듣는 순서</li>
+        <li>근거로 쓸 수 있는 자료의 목록</li>
+      </ul></div>
+    <div class="card"><span class="lbl">LLM이 쓰는 것</span>
+      <ul>
+        <li>한 줄 주제와 구체적인 연구 질문</li>
+        <li>학생 관심과 이 연구주제를 잇는 설명</li>
+        <li>연구 동향과 사회적 맥락을 엮은 "왜 지금" 설명</li>
+        <li>학부생이 2–4주 안에 해 볼 첫 단계</li>
+      </ul></div>
+  </div>
+
+  <h3>연구 동향을 반영하는 방법</h3>
+  <p class="sub">최신 대형 모델은 학습 시점까지의 큰 흐름을 잘 알고, 흥미로운 문제 설정을 잘해요. 다만 지식이 수개월 이상 늦고, "요즘 무엇이 뜨는지"를 확인할 수 없고, 논문 제목이나 수치를 지어낼 수 있어요. 그래서 <b>동향 데이터를 따로 정리해 관리하지 않고</b>, 층을 나눠 반영해요.</p>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>층</th><th>방법</th><th>유지보수</th><th>LLM이 쓰는 방식</th></tr></thead>
+    <tbody>
+      <tr><td><b>① 연구실 동향</b></td><td>교수의 최근 2–3년 논문. 크롤링 데이터에 이미 있어요</td><td>크롤링을 다시 돌릴 때 함께 갱신돼요. 추가 일이 없어요</td><td>사실로 말할 수 있어요. 논문 id를 인용해요</td></tr>
+      <tr><td><b>② 분야 동향</b></td><td>제안을 만들 때 OpenAlex API(무료, 키 불필요)에서 그 연구주제·개념의 최근 2년 주요 논문을 받아요</td><td><b>없어요.</b> 결과는 30일 뒤 만료되는 캐시로만 두고, 만료되면 다음 요청 때 스스로 다시 받아요</td><td>사실로 말할 수 있어요. 받아온 논문 id를 인용해요</td></tr>
+      <tr><td><b>③ 모델 지식</b></td><td>LLM이 아는 문제 설정과 사회적 맥락(예: 기후·에너지·고령화)</td><td><b>없어요.</b> 더 새로운 모델로 바꾸는 것이 곧 갱신이에요. 프롬프트·스키마·검증기 계약이 같아서 모델만 바꿔 끼워요</td><td>"왜 흥미로운가"를 설명하는 데만 써요. 수치·사건·기관 이름 같은 사실 주장은 금지해요</td></tr>
+      <tr><td><b>④ 웹 검색</b> <span class="caption">(선택)</span></td><td>LLM API에 내장된 웹 검색 도구를 켜요</td><td>없어요. 대신 호출마다 비용과 응답 시간이 늘어요</td><td>검색 결과로 받은 URL만 인용할 수 있어요</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">①②③으로 시작하고, ④는 비용과 품질을 보고 나중에 켜요. 어느 층이든 구체적 사실은 실제로 받아온 목록 안에서만 말하고, 검증기가 받아온 id·URL과 대조해요.</p>
+
+  <div class="two">
+    <div class="card"><span class="lbl">출력 스키마</span>
+<pre class="schema">{ "suggestions": [{
+  "track": "now | next",      <span class="c">// 입력값 그대로</span>
+  "title": "한 줄 주제",        <span class="c">// 40자 이내</span>
+  "question": "연구 질문 1개",
+  "why_you": "관심과의 연결",
+  "why_now": "동향과의 연결",   <span class="c">// 인용 필수</span>
+  "first_step": "2–4주 안에 할 일",
+  "uses_concepts": ["concept_id"],
+  "gap_concepts": ["concept_id"], <span class="c">// next만</span>
+  "cites": ["evidence|paper id"]
+}] }</pre></div>
+    <div class="card"><span class="lbl">프롬프트 규칙과 검증</span>
+      <ol>
+        <li>근거 묶음에 있는 연구주제·논문만 근거로 써요. 논문·수치·연구실을 새로 만들지 않아요. <span class="caption">검증: 모든 <code>cites</code>가 입력에 있는지</span></li>
+        <li>사실 문장에는 인용을 달고, 근거가 없으면 그 칸을 비워요. <span class="caption">검증: <code>why_now</code>에 인용이 있는지</span></li>
+        <li><code>track</code>은 계산값을 따라요. LLM이 now·next를 바꾸지 않아요. <span class="caption">검증: 입력값과 같은지</span></li>
+        <li>개념은 입력된 id 목록에서만 골라요. <span class="caption">검증: 허용 목록 대조</span></li>
+        <li>학부생이 연구실 지도 아래 한 학기 안에 시작할 수 있는 크기로 써요.</li>
+        <li>모집 여부, 합격 가능성, 교수 의견을 추측하지 않아요. 과장 표현(혁신적·획기적 등)을 쓰지 않아요. <span class="caption">검증: 금지 표현 목록</span></li>
+      </ol></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><span class="lbl">모델 독립과 재현</span>
+      <ul>
+        <li>프롬프트, 출력 스키마, 검증기, 평가 세트는 저장소 파일로 둬요. 모델 공급자가 바뀌어도 같은 계약을 써요.</li>
+        <li>제안마다 모델, 프롬프트 버전, 입력 해시, 생성 시각을 남겨요.</li>
+        <li>같은 학생·연구주제·입력이면 저장된 제안을 다시 써요. 비용과 결과 흔들림을 줄여요.</li>
+      </ul></div>
+    <div class="card"><span class="lbl">품질 평가</span>
+      <ul>
+        <li><b>근거 충실도</b>: 사실 문장의 인용이 실제로 그 내용을 담는지(표본 사람 확인, 인용 존재는 자동)</li>
+        <li><b>수준 적합성</b>: now 제안을 그 학생이 실제로 시작할 수 있는지</li>
+        <li><b>관심 반영</b>·<b>흥미도</b>: 학생 검증에서 평가</li>
+        <li>가상 학생 프로필 × 연구주제로 평가 세트를 만들고, 모델·프롬프트를 바꿀 때마다 비교해요.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="dict-title">
+  <div><span class="eyebrow">온톨로지</span><h2 id="dict-title">관계 사전</h2></div>
+  <p class="sub">모든 화살표의 의미예요. 주어에서 목적어 방향으로 읽어요. 행을 누르면 관계도에서 해당 관계가 강조돼요.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>주어 —관계→ 목적어</th><th>수</th><th>의미</th><th>관계에 붙는 속성</th><th>지금 데이터</th><th>상태</th></tr></thead>
+    <tbody id="dict"></tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="ent-title">
+  <div><span class="eyebrow">ERD</span><h2 id="ent-title">엔티티 사전</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>엔티티</th><th>키와 주요 속성</th><th>무엇을 담나</th><th>지금 데이터</th><th>상태</th></tr></thead>
+    <tbody id="ents"></tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="gap-title">
+  <div><span class="eyebrow">데이터 보완</span><h2 id="gap-title">보완 우선순위</h2></div>
+  <p class="sub">추천 흐름에 미치는 영향이 큰 순서예요. 앞의 항목이 비어 있으면 뒤의 단계가 모두 막혀요.</p>
+  <ol class="gaps" id="gaps"></ol>
+</section>
+
+<section aria-labelledby="pr-title">
+  <div><span class="eyebrow">설계 근거</span><h2 id="pr-title">이렇게 나눈 이유</h2></div>
+  <div class="principles" id="principles"></div>
+</section>
+
+<section aria-labelledby="q-title">
+  <div><span class="eyebrow">결정 필요</span><h2 id="q-title">열린 질문</h2></div>
+  <ul class="questions" id="questions"></ul>
+</section>
+
+<section aria-labelledby="cmp-title" id="compare">
+  <div><span class="eyebrow">기존 추천과 비교</span><h2 id="cmp-title">기존 MVP 추천과 새 설계</h2></div>
+  <p class="sub">지금 앱의 추천(<code>curri/profile_catalog.py</code>)이 단계마다 무엇을 하는지, 새 설계와 무엇이 다른지 나란히 놓았어요. 새 설계는 기존 데이터와 계산을 이어 쓰지 않고 새로 만들어요. 기존 추천은 비교 대상으로만 둬요.</p>
+  <p class="note">기존 추천은 더미 데이터가 아니라 <b>4개 학과의 실제 수집 자료</b>로 동작해요. 그 위에 AI가 초안을 쓰고 9곳을 사람이 검토한 프로필을 얹었어요. 더미 데이터는 후기·선배·쪽지 같은 커뮤니티 기능에만 있어요.</p>
+  <div class="scale" id="scale"></div>
+  <div class="cmp">
+    <div class="cmp-head"><span>기존 MVP 추천</span><span style="text-align:center">핵심 차이</span><span>새 설계</span></div>
+    <div id="cmp-rows" class="cmp"></div>
+  </div>
+</section>
+
+<section aria-labelledby="df-title" id="differences">
+  <div><span class="eyebrow">기존 추천과 비교</span><h2 id="df-title">한눈에 보는 차이</h2></div>
+  <p class="sub">단계를 가로지르는 설계 축별로 정리했어요.</p>
+  <div class="table-wrap"><table class="diffs">
+    <thead><tr><th>축</th><th>기존 MVP 추천</th><th>새 설계</th></tr></thead>
+    <tbody id="diffs"></tbody>
+  </table></div>
+  <p class="caption">두 결과를 비교하려면 기존 데이터가 있는 4개 학과 범위에서 같은 관심 문장을 두 엔진에 넣고 결과를 나란히 봐요. 새 설계의 평가 세트는 기존 골드셋과 별도로 새로 만들어요.</p>
+</section>
+
+<footer class="caption">이 페이지는 <code>docs/guides/data-model.html</code>이에요. 데이터 규칙 ID(C-·L-·X-)는 <code>data/README.md</code>를 따라요. 수치는 2026-10-13 기준 데이터에서 센 값이고, 개념 수·기준값 같은 목표치는 제안값이에요.</footer>
+</main>
+
+<script>
+(() => {
+const STATUS = {have:'있음', partial:'일부', missing:'없음', app:'앱 DB', derived:'파생'};
+const STEPS = [
+  {id:0, label:'전체', title:'모든 관계'},
+  {id:1, label:'관심분야', title:'관심을 개념으로'},
+  {id:2, label:'연구실', title:'개념에서 연구실로'},
+  {id:3, label:'과목', title:'연구실에서 과목으로'},
+  {id:4, label:'연구주제', title:'과목에서 연구주제 제안으로'},
+];
+const ZONES = [
+  {label:'사용자', x:36, y:44, w:236, h:900},
+  {label:'지식 체계', x:312, y:44, w:256, h:900},
+  {label:'연구', x:632, y:44, w:784, h:450},
+  {label:'교육', x:632, y:566, w:540, h:378},
+];
+// x, y, w: box geometry on a 1440×960 board. h is derived from the field count.
+const E = {
+  student:{name:'학생', en:'Student', st:'app', x:52, y:84, w:200,
+    f:[['student_id','PK'],['department_id','FK'],['grade',''],['goal','탐색·참여·진학']],
+    desc:'서비스를 쓰는 학부생이에요.', src:'앱 DB(<code>users.account</code>)에 학과·학년·목표가 있어요.', gap:'학과가 문자열 선택지라서 학과 엔티티와 이어지지 않아요.'},
+  interest:{name:'관심 입력', en:'InterestQuery', st:'app', x:52, y:296, w:200,
+    f:[['query_id','PK'],['student_id','FK'],['text',''],['interpreted[]','개념·학생 확인'],['created_at','']],
+    desc:'학생이 적은 관심·고민 문장이에요. 추천 흐름의 출발점이에요. 어떤 개념으로 해석했고 학생이 그 해석을 확인했는지 함께 남겨요(<a href="#interpret">관심 입력 해석</a>).', src:'앱 DB(<code>profile.interests</code>)에 최근 1건만 있어요.', gap:'이력과, 어떤 개념으로 해석됐는지가 남지 않아요.'},
+  record:{name:'수강 기록', en:'CourseRecord', st:'partial', x:52, y:604, w:200,
+    f:[['student_id','FK'],['course_code','FK'],['status','수강함·예정'],['semester','']],
+    desc:'학생이 들은(또는 들을) 과목이에요. 4단계 준비도 계산의 입력이에요.', src:'앱 DB에 연구실 탐색별로 고른 과목 id만 있어요.', gap:'학생 단위 수강 이력이 아니라 탐색마다 따로 저장돼요.'},
+  suggestion:{name:'연구주제 제안', en:'TopicSuggestion', st:'derived', x:52, y:756, w:200,
+    f:[['suggestion_id','PK'],['student · topic','FK'],['track','now·next 계산'],['title · question','LLM'],['cites[]','근거·논문·동향'],['model · prompt_ver','']],
+    desc:'추천의 최종 결과예요. now·next와 보완 과목은 시스템이 계산하고, 주제 문장·연구 질문·"왜 지금" 설명은 LLM이 근거 묶음 안에서 써요(<a href="#suggest">LLM 연구주제 제안</a>).', src:'새 데이터로는 아직 만들 수 없어요. 앱의 기존 가이드는 레거시 데이터의 템플릿 문장이에요.', gap:'연구주제, 과목–개념 연결, 연구 동향, 프롬프트·검증기가 있어야 만들 수 있어요.'},
+  concept:{name:'개념', en:'Concept', st:'missing', x:334, y:262, w:216,
+    f:[['concept_id','PK'],['label_ko · label_en',''],['kind','대상·방법·기초'],['level','L0·L1·L2'],['aliases[]','한·영 별칭'],['scope_note','정의·포함·제외'],['external_ids[]','OpenAlex 등'],['status','후보·확정·폐기']],
+    desc:'연구 분야와 지식의 공통 어휘예요(예: 로봇 제어, 동역학, 생체모방 설계). 관심·연구주제·과목·논문이 모두 개념을 통해 만나는 중심 노드예요. 정의 기준은 <a href="#concepts">개념 체계 정의</a>에 있어요.', src:'기준 데이터에는 없어요. 재료는 강의계획서, 연구소개, 연구실 키워드 1,118개, 대표 논문의 OpenAlex 주제 715종이에요.', gap:'추천 흐름 전체가 이 엔티티에 걸려 있어요. 보완 1순위예요.'},
+  trend:{name:'동향 캐시', en:'TrendCache', st:'app', x:334, y:680, w:216,
+    f:[['cache_key','PK · 주제·개념'],['query','검색어·OpenAlex id'],['papers[]','최근 주요 논문'],['fetched_at','30일 후 만료'],['source','OpenAlex']],
+    desc:'제안을 만들 때 OpenAlex에서 받아온 최근 주요 논문을 잠시 저장한 캐시예요. 정리해서 관리하는 데이터가 아니라, 만료되면 다음 요청 때 스스로 다시 받아요.', src:'미리 만들어 둘 필요가 없어요. 요청할 때 생겨요.', gap:'개념에 OpenAlex 대응(<code>external_ids</code>)이 있으면 검색이 정확해지고, 없으면 연구주제·개념 이름으로 검색해요.'},
+  evidence:{name:'근거', en:'Evidence', st:'partial', x:334, y:500, w:216,
+    f:[['evidence_id','PK'],['source_type','소개·논문·계획서'],['source_ref',''],['url',''],['quote','원문 인용']],
+    desc:'관계 하나를 뒷받침하는 원문 조각이에요. "이 연구실은 X를 연구한다", "이 과목은 Y를 가르친다" 같은 주장에 붙어요.', src:'원문(연구소개 267건, 초록 2,095편, 강의계획서 1,316건)과 URL은 있어요.', gap:'인용 단위로 잘린 근거와, 근거–관계 연결이 없어요.'},
+  topic:{name:'연구주제', en:'ResearchTopic', st:'missing', x:656, y:84, w:220,
+    f:[['topic_id','PK'],['lab_id','FK'],['title_ko · title_en',''],['summary',''],['scope','핵심·응용']],
+    desc:'특정 연구실이 실제로 하는 구체적인 연구예요(예: 지상·공중 다중 환경 이동 로봇). 개념보다 좁고, 4단계 제안의 단위예요.', src:'기준 데이터에는 없어요. 재료로 <code>keywords</code>(평면 문자열), <code>research_intro</code> 본문, 대표 논문 제목·초록이 있어요.', gap:'연구실당 3–6개 주제를 뽑고 개념·근거와 이어야 해요.'},
+  lab:{name:'연구실', en:'Lab', st:'partial', x:944, y:84, w:210,
+    f:[['lab_id','PK'],['name · name_en',''],['url',''],['site_status','']],
+    desc:'연구를 수행하는 조직 단위예요. 교수와는 별개의 엔티티로 두고 "이끈다"로 이어요.', src:'<code>final_labs</code>의 <code>lab_name</code>·<code>urls</code>·<code>lab_group</code>이 교수 레코드 안에 흩어져 있어요.', gap:'공동 연구실은 교수마다 따로 있고, 교수 미확인 연구실 52곳은 교수 자리에 null이 들어 있어요.'},
+  center:{name:'연구센터', en:'ResearchCenter', st:'have', x:1232, y:84, w:168,
+    f:[['center_id','PK'],['name',''],['url','']],
+    desc:'연구센터·연구단·연구소예요. 지도교수 단위가 아닌 연구 조직이에요.', src:'<code>research_centers.jsonl</code> 29곳.', gap:'키가 URL 문자열이고 교수와는 이름으로만 이어져요.'},
+  paper:{name:'논문', en:'Paper', st:'have', x:656, y:336, w:220,
+    f:[['paper_id','PK · DOI'],['title · year',''],['venue',''],['abstract',''],['openalex_topic','']],
+    desc:'교수가 쓴 논문이에요. 연구주제의 근거이자, 학생이 읽어 볼 자료예요.', src:'<code>representative_papers</code> 2,449편(DOI 2,445, 초록 2,095).', gap:'<code>professor_papers</code> 32,927편은 연도·중복·문장부호 문제가 있어요(L-12, L-13).'},
+  professor:{name:'교수', en:'Professor', st:'have', x:944, y:336, w:210,
+    f:[['professor_id','PK'],['name · name_en',''],['position',''],['email','']],
+    desc:'지도교수예요. 연구실을 이끌고, 과목을 가르치고, 논문을 써요.', src:'<code>final_labs.professor</code> 313명(연구자 검색 id 302).', gap:'연구자 검색에 없는 11명은 id가 없어요.'},
+  department:{name:'학과', en:'Department', st:'partial', x:1232, y:336, w:168,
+    f:[['department_id','PK'],['name',''],['aliases[]',''],['parent_id','FK(self)']],
+    desc:'학과·전공·대학원이에요. 교수 소속과 과목 개설 학과를 같은 체계로 묶어요.', src:'문자열만 있어요. 과목 27종, 연구실 22종이고 표기가 서로 달라요.', gap:'학과 대응표가 필요해요(X-04).'},
+  course:{name:'과목', en:'Course', st:'have', x:656, y:604, w:220,
+    f:[['course_code','PK'],['title',''],['credit · category',''],['level','학부·대학원'],['department_id','FK']],
+    desc:'학수번호 단위의 교과목이에요. 학기와 무관한 정보만 둬요.', src:'<code>final_courses.jsonl</code> 1,316개.', gap:'학부·대학원 구분이 학수번호 숫자로만 추정돼요.'},
+  offering:{name:'개설 강좌', en:'Offering', st:'partial', x:944, y:604, w:210,
+    f:[['offering_id','PK'],['course_code','FK'],['semester',''],['instructor_id','FK'],['syllabus …','목표·진도·선수']],
+    desc:'특정 학기에 열린 강좌와 그 강의계획서예요. 담당교수가 학기마다 달라질 수 있어서 과목과 나눠요.', src:'과목마다 최신 학기 1건의 계획서와 담당교수 이름이 있어요.', gap:'학기별 이력이 없고, 담당교수가 id가 아닌 이름 문자열이에요.'},
+};
+// route: s=straight, x=[channel x], y=[channel y], v=[explicit points], loop=self loop
+const R = [
+  {id:'states', a:'student', b:'interest', ko:'입력한다', en:'states', card:'1:N', st:'app', steps:[1],
+    from:['b',.5], to:['t',.5], route:'s',
+    mean:'학생이 관심·고민 문장을 적어요.', attrs:'created_at', now:'앱 DB, 최근 1건'},
+  {id:'mentions', a:'interest', b:'concept', ko:'가리킨다', en:'mentions', card:'N:M', st:'missing', steps:[1],
+    from:['r',.5], to:['l',.45], route:'s',
+    mean:'관심 문장이 어떤 개념을 말하는지예요. 분야 이름을 몰라도 수업 이름·현상·문제로 말한 것을 개념으로 바꿔요. 어휘 일치 → 임베딩 후보 → 목록 안에서 고르기 → 학생 확인 순서로 정해요.', attrs:'match(어휘·임베딩+선택), score, span(문장 속 위치), confirmed(학생 확인)', now:'개념 사전이 없어 만들 수 없어요'},
+  {id:'broader', a:'concept', b:'concept', ko:'하위 개념이다', en:'broader', card:'N:M', st:'missing', steps:[1,2],
+    from:['t',.18], to:['t',.42], route:'loop',
+    mean:'좁은 개념이 넓은 개념에 속해요(예: 비행 로봇 → 로봇공학). 상위 개념은 여럿일 수 있어요(강화학습 → 기계학습, 제어). 관심이 너무 좁거나 넓어도 후보를 놓치지 않게 넓히거나 좁혀요.', attrs:'—', now:'없음. L0·L1 뼈대는 OpenAlex Field·Subfield를 참고해 사람이 정해요'},
+  {id:'prereq', a:'concept', b:'concept', ko:'선수 지식이다', en:'prerequisite_of', card:'N:M', st:'missing', steps:[4],
+    from:['t',.62], to:['t',.86], route:'loop',
+    mean:'A를 알아야 B를 다룰 수 있어요(예: 동역학 → 로봇 제어). 4단계에서 "무엇을 더 배워야 하나"를 판단해요.', attrs:'strength', now:'없음. 과목 선수관계와 과목–개념 연결에서 유도할 수 있어요'},
+  {id:'domain', a:'topic', b:'concept', ko:'대상으로 다룬다', en:'has_domain', card:'N:M', st:'missing', steps:[2,3,4],
+    from:['l',.5], to:['t',.92], route:'s', lt:.5, evid:true,
+    mean:'연구주제가 무엇을 연구 대상으로 삼는지예요(예: 이동 로봇). 같은 방법을 쓰는 연구실과 같은 대상을 다루는 연구실을 구분해요.', attrs:'scope(핵심·응용), weight, evidence_id', now:'없음'},
+  {id:'method', a:'topic', b:'concept', ko:'방법으로 쓴다', en:'uses_method', card:'N:M', st:'missing', steps:[2,3,4],
+    from:['l',.82], to:['r',.12], route:'s', lt:.55, evid:true,
+    mean:'연구주제가 어떤 방법을 쓰는지예요(예: 생체모방 설계, 강화학습). "AI 관심"처럼 방법만 말한 학생에게 응용 분야가 다른 연구실을 보여줄 수 있어요.', attrs:'scope(핵심·응용), weight, evidence_id', now:'없음'},
+  {id:'investigates', a:'lab', b:'topic', ko:'연구한다', en:'investigates', card:'1:N', st:'missing', steps:[2],
+    from:['l',.5], to:['r',.5], route:'s', evid:true,
+    mean:'연구실이 그 연구주제를 수행해요.', attrs:'active(진행 중 여부), evidence_id', now:'없음. 키워드 문자열과 연구소개 본문만 있어요'},
+  {id:'leads', a:'professor', b:'lab', ko:'이끈다', en:'leads', card:'N:M', st:'have', steps:[2],
+    from:['t',.5], to:['b',.5], route:'s',
+    mean:'교수가 연구실을 책임지거나 공동으로 운영해요. 공동 연구실은 교수 여럿이 같은 연구실을 이끌어요.', attrs:'role(책임·공동), match(연결 근거)', now:'<code>professor</code> + <code>lab_group</code> + <code>match</code>. 교수 미확인 연구실 52곳'},
+  {id:'affiliated', a:'professor', b:'department', ko:'소속이다', en:'affiliated_with', card:'N:M', st:'partial', steps:[2],
+    from:['r',.5], to:['l',.5], route:'s',
+    mean:'교수가 학과·전공·대학원에 소속돼요. 겸임도 있어요.', attrs:'primary(주 소속·겸임)', now:'<code>departments[]</code> 문자열(22종)'},
+  {id:'member', a:'professor', b:'center', ko:'참여한다', en:'member_of', card:'N:M', st:'have', steps:[],
+    from:['r',.2], to:['b',.5], route:'s',
+    mean:'교수가 연구센터에 참여해요. 추천의 보조 정보예요.', attrs:'—', now:'<code>centers[]</code> 이름 13건'},
+  {id:'authored', a:'professor', b:'paper', ko:'저자다', en:'authored', card:'N:M', st:'have', steps:[2],
+    from:['l',.5], to:['r',.5], route:'s',
+    mean:'교수가 그 논문의 저자예요. 마지막·교신 저자면 연구실이 주도한 논문으로 봐요.', attrs:'author_position, is_corresponding', now:'대표 논문 2,449편'},
+  {id:'supports', a:'paper', b:'topic', ko:'뒷받침한다', en:'supports', card:'N:M', st:'missing', steps:[2],
+    from:['t',.5], to:['b',.5], route:'s', evid:true,
+    mean:'논문이 연구실의 그 연구주제를 실제로 보여줘요. 2단계 추천의 근거로 화면에 함께 나와요.', attrs:'score', now:'없음. 연구주제가 없어 이을 대상이 없어요'},
+  {id:'about', a:'paper', b:'concept', ko:'주제로 다룬다', en:'about', card:'N:M', st:'partial', steps:[2],
+    from:['l',.5], to:['r',.75], route:'s',
+    mean:'논문이 어떤 개념을 다루는지예요. 연구주제를 뽑을 때 재료가 되고, 연구주제가 없는 교수의 임시 근거가 돼요.', attrs:'source(OpenAlex), score', now:'OpenAlex 주제 문자열 715종. 개념 체계와 대응이 없어요'},
+  {id:'teaches', a:'course', b:'concept', ko:'가르친다', en:'teaches', card:'N:M', st:'missing', steps:[3,4],
+    from:['t',.22], to:['b',.9], route:'s', lt:.42, evid:true,
+    mean:'과목이 그 개념을 가르쳐요. 3단계에서 연구에 필요한 과목을 찾고, 4단계에서 수강 과목으로 어떤 개념이 준비됐는지 계산해요.', attrs:'depth(입문·핵심·심화), evidence_id(강의목표·진도계획 문장)', now:'없음'},
+  {id:'requires', a:'course', b:'course', ko:'선수과목으로 요구한다', en:'requires', card:'N:M', st:'partial', steps:[3,4],
+    from:['b',.78], to:['r',.88], route:'loop',
+    mean:'A를 듣기 전에 B를 들어야 해요. 3단계에서 과목을 듣는 순서로 정렬해요.', attrs:'kind(필수·권장)', now:'<code>prerequisites</code> 자유 텍스트 1,015건. 학수번호 추출이 필요해요'},
+  {id:'instance', a:'offering', b:'course', ko:'개설본이다', en:'instance_of', card:'N:1', st:'partial', steps:[3],
+    from:['l',.5], to:['r',.5], route:'s',
+    mean:'그 학기에 열린 강좌가 어떤 과목인지예요.', attrs:'semester', now:'과목마다 최신 학기 1건'},
+  {id:'taught', a:'offering', b:'professor', ko:'담당 교수다', en:'taught_by', card:'N:M', st:'partial', steps:[3],
+    from:['t',.5], to:['b',.5], route:'s',
+    mean:'그 강좌를 가르친 교수예요. 연구실 교수가 직접 가르치는 과목은 3단계에서 가장 강한 신호예요.', attrs:'role(주·공동)', now:'이름 문자열. 1,155건 중 978건 이름 일치, 동명이인 33건'},
+  {id:'offered', a:'course', b:'department', ko:'개설 학과다', en:'offered_by', card:'N:1', st:'partial', steps:[3],
+    from:['b',.45], to:['b',.5], route:'y', ch:912,
+    mean:'과목을 개설한 학과예요. 학생 학과와 같은 학과 과목을 먼저 보여줄 수 있어요.', attrs:'—', now:'<code>_dept</code> 문자열 27종'},
+  {id:'hasrecord', a:'student', b:'record', ko:'기록한다', en:'has_record', card:'1:N', st:'app', steps:[3,4],
+    from:['l',.62], to:['l',.4], route:'x', ch:8, ly:560,
+    mean:'학생이 수강 기록을 남겨요.', attrs:'—', now:'앱 DB(탐색별 선택 과목)'},
+  {id:'ofcourse', a:'record', b:'course', ko:'대상 과목이다', en:'of_course', card:'N:1', st:'partial', steps:[3,4],
+    from:['r',.5], to:['l',.42], route:'s', lt:.62,
+    mean:'수강 기록이 가리키는 과목이에요.', attrs:'status(수강함·예정)', now:'학수번호는 맞지만 학생 단위 이력이 아니에요'},
+  {id:'prepares', a:'course', b:'topic', ko:'준비시킨다', en:'prepares_for', card:'N:M', st:'derived', steps:[3], derived:true,
+    from:['r',.18], to:['r',.86], route:'x', ch:912, ly:545,
+    mean:'파생 관계예요. 과목이 가르치는 개념을 연구주제가 핵심으로 다루면 성립해요. 저장하지 않고 "가르친다"와 "대상·방법" 관계에서 계산해요.', attrs:'via_concepts[], depth, by_lab_professor(연구실 교수가 직접 강의)', now:'원천 관계가 없어 계산할 수 없어요'},
+  {id:'basedon', a:'suggestion', b:'topic', ko:'바탕으로 한다', en:'based_on', card:'N:1', st:'derived', steps:[4], derived:true,
+    from:['r',.25], to:['t',.25], route:'v', pts:[[288,null],[288,24],[null,24]],
+    mean:'제안이 어떤 연구주제에서 나왔는지예요. 제안 문장은 그 연구주제의 근거를 함께 보여줘요.', attrs:'—', now:'—'},
+  {id:'for', a:'suggestion', b:'student', ko:'대상 학생이다', en:'for', card:'N:1', st:'derived', steps:[4], derived:true,
+    from:['l',.5], to:['l',.3], route:'x', ch:-24, ly:740,
+    mean:'누구를 위한 제안인지예요. 같은 연구주제도 학생의 수강 기록에 따라 now와 next로 달라져요.', attrs:'—', now:'—'},
+  {id:'fillgap', a:'suggestion', b:'course', ko:'보완 과목으로 권한다', en:'fills_gap_with', card:'N:M', st:'derived', steps:[4], derived:true,
+    from:['r',.75], to:['b',.2], route:'v', pts:[[null,null]],
+    mean:'next 제안에서 빠진 개념을 가르치는 과목을 권해요. 과목과 순서는 시스템이 계산해요.', attrs:'gap_concept, track', now:'—'},
+  {id:'trendof', a:'trend', b:'concept', ko:'최근 연구를 담는다', en:'recent_works_of', card:'N:1', st:'app', steps:[4],
+    from:['r',.5], to:['r',.4], route:'x', ch:562, ly:481,
+    mean:'그 개념(또는 연구주제)에 대해 받아온 최근 주요 논문이에요. 저장해 두고 관리하는 동향 데이터가 아니라 요청 시 받아온 결과예요.', attrs:'fetched_at, ttl', now:'요청할 때 OpenAlex API에서 받아요'},
+  {id:'reflects', a:'suggestion', b:'trend', ko:'반영한다', en:'reflects', card:'N:M', st:'derived', steps:[4], derived:true,
+    from:['r',.4], to:['l',.85], route:'s',
+    mean:'제안의 "왜 지금" 설명이 받아온 어떤 최근 논문에 기대는지예요. LLM은 받아온 목록에 있는 것만 사실로 말할 수 있어요.', attrs:'—', now:'—'},
+  {id:'cites', a:'suggestion', b:'evidence', ko:'인용한다', en:'cites', card:'N:M', st:'derived', steps:[4], derived:true,
+    from:['r',.1], to:['l',.75], route:'s', lt:.55,
+    mean:'제안의 사실 문장이 기대는 원문 근거(연구소개 인용, 연구실 논문)예요. 검증기가 인용 id가 근거 묶음에 있는지 확인해요.', attrs:'field(어느 칸의 문장인지)', now:'—'},
+  {id:'groundT', a:'evidence', b:'topic', ko:'근거가 된다', en:'grounds', card:'N:M', st:'partial', steps:[2], derived:false,
+    from:['r',.22], to:['l',.94], route:'x', ch:612, ly:300,
+    mean:'"연구한다", "대상으로 다룬다", "방법으로 쓴다" 주장의 원문 근거예요. 근거가 없는 주장은 화면에 내지 않아요.', attrs:'quote, url', now:'연구소개 원문은 있지만 인용 단위가 아니에요'},
+  {id:'groundC', a:'evidence', b:'course', ko:'근거가 된다', en:'grounds', card:'N:M', st:'partial', steps:[3],
+    from:['r',.8], to:['l',.18], route:'s', lt:.62,
+    mean:'"가르친다" 주장의 강의계획서 문장이에요.', attrs:'quote', now:'강의목표 1,281건, 진도계획 1,109건 원문'},
+];
+const STEP_INFO = {
+  1:{q:'학생이 말한 관심은 어떤 연구 분야를 가리키나요?',
+     path:[['학생'],['— 입력한다 →'],['관심 입력'],['— 가리킨다 →'],['개념'],['— 하위 개념이다 →'],['상위 개념']],
+     how:'① 개념 이름·별칭이 정확히 있으면 먼저 잡아요. ② 입력을 임베딩해 개념·연구주제·연구실 원문 조각을 함께 검색해요. ③ 후보 개념 20개 중에서 LLM(또는 재순위 모델)이 1–5개를 고르거나 "없음"이라고 답해요. ④ 해석을 칩으로 보여주고 학생이 고쳐요. 개념에 대응되지 않아도 연구주제·원문 검색 결과로 2단계에 갈 수 있어요.',
+     need:'개념 사전, 개념 계층, 개념·연구주제·원문의 임베딩(같은 모델)', state:'missing', stateText:'개념이 없어요. 원문 임베딩(bge-m3)은 feat/vectorRAG에 있어요',
+     ex:['<b>입력</b> "새처럼 날다가 걷기도 하는 로봇을 만들어 보고 싶어요"', '<b>개념</b> 이동 로봇(대상) · 비행 로봇(대상, 상위: 로봇공학) · 생체모방 설계(방법)', '<b>확인</b> "이렇게 이해했어요: 이동 로봇 · 비행 로봇 · 생체모방 설계" — 학생이 칩을 빼거나 더해요']},
+  2:{q:'그 분야를 실제로 연구하는 연구실은 어디이고, 근거는 무엇인가요?',
+     path:[['개념'],['← 대상으로 다룬다 · 방법으로 쓴다 —'],['연구주제'],['← 연구한다 —'],['연구실'],['← 이끈다 —'],['교수'],['· 연구주제'],['← 뒷받침한다 —'],['논문']],
+     how:'일치한 개념의 수, 역할(대상·방법), 범위(핵심·응용)로 연구주제 점수를 매기고 연구실 단위로 합쳐요. 개념 경로 점수에 관심 입력과 연구주제·원문의 임베딩 유사도를 더해 순위를 매겨요. 그래서 개념으로 해석하지 못한 관심도 놓치지 않아요. 공동 연구실의 교수는 묶어서 보여주고, 추천 이유에는 연구소개 인용과 대표 논문을 붙여요.',
+     need:'연구주제, 주제–개념 연결, 논문–주제 연결, 근거, 연구주제·원문 임베딩', state:'partial', stateText:'교수·논문은 있지만 연구주제가 없어요',
+     ex:['<b>연구주제</b> 지상·공중 다중 환경 이동 로봇 — BIRD Lab, 신원동 교수(기계공학과)', '<b>근거</b> 연구소개 "We develop platforms capable of operating across multiple environments to expand the applications of mobile robots."', '<b>논문</b> Fast ground-to-air transition with avian-inspired multifunctional legs · Nature 2024 · 교신저자']},
+  3:{q:'이 연구실의 연구를 하려면 어떤 과목이 도움이 되나요?',
+     path:[['연구주제'],['— 대상·방법 →'],['개념'],['← 가르친다 —'],['과목'],['· 과목'],['← 개설본이다 —'],['개설 강좌'],['— 담당 교수다 →'],['교수'],['· 과목'],['— 선수과목으로 요구한다 →'],['과목']],
+     how:'연구주제의 핵심 개념을 가르치는 과목을 모아요(파생 관계 "준비시킨다"). 연구실 교수가 직접 가르치는 과목에 가산하고, 선수과목 순서로 정렬하고, 학생이 이미 들은 과목을 표시해요.',
+     need:'과목–개념 연결(깊이·근거), 과목 선수관계, 담당교수 id', state:'partial', stateText:'과목은 있지만 개념·선수관계·교수 id 연결이 없어요',
+     ex:['<b>MECH211 동역학</b> 전공필수 · 신원동 교수가 직접 강의(2026-2)', '<b>MECH323 시스템제어</b> 선수: MATH120 선형대수, MECH211 · 권장: MECH311. MATH120은 기준 데이터에 없는 학수번호예요(C-12)', '<b>MECH490N 특론: 생체 모방 로봇</b> 고제성 교수 · <b>MECH701A 특론: 항공로봇공학</b> 대학원, 신원동 교수']},
+  4:{q:'지금 해 볼 수 있는 주제와, 무엇을 더 배우면 할 수 있는 주제는 무엇인가요?',
+     path:[['학생'],['— 기록한다 →'],['수강 기록'],['— 대상 과목이다 →'],['과목'],['— 가르친다 →'],['개념'],['← 대상·방법 —'],['연구주제'],['· 개념'],['← 최근 연구를 담는다 —'],['동향 캐시'],['· 제안'],['— 바탕으로 한다 · 반영한다 · 인용한다 →'],['연구주제 · 동향 캐시 · 근거'],['· 제안'],['— 보완 과목으로 권한다 →'],['과목']],
+     how:'① 시스템이 준비도(연구주제의 핵심 개념 중 수강 과목으로 배운 비율, 깊이 가중)로 now·next를 나누고, 빠진 개념을 선수관계 순서로 보완 과목에 이어요. ② 연구주제 근거, 연구실 최근 논문, OpenAlex에서 받아온 최근 주요 논문(동향 캐시), 학생 관심을 근거 묶음으로 만들어요. ③ LLM이 엄격한 프롬프트로 주제·연구 질문·동기를 JSON으로 쓰고, ④ 검증기를 통과한 것만 보여줘요.',
+     need:'과목–개념 연결(깊이), 개념 선수관계, 학생 수강 기록, 동향 캐시(요청 시 OpenAlex), 프롬프트·검증기', state:'missing', stateText:'과목–개념 연결과 개념 선수관계가 없어요',
+     ex:['<b>계산</b> MECH211 동역학은 들었고 MECH323 시스템제어는 듣지 않음 → "지상·공중 다중 환경 이동 로봇"의 로봇 제어 개념이 빠짐 → next, 보완 과목 MECH323', '<b>근거 묶음</b> 연구소개 인용 1개 · 연구실 논문(Nature 2024) · OpenAlex에서 받아온 다중 환경 로봇 분야의 최근 2년 주요 논문 · 학생 관심 문장', '<b>LLM 출력</b> next · "도약하는 다리의 착지 충격을 줄이는 제어 전략 비교" · 첫 단계: 공개된 다리 모델로 착지 시뮬레이션 재현 (설명용 예시 문장)']},
+};
+const GAPS = [
+  ['개념 체계', '1–4단계 모두', '<a href="#concepts">개념 체계 정의</a>의 기준으로 L0·L1 뼈대를 먼저 정하고, 강의계획서·연구소개·연구실 키워드(1,118개)·논문 OpenAlex 주제(715종)에서 L2 후보를 뽑아 판정해요.'],
+  ['임베딩 층', '1·2단계', '연구소개·논문·강의 조각의 bge-m3 벡터 5,636개와 평가 질의 30개가 <code>feat/vectorRAG</code>에 있어요. 개념·연구주제가 생기면 같은 모델로 그 벡터를 더하고, 임베딩 서비스를 앱과 분리해 HTTP로 이어요.'],
+  ['연구주제와 주제–개념 연결', '2·3·4단계', '연구실마다 3–6개 연구주제를 뽑고, 대상·방법 개념과 원문 근거를 붙여요. 재료는 연구소개 267건, 키워드 267건, 대표 논문이 있는 교수 278명이에요. 근거가 전혀 없는 38건(L-18)과 교수 미확인 연구실 52곳(L-17)을 어떻게 다룰지 함께 정해야 해요.'],
+  ['과목–개념 연결', '3·4단계', '강의목표(1,281건)와 진도계획(1,109건)에서 과목이 가르치는 개념과 깊이(입문·핵심·심화)를 태깅해요. 제목에 나온 개념은 강한 근거, 본문에만 나온 개념은 약한 근거로 구분해요.'],
+  ['과목 선수관계', '3·4단계', '<code>prerequisites</code> 텍스트 1,015건에서 학수번호와 필수·권장을 뽑아요. 기준 데이터에 없는 학수번호(예: MATH120)를 따로 모아 확인해요.'],
+  ['식별자 정리', '2·3단계', '학과 대응표(X-04), 담당교수 이름 → 교수 id(X-03), 연구실을 교수와 분리한 엔티티(<code>lab_group</code> 기반), 개설 강좌의 학기 이력이에요.'],
+  ['동향 받아오기', '4단계', '제안을 만들 때 OpenAlex API로 연구주제·개념의 최근 2년 주요 논문을 받고 30일 캐시로 둬요. 미리 정리해 관리하는 데이터가 아니에요. 연구실 동향은 교수 논문의 연도 정리(L-12)가 있어야 정확해요.'],
+  ['제안 생성 계약', '4단계', '프롬프트, 출력 스키마, 검증기, 평가 세트를 저장소 파일로 만들어요. 어떤 모델을 쓰든 같은 계약으로 바꿔 끼울 수 있어야 해요.'],
+  ['논문–연구주제 연결, 개념 선수관계', '정밀도 향상', '논문이 어떤 연구주제를 보여주는지, 어떤 개념이 어떤 개념의 선수 지식인지예요. 과목 선수관계와 과목–개념 연결이 생기면 개념 선수관계의 초안을 유도할 수 있어요.'],
+];
+const PRINCIPLES = [
+  ['개념을 중심에 둬요', '관심·연구주제·과목·논문이 모두 같은 개념 어휘로 만나요. 네 단계가 서로 다른 데이터를 이어 붙이는 대신, 한 체계를 여러 방향으로 따라가요.'],
+  ['연구주제와 개념을 나눠요', '개념은 여러 연구실이 공유하는 분야 이름(예: 로봇 제어)이고, 연구주제는 한 연구실의 구체적 연구(예: 지상·공중 전환 로봇)예요. 4단계 제안은 연구주제 단위로 나와요.'],
+  ['주장에는 근거를 붙여요', '"이 연구실은 X를 연구한다", "이 과목은 Y를 가르친다" 같은 관계는 원문 인용을 가져야 화면에 내요. 관계도에서 근거가 필요한 관계는 근거 엔티티와 이어져 있어요.'],
+  ['연구실과 교수를 분리해요', '지금은 교수 1명이 레코드 1개예요. 공동 연구실, 교수를 모르는 연구실, 교수가 없는 연구센터를 자연스럽게 담으려면 둘을 나누고 "이끈다"로 이어요.'],
+  ['과목과 개설 강좌를 분리해요', '담당교수와 계획서는 학기마다 바뀔 수 있어요. 담당교수를 교수 id로 이으면 "연구실 교수가 직접 가르치는 과목"을 믿고 쓸 수 있어요.'],
+  ['파생 관계는 계산해요', '"준비시킨다"와 "연구주제 제안"은 원천 관계에서 만들어요. 원천을 고치면 결과를 다시 만들고, 같은 정보를 두 곳에서 관리하지 않아요.'],
+  ['MECE는 종류와 층에만 요구해요', '연구 분야는 본래 겹쳐요. 개념의 종류(대상·방법·기초)와 층(L0–L2)만 배타적으로 나누고, 나머지 겹침은 여러 상위 개념, 역할을 가진 관계, 정의문으로 다뤄요.'],
+  ['찾기는 임베딩, 구조와 설명은 개념', '비슷한 것을 찾는 일은 임베딩이 잘해요. 필요한 과목, 빠진 지식, 추천 이유처럼 방향과 이름이 있는 정보는 개념이 맡아요. 개념이 매칭을 맡지 않으니 체계를 성기게 잡아도 돼요.'],
+  ['동향은 저장하지 않고 받아와요', '연구 동향을 정리해 두면 계속 갱신해야 해요. 연구실 논문은 크롤링과 함께, 분야 논문은 요청 시 받아 만료되는 캐시로, 문제 설정은 모델 지식으로 반영해요.'],
+  ['LLM은 연결이 아니라 문장을 만들어요', '어떤 연구실·연구주제·과목을 이을지와 now·next 구분은 데이터와 계산이 정해요. LLM은 그 결과와 근거 묶음 안에서 흥미로운 연구 질문을 써요. 그래야 검증할 수 있고, 모델을 바꿔도 같은 기준을 적용할 수 있어요.'],
+];
+const QUESTIONS = [
+  'L2 개념의 채택 기준값(공유 2곳 이상, 변별 10% 이하)으로 시작할까요? 첫 태깅 결과를 보고 조정하는 것을 제안해요.',
+  '3단계 실험(연구실 10–20곳의 "필요한 과목" 정답)은 누가 만들까요? 결과에 따라 과목 연결을 개념으로 할지 정해요.',
+  '개념의 정의문·별칭 초안을 LLM이 쓰고 사람이 확정할까요? 확정하는 사람과 검토 단위를 정해야 해요.',
+  '연구주제는 누가 만들까요? LLM 추출 후 사람이 검토한다면 검토 단위(연구실·주제)와 기준을 정해야 해요.',
+  '임베딩 서비스는 어디서 돌릴까요(Codespaces CPU, 별도 서버, 임베딩 API)? 질의와 문서는 같은 모델이어야 해요.',
+  '관심 해석의 고르기(03)는 LLM과 재순위 모델 중 무엇으로 할까요? 평가 세트로 비교해 정하는 것을 제안해요.',
+  '연구주제 제안에 쓸 LLM API와 비용 한도는 어떻게 할까요? 웹 검색 도구(④)를 처음부터 켤지도 함께 정해요.',
+  '대학원 과목(715개)을 학부생 추천에 넣을까요? 넣는다면 "대학원 진학 후" 같은 표시가 필요해요(C-09).',
+  '교수 미확인 연구실 52곳은 교수를 찾아 채울까요, 추천에서 뺄까요(L-17)?',
+  '학생의 수강 기록을 탐색마다가 아니라 학생 단위로 저장해도 될까요? 4단계 준비도 계산에 필요해요.',
+];
+
+// ---------- geometry ----------
+const HEAD = 44, LINE = 18, PAD = 12;
+for (const k in E) { E[k].h = HEAD + E[k].f.length * LINE + PAD; E[k].id = k; }
+function anchor(id, side, t) {
+  const b = E[id];
+  if (side === 't') return [b.x + b.w * t, b.y];
+  if (side === 'b') return [b.x + b.w * t, b.y + b.h];
+  if (side === 'l') return [b.x, b.y + b.h * t];
+  return [b.x + b.w, b.y + b.h * t];
+}
+function points(r) {
+  const p = anchor(r.a, r.from[0], r.from[1]), q = anchor(r.b, r.to[0], r.to[1]);
+  if (r.route === 'x') return [p, [r.ch, p[1]], [r.ch, q[1]], q];
+  if (r.route === 'y') return [p, [p[0], r.ch], [q[0], r.ch], q];
+  if (r.route === 'v') {
+    if (r.id === 'fillgap') return [p, [q[0], p[1]], q];
+    return [p, ...r.pts.map(([x, y]) => [x ?? q[0], y ?? p[1]]), q];
+  }
+  return [p, q];
+}
+function loopPath(r) {
+  const p = anchor(r.a, r.from[0], r.from[1]), q = anchor(r.b, r.to[0], r.to[1]);
+  if (r.from[0] === 't') { const top = p[1] - 34; return {d:`M${p[0]} ${p[1]} C${p[0]} ${top} ${q[0]} ${top} ${q[0]} ${q[1]}`, lab:[(p[0] + q[0]) / 2, top + 6]}; }
+  const c1 = [p[0], p[1] + 40], c2 = [q[0] + 44, q[1]];
+  return {d:`M${p[0]} ${p[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${q[0]} ${q[1]}`, lab:[q[0] + 34, p[1] + 30]};
+}
+function along(pts, t) {
+  const seg = []; let total = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); seg.push(d); total += d; }
+  let goal = total * t;
+  for (let i = 0; i < seg.length; i++) {
+    if (goal <= seg[i] || i === seg.length - 1) { const k = seg[i] ? goal / seg[i] : 0; return [pts[i][0] + (pts[i+1][0] - pts[i][0]) * k, pts[i][1] + (pts[i+1][1] - pts[i][1]) * k]; }
+    goal -= seg[i];
+  }
+  return pts[0];
+}
+function labelPoint(r, pts) {
+  if (r.route === 'x') return [r.ch, r.ly ?? (pts[1][1] + pts[2][1]) / 2];
+  if (r.route === 'y') return [(pts[1][0] + pts[2][0]) / 2, r.ch];
+  if (r.id === 'basedon') return [(pts[2][0] + pts[3][0]) / 2, 24];
+  return along(pts, r.lt ?? .5);
+}
+
+// ---------- render board ----------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip = s => s.replace(/<[^>]+>/g, '');
+const board = document.getElementById('board');
+const svg = el('svg', {viewBox:'-70 0 1510 960', role:'img', 'aria-label':`엔티티 ${Object.keys(E).length}개와 관계 ${R.length}개의 관계도`}, board);
+const defs = el('defs', {}, svg);
+for (const [id, color] of [['arrow', 'var(--ink-400)'], ['arrow-on', 'var(--brand)']]) {
+  const m = el('marker', {id, viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'}, defs);
+  el('path', {d:'M0 0L10 5L0 10z', style:`fill:${color}`}, m);
+}
+for (const z of ZONES) {
+  el('rect', {class:'zone', x:z.x, y:z.y, width:z.w, height:z.h, rx:14}, svg);
+  el('text', {class:'zone-label', x:z.x + 14, y:z.y + 22}, svg).textContent = z.label;
+}
+const edgeLayer = el('g', {}, svg), entLayer = el('g', {}, svg), labLayer = el('g', {}, svg);
+const edgeNodes = {}, entNodes = {};
+for (const r of R) {
+  const g = el('g', {class:'edge' + (r.derived ? ' derived' : ''), 'data-id':r.id, 'data-st':r.st}, edgeLayer);
+  let d, lp;
+  if (r.route === 'loop') { const L = loopPath(r); d = L.d; lp = L.lab; }
+  else { const pts = points(r); d = 'M' + pts.map(p => p.join(' ')).join(' L'); lp = labelPoint(r, pts); }
+  el('path', {class:'hit', d}, g);
+  el('path', {class:'line', d, 'marker-end':'url(#arrow)'}, g);
+  const lab = el('g', {class:'lab', 'data-id':r.id, tabindex:'0', role:'button', 'aria-label':`${E[r.a].name} ${r.ko} ${E[r.b].name}`}, labLayer);
+  const text = (r.evid ? '◆ ' : '') + r.ko;
+  const w = text.length * 11.2 + 14;
+  el('rect', {x:lp[0] - w / 2, y:lp[1] - 10, width:w, height:20, rx:10}, lab);
+  el('text', {x:lp[0], y:lp[1] + 4, 'text-anchor':'middle'}, lab).textContent = text;
+  edgeNodes[r.id] = [g, lab];
+  g.querySelector('.hit').addEventListener('click', () => selectEdge(r.id));
+  lab.addEventListener('click', () => selectEdge(r.id));
+  lab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectEdge(r.id); } });
+}
+const CHIP = {have:['var(--brand-50)', 'var(--brand-ink)'], partial:['var(--surface)', 'var(--brand)'], missing:['var(--surface)', 'var(--danger)'], app:['var(--surface-muted)', 'var(--ink-700)'], derived:['var(--surface-muted)', 'var(--ink-700)']};
+for (const k in E) {
+  const b = E[k];
+  const g = el('g', {class:'ent', 'data-id':k, 'data-st':b.st, tabindex:'0', role:'button', 'aria-label':`${b.name} 엔티티`}, entLayer);
+  el('rect', {class:'box', x:b.x, y:b.y, width:b.w, height:b.h, rx:8}, g);
+  el('rect', {class:'head', x:b.x + 1, y:b.y + 1, width:b.w - 2, height:HEAD - 6, rx:7}, g);
+  el('text', {class:'t', x:b.x + 12, y:b.y + 20}, g).textContent = b.name;
+  el('text', {class:'en', x:b.x + 12, y:b.y + 34}, g).textContent = b.en;
+  const label = STATUS[b.st], cw = label.length * 11 + 14, [bg, fg] = CHIP[b.st];
+  el('rect', {x:b.x + b.w - cw - 8, y:b.y + 9, width:cw, height:18, rx:9, style:`fill:${bg};stroke:${fg};stroke-width:${b.st === 'have' || b.st === 'app' || b.st === 'derived' ? 0 : 1}`}, g);
+  const ct = el('text', {class:'chip', x:b.x + b.w - cw / 2 - 8, y:b.y + 22, 'text-anchor':'middle', style:`fill:${fg}`}, g); ct.textContent = label;
+  b.f.forEach(([name, note], i) => {
+    const y = b.y + HEAD + 12 + i * LINE;
+    const t = el('text', {class:'f' + (note.startsWith('PK') ? ' key' : ''), x:b.x + 12, y}, g);
+    t.textContent = name;
+    if (note) { const n = el('tspan', {style:'fill:var(--ink-500)', dx:'6'}, t); n.textContent = note; }
+  });
+  entNodes[k] = g;
+  g.addEventListener('click', () => selectEnt(k));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectEnt(k); } });
+}
+
+// ---------- legend ----------
+const legend = document.getElementById('legend');
+function legendRel() {
+  legend.innerHTML = `<span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--ink-400)" stroke-width="1.6"/></svg>원천 관계</span>
+  <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--ink-400)" stroke-width="1.6" stroke-dasharray="6 4"/></svg>파생 관계(계산)</span>
+  <span>◆ 근거(원문 인용)가 있어야 하는 관계</span><span>엔티티 오른쪽 위 표시는 지금 데이터로 채울 수 있는지예요</span>`;
+}
+function legendCov() {
+  legend.innerHTML = `<span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--brand)" stroke-width="2"/></svg>있음</span>
+  <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--brand)" stroke-width="1.6" stroke-dasharray="7 4"/></svg>일부(가공 필요)</span>
+  <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="2 4"/></svg>없음(새로 만들어야 함)</span>
+  <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="var(--ink-400)" stroke-width="1.6" stroke-dasharray="6 4"/></svg>앱 DB·파생</span>`;
+}
+
+// ---------- selection ----------
+const panel = document.getElementById('panel');
+let step = 0, selected = null;
+const chip = st => `<span class="st st-${st}">${STATUS[st]}</span>`;
+function clearMarks() {
+  Object.values(entNodes).forEach(n => n.classList.remove('sel', 'dim'));
+  Object.values(edgeNodes).forEach(([g, l]) => { g.classList.remove('sel', 'on', 'dim'); l.classList.remove('sel', 'on', 'dim'); g.querySelector('.line').setAttribute('marker-end', 'url(#arrow)'); });
+}
+function mark(ents, edges, selEdge, selEnt) {
+  clearMarks();
+  for (const k in entNodes) if (!ents.has(k)) entNodes[k].classList.add('dim');
+  for (const id in edgeNodes) {
+    const [g, l] = edgeNodes[id];
+    if (!edges.has(id)) { g.classList.add('dim'); l.classList.add('dim'); }
+    else if (selEdge || selEnt || step) { const c = id === selEdge ? 'sel' : 'on'; g.classList.add(c); l.classList.add(c); g.querySelector('.line').setAttribute('marker-end', 'url(#arrow-on)'); }
+  }
+  if (selEnt) entNodes[selEnt].classList.add('sel');
+}
+function stepSets(s) {
+  if (!s) return [new Set(Object.keys(E)), new Set(R.map(r => r.id))];
+  const edges = new Set(R.filter(r => r.steps.includes(s)).map(r => r.id));
+  const ents = new Set(); R.filter(r => edges.has(r.id)).forEach(r => { ents.add(r.a); ents.add(r.b); });
+  return [ents, edges];
+}
+function setStep(s) {
+  step = s; selected = null;
+  document.querySelectorAll('.step').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === s)));
+  const [ents, edges] = stepSets(s);
+  if (s) mark(ents, edges); else clearMarks();
+  panel.innerHTML = s ? stepPanel(s) : defaultPanel();
+}
+function defaultPanel() {
+  return `<h3>엔티티나 관계를 눌러 보세요</h3><p class="caption">엔티티를 누르면 속성과 연결된 관계가, 관계 이름을 누르면 의미·속성·지금 데이터가 여기에 나와요. 위의 단계를 누르면 그 단계에서 쓰는 부분만 강조돼요.</p>`;
+}
+function stepPanel(s) {
+  const i = STEP_INFO[s];
+  return `<h3>${s}단계 · ${STEPS[s].title}</h3><p>${i.q}</p><p class="caption">${i.how}</p><p class="caption"><a href="#step-${s}">이 단계의 데이터 경로와 예시 보기 →</a></p>`;
+}
+function selectEnt(k) {
+  selected = k;
+  const ents = new Set([k]), edges = new Set();
+  R.forEach(r => { if (r.a === k || r.b === k) { edges.add(r.id); ents.add(r.a); ents.add(r.b); } });
+  mark(ents, edges, null, k);
+  const b = E[k];
+  const out = R.filter(r => r.a === k), inn = R.filter(r => r.b === k && r.a !== k);
+  const rel = (list, dir) => list.length ? '<ul>' + list.map(r => `<li>${dir === 'out' ? '' : esc(E[r.a].name) + ' '}<b>—${esc(r.ko)}→</b> ${dir === 'out' ? esc(E[r.b].name) : '이 엔티티'} <span class="caption mono">${r.card}</span></li>`).join('') + '</ul>' : '<span class="caption">없음</span>';
+  panel.innerHTML = `<h3>${esc(b.name)}<span class="en">${b.en}</span> ${chip(b.st)}</h3><p>${b.desc}</p>
+  <dl><dt>키와 속성</dt><dd class="mono" style="font-size:13px">${b.f.map(([n, t]) => esc(n) + (t ? ` <span class="caption">${esc(t)}</span>` : '')).join('<br>')}</dd>
+  <dt>지금 데이터</dt><dd>${b.src}</dd><dt>빈 곳</dt><dd>${b.gap}</dd>
+  <dt>나가는 관계</dt><dd>${rel(out, 'out')}</dd><dt>들어오는 관계</dt><dd>${rel(inn, 'in')}</dd></dl>`;
+}
+function selectEdge(id) {
+  const r = R.find(x => x.id === id); selected = id;
+  mark(new Set([r.a, r.b]), new Set([id]), id);
+  panel.innerHTML = `<h3>${esc(E[r.a].name)} —${esc(r.ko)}→ ${esc(E[r.b].name)}<span class="en">${r.en}</span> ${chip(r.st)}</h3><p>${r.mean}</p>
+  <dl><dt>수(카디널리티)</dt><dd class="mono">${r.card}</dd><dt>관계 속성</dt><dd>${r.attrs}</dd><dt>지금 데이터</dt><dd>${r.now}</dd>
+  <dt>쓰는 단계</dt><dd>${r.steps.length ? r.steps.map(s => `${s} ${STEPS[s].label}`).join(' · ') : '보조 정보'}</dd>${r.evid ? '<dt>근거</dt><dd>원문 인용(근거 엔티티)이 있어야 화면에 내요</dd>' : ''}</dl>`;
+  board.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+
+// ---------- flow stepper ----------
+const flow = document.getElementById('flow');
+flow.innerHTML = STEPS.map(s => `<button type="button" class="step" data-step="${s.id}" aria-pressed="${s.id === 0}"><span class="mono">${s.id ? 'STEP 0' + s.id : 'ALL'}</span><b>${s.label}</b><span class="caption">${s.title}</span></button>`).join('');
+flow.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.step)));
+
+// ---------- mode ----------
+const relBtn = document.getElementById('mode-rel'), covBtn = document.getElementById('mode-cov');
+function setMode(cov) {
+  board.classList.toggle('cov', cov); relBtn.setAttribute('aria-pressed', String(!cov)); covBtn.setAttribute('aria-pressed', String(cov));
+  cov ? legendCov() : legendRel();
+}
+relBtn.addEventListener('click', () => setMode(false));
+covBtn.addEventListener('click', () => setMode(true));
+
+// ---------- step sections ----------
+document.getElementById('steps').innerHTML = [1, 2, 3, 4].map(s => {
+  const i = STEP_INFO[s];
+  const path = i.path.map(([t]) => /[—←→]/.test(t) ? `<span class="r">${esc(t)}</span>` : `<span class="n">${esc(t)}</span>`).join(' ');
+  return `<li id="step-${s}"><div class="head"><span class="num">STEP 0${s}</span><h3>${STEPS[s].label} · ${STEPS[s].title}</h3>${chip(i.state)}</div>
+  <p>${i.q}</p><div class="path">${path}</div>
+  <dl class="kv"><dt>계산</dt><dd>${i.how}</dd><dt>필요한 데이터</dt><dd>${i.need}</dd><dt>지금</dt><dd>${i.stateText}</dd></dl>
+  <div class="example">${i.ex.map(x => `<p>${x}</p>`).join('')}</div></li>`;
+}).join('');
+
+// ---------- dictionaries ----------
+document.getElementById('dict').innerHTML = R.map(r => `<tr class="rowlink" data-id="${r.id}" tabindex="0"><td class="triple"><b>${esc(E[r.a].name)}</b> <span class="r">—${esc(r.ko)}→</span> <b>${esc(E[r.b].name)}</b><br><span class="caption mono">${r.en}</span></td>
+  <td class="mono">${r.card}</td><td>${r.mean}</td><td>${r.attrs}</td><td>${r.now}</td><td>${chip(r.st)}</td></tr>`).join('');
+document.querySelectorAll('#dict tr').forEach(tr => {
+  tr.addEventListener('click', () => selectEdge(tr.dataset.id));
+  tr.addEventListener('keydown', e => { if (e.key === 'Enter') selectEdge(tr.dataset.id); });
+});
+document.getElementById('ents').innerHTML = Object.values(E).map(b => `<tr class="rowlink" data-id="${b.id}" tabindex="0"><td class="triple"><b>${esc(b.name)}</b><br><span class="caption mono">${b.en}</span></td>
+  <td class="mono" style="font-size:12.5px">${b.f.map(([n, t]) => esc(n) + (t ? ` <span class="caption">${esc(t)}</span>` : '')).join('<br>')}</td><td>${b.desc}</td><td>${b.src} ${b.gap}</td><td>${chip(b.st)}</td></tr>`).join('');
+document.querySelectorAll('#ents tr').forEach(tr => {
+  tr.addEventListener('click', () => { selectEnt(tr.dataset.id); board.scrollIntoView({block:'nearest', behavior:'smooth'}); });
+  tr.addEventListener('keydown', e => { if (e.key === 'Enter') selectEnt(tr.dataset.id); });
+});
+document.getElementById('gaps').innerHTML = GAPS.map(([t, impact, body], i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><div><p><b>${t}</b> <span class="caption">영향: ${impact}</span></p><p class="caption">${body}</p></div></li>`).join('');
+document.getElementById('principles').innerHTML = PRINCIPLES.map(([t, b]) => `<div><h3>${t}</h3><p class="caption">${b}</p></div>`).join('');
+document.getElementById('questions').innerHTML = QUESTIONS.map(q => `<li>${q}</li>`).join('');
+
+// ---------- compare: legacy MVP vs new schema ----------
+const SCALE = [
+  ['연구실 단위', '<b>58</b>곳 · 4개 학과', '<b>365</b>건 · 22개 학과'],
+  ['개념', '<b>70</b>개 · 평면 목록', '층·종류·정의문을 가진 체계 · L2 200–400개'],
+  ['연구주제', '프로필 행 <b>303</b>개에 섞임', '엔티티로 분리 · 연구실마다 3–6개'],
+  ['과목', '<b>419</b>개 · 태그 309개', '<b>1,316</b>개 · 학부 601 · 대학원 715'],
+  ['근거', '원문 인용 <b>303</b>개', '연구소개 + 대표 논문 <b>2,449</b>편 + 요청 시 최근 논문'],
+];
+document.getElementById('scale').innerHTML = SCALE.map(([k, a, b]) => `<div><span class="k">${k}</span><span class="v">${a}</span><span class="v to">→ ${b}</span></div>`).join('');
+const CMP = [
+  {s:1, title:'관심분야', diff:'키워드 목록 → 개념 체계',
+   old:{chain:['관심 문장','→ 키워드 부분 일치 →','개념 70','|','→ 못 찾으면 낱말 검색 →','프로필 요약·인용'],
+        how:'개념마다 등록된 키워드를 정규식으로 찾아요. 문장에 과목명이 있으면 그 과목의 제목 수준 개념을 더해요. 하나도 없으면 불용어를 뺀 낱말로 프로필 본문을 검색해요.',
+        lim:['어휘 밖 표현을 놓쳐요', '부분 문자열이라 오탐이 생겨요("분자"가 "고분자"에 걸림)', '개념끼리 관계가 없어 넓히거나 좁힐 수 없어요', '어떻게 해석했는지 남지 않아요']},
+   neu:{chain:['관심 입력','→ 어휘·임베딩 후보 →','고르기·학생 확인','→ 가리킨다 →','개념 L2','|','관심 입력','→ 임베딩 유사도 →','연구주제·원문'],
+        how:'어휘 일치로 먼저 찾고, 입력을 임베딩해 개념·연구주제·원문 후보를 모은 뒤 목록 안에서 고르고, 학생에게 확인받아요. 개념에 대응되지 않아도 원문 검색으로 2단계에 가요.',
+        gain:['"어느 부분이 어떤 분야로 읽혔는지"를 화면에 보여줄 수 있어요', '분야 이름을 몰라도 계층을 따라 후보를 찾아요', '해석 기록이 평가 세트의 재료가 돼요']}},
+  {s:2, title:'연구실', diff:'개념 연결 행 → 연구주제 엔티티',
+   old:{chain:['개념','← topics 행 (개념·역할·범위·인용) —','연구실 프로필 58'],
+        how:'일치한 주요 개념마다 1점(AI·기계학습 같은 일반 개념은 0.6–0.9), 여러 개면 0.5씩 더해요. 근거 등급(연구소개 1.0 · 논문 목록 0.8 · 구성원·이름 0.5)과 자료 상태(ok 1.0 · thin 0.7)를 곱해요.',
+        lim:['연구주제가 따로 없고 개념 연결 행 안에 이름(label_ko)으로만 섞여 있어요', '논문·최근성을 쓰지 않아요', '교수 단위가 없고 홈페이지로 묶어요', '특이도 가중치가 코드에 하드코딩돼 있어요']},
+   neu:{chain:['개념','← 대상·방법 —','연구주제','← 연구한다 —','연구실','← 이끈다 —','교수','|','논문','→ 뒷받침한다 →','연구주제'],
+        how:'연구주제 단위로 개념 일치·역할·범위를 계산하고, 관심 입력과의 임베딩 유사도를 더해 연구실로 합쳐요(최고 주제 + 나머지 가산). 근거의 출처와 최근 논문으로 보정해요.',
+        gain:['연구실의 여러 주제 중 어떤 주제가 맞는지 보여줘요', '최근 논문으로 지금도 하는 연구인지 확인해요', '공동 연구실을 교수별로 구분하면서 묶어 보여줘요']}},
+  {s:3, title:'과목', diff:'태그 겹침 → 가르침의 깊이와 순서',
+   old:{chain:['연구실 핵심 개념','← 개념 태그 (제목·본문) —','과목 419'],
+        how:'연구실의 핵심(core)·주요 개념과 겹치는 과목을 모아요. 제목 태그 2점, 본문 태그 1점이에요. 개념이 4개 이상인 넓은 연구실은 제목 일치나 2개 이상 일치만 남겨요. 연구실당 중앙값 13개예요.',
+        lim:['선수관계와 수강 순서가 없어요', '학부·대학원을 구분하지 않아요', '연구실 교수가 직접 가르치는 과목을 몰라요', '과목 110개는 태그가 없어요']},
+   neu:{chain:['연구주제','→ 대상·방법 →','개념','← 가르친다 (깊이) —','과목','→ 선수과목 →','과목','|','개설 강좌','→ 담당 교수다 →','교수'],
+        how:'연구주제의 핵심 개념을 가르치는 과목을 모아요(파생 "준비시킨다"). 연구실 교수가 직접 가르치면 가산하고, 깊이와 선수관계로 듣는 순서를 정해요. 학부 과목을 먼저 보여줘요.',
+        gain:['"무엇을 어떤 순서로" 들을지 보여줘요', 'MECH211 동역학처럼 교수 본인의 과목을 먼저 보여줘요', '1,316개 과목 전체로 넓어져요']}},
+  {s:4, title:'연구주제', diff:'고정 템플릿 → 근거 안의 LLM 생성',
+   old:{chain:['선택한 과목','→ 개념 겹침? →','연구실 주요 개념 상위 3','→ 템플릿 →','now · next 문장'],
+        how:'연구실 주요 개념 3개를 고르고(수강 과목이 다룬 개념, 대상 개념 먼저) 개념마다 "…연구의 문제와 접근법 비교"(now), "…공개 사례 재현·비교"(next) 문장을 만들어요.',
+        lim:['개념 이름만 바뀌는 같은 템플릿이에요', '준비도가 들었다·안 들었다 둘뿐이에요', '무엇을 먼저 배울지 순서가 없어요', '학생 관심과 연구 동향을 반영하지 않아요']},
+   neu:{chain:['수강 기록','→ 준비도 계산 →','now · next','|','연구주제 · 연구실 논문 · 받아온 최근 논문','→ 엄격한 프롬프트 →','LLM','→ 검증기 →','제안'],
+        how:'준비도와 보완 과목은 시스템이 계산해요. LLM은 연구주제 근거, 연구실 최근 논문, OpenAlex에서 받아온 분야 최근 논문, 학생 관심을 받아 주제·연구 질문·"왜 지금" 설명을 쓰고, 검증기를 통과한 제안만 보여줘요.',
+        gain:['학생 관심과 연구 동향을 엮은 구체적인 연구 질문을 제안해요', '사실 문장마다 근거가 붙어 확인할 수 있어요', '같은 연구주제도 학생마다 now·next와 보완 과목이 달라요']}},
+];
+const chainHtml = arr => '<div class="chain">' + arr.map(x => x === '|' ? '<span class="br"></span>' : /^[→←]|[—→]$/.test(x) ? `<span class="rel">${esc(x)}</span>` : `<span class="n${x === '제안' || x.includes('now') ? ' d' : ''}">${esc(x)}</span>`).join('') + '</div>';
+document.getElementById('cmp-rows').innerHTML = CMP.map(c => `
+  <div class="cmp-step"><span class="mono">STEP 0${c.s}</span><h3>${c.title}</h3></div>
+  <div class="cmp-row">
+    <div class="cell old"><span class="lbl">기존 MVP</span>${chainHtml(c.old.chain)}<p>${c.old.how}</p><ul>${c.old.lim.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="mid"><span class="arrow" aria-hidden="true">→</span><p><b>${c.diff}</b></p></div>
+    <div class="cell new"><span class="lbl">새 설계</span>${chainHtml(c.neu.chain)}<p>${c.neu.how}</p><ul>${c.neu.gain.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  </div>`).join('');
+const DIFFS = [
+  ['공통 어휘', '개념 70개의 평면 목록, 키워드 정규식', '층(L0–L2)·종류·정의문을 가진 개념 체계(L2 200–400개), 여러 상위 개념 허용'],
+  ['추천의 단위', '연구실 프로필(개념 연결 행의 묶음)', '연구주제를 먼저 고르고 연구실로 합쳐요'],
+  ['근거', '프로필 인용 1개, 근거 등급 가중치', '관계마다 근거 엔티티, 대표 논문, 최근성'],
+  ['과목 연결', '개념 태그가 겹치는 수', '깊이가 있는 "가르친다", 선수관계, 담당교수 id'],
+  ['준비도', '들었다·안 들었다', '핵심 개념 중 배운 비율(깊이 가중)과 선수 순서'],
+  ['제안 생성', '개념 이름을 넣은 고정 템플릿', '근거 묶음 안에서 LLM이 쓰고 검증기가 확인'],
+  ['연구 동향', '반영하지 않아요', '연구실 최근 논문 + 요청 시 받아오는 분야 최근 논문(30일 캐시) + 모델 지식(문제 설정만)'],
+  ['임베딩', '쓰지 않아요(키워드 정규식)', '관심 해석과 후보 찾기에 bge-m3. 과목 연결·준비도·설명은 개념'],
+  ['규칙과 가중치의 위치', '코드 상수(SPECIFICITY, GRADE_WEIGHT 등)', '개념·근거의 데이터 속성과 프롬프트·검증기 파일'],
+  ['해석하지 못할 때', '낱말 검색으로 대체', '임베딩 원문 검색으로 연구실 찾기, 해석을 보여주고 되묻기, 못 찾은 입력은 모아 개념 보완'],
+  ['평가', '골드셋 25문장(상위 5 적중률 0.81, 재현율 0.91)', '새 평가 세트(관심 문장 × 기대 연구주제)와 제안 품질 기준'],
+];
+document.getElementById('diffs').innerHTML = DIFFS.map(([k, a, b]) => `<tr><td>${k}</td><td>${a}</td><td>${b}</td></tr>`).join('');
+
+legendRel();
+panel.innerHTML = defaultPanel();
+})();
+</script>
+<!-- page:body-end -->
+</body>
+</html>
