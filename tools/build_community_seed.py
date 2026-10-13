@@ -1,4 +1,4 @@
-"""Build data/community_seed.json: dummy graduates, undergraduate reviewers, reviews and demo threads.
+"""Build data/legacy/mvp-4dept/community_seed.json: dummy graduates, undergraduate reviewers, reviews and demo threads.
 
 Everything here is fictional and marked `dummy: true` so it can be removed in one step.
 Labs, topics and concept ids come from the real profiles; people and their words do not.
@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / 'data'
+DATA = ROOT / 'data/legacy/mvp-4dept'
 DEMO_PASSWORD = 'curri-demo-2026'
 
 SURNAMES = [('김', 'kim'), ('이', 'lee'), ('박', 'park'), ('최', 'choi'), ('정', 'jung'), ('강', 'kang'), ('조', 'cho'), ('윤', 'yoon'), ('장', 'jang'), ('임', 'lim'), ('한', 'han'), ('오', 'oh'), ('서', 'seo'), ('신', 'shin'), ('권', 'kwon'), ('황', 'hwang'), ('송', 'song'), ('류', 'ryu'), ('홍', 'hong'), ('문', 'moon')]

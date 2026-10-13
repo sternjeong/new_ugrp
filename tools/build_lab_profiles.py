@@ -1,4 +1,4 @@
-"""Build data/lab_profiles.jsonl from hand-written drafts; every quote must be a verbatim
+"""Build data/legacy/mvp-4dept/lab_profiles.jsonl from hand-written drafts; every quote must be a verbatim
 substring (whitespace-normalized) of one of the lab's collected sections."""
 import json, re, sys
 from pathlib import Path
@@ -6,8 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from curri.catalog import Catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-cat = Catalog(ROOT / 'data')
-concepts = {c['id']: c for c in json.load(open(ROOT / 'data/concepts.json'))['concepts']}
+DATA = ROOT / 'data/legacy/mvp-4dept'
+cat = Catalog(DATA)
+concepts = {c['id']: c for c in json.load(open(DATA / 'concepts.json'))['concepts']}
 
 def norm(s):
     return re.sub(r'\s+', ' ', s).strip().lower()
@@ -598,7 +599,7 @@ assert len(D) == len(cat.labs), (len(D), len(cat.labs))
 ids = {d['lab_id'] for d in D}
 assert ids == set(cat.labs), ids ^ set(cat.labs)
 
-REVIEWS = json.load(open(ROOT / 'data/profile_reviews.json')) if (ROOT / 'data/profile_reviews.json').exists() else {}
+REVIEWS = json.load(open(DATA / 'profile_reviews.json')) if (DATA / 'profile_reviews.json').exists() else {}
 out = []
 problems = []
 for d in D:
@@ -629,7 +630,7 @@ for d in D:
 if problems:
     print('UNVERIFIED QUOTES:')
     for p in problems: print(' ', p)
-with open(ROOT / 'data/lab_profiles.jsonl', 'w') as f:
+with open(DATA / 'lab_profiles.jsonl', 'w') as f:
     for row in out: f.write(json.dumps(row, ensure_ascii=False) + '\n')
 import collections
 print('labs', len(out), 'topics', sum(len(r['topics']) for r in out), 'status', collections.Counter(r['status'] for r in out))

@@ -12,7 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description='3분커리 로컬 프로토타입')
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8000)
-    parser.add_argument('--data-dir', type=Path, default=root / 'data')
+    parser.add_argument('--data-dir', type=Path, default=root / 'data' / 'legacy' / 'mvp-4dept')
     parser.add_argument('--db', type=Path, default=root / '.local' / 'curri.sqlite')
     parser.add_argument('--secure-cookie', action='store_true', help='HTTPS 프록시 환경에서 Secure 쿠키 사용')
     parser.add_argument('--no-demo-data', action='store_true', help='더미 선배·후기·쪽지 시드를 넣지 않음(이미 넣은 데이터는 유지)')

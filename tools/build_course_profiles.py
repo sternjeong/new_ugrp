@@ -2,8 +2,9 @@
 import json, re, collections
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-concepts = json.load(open(ROOT/'data/concepts.json'))['concepts']
-courses = [json.loads(l) for l in open(ROOT/'data/courses.jsonl')]
+DATA = ROOT/'data/legacy/mvp-4dept'
+concepts = json.load(open(DATA/'concepts.json'))['concepts']
+courses = [json.loads(l) for l in open(DATA/'courses.jsonl')]
 
 def pat(term):
     if re.fullmatch(r'[a-z0-9 .\-/]+', term):
@@ -40,7 +41,7 @@ for c in courses:
     rows.append({'record_id': c['record_id'], 'course_code': c['course_code'], 'name_kr': c.get('course_name_kr'), 'name_en': c.get('course_name_en'),
                  'concepts': [{'concept': cid, **v} for cid, v in found.items()], 'quality_flags': c.get('quality_flags', []),
                  'review_status': 'auto', 'tagged_by': 'keyword rules over concepts.json (2026-09-16)'})
-with open(ROOT/'data/course_profiles.jsonl', 'w') as f:
+with open(DATA/'course_profiles.jsonl', 'w') as f:
     for r in rows: f.write(json.dumps(r, ensure_ascii=False)+'\n')
 n = collections.Counter(len(r['concepts']) for r in rows)
 print('courses', len(rows), 'concepts per course', sorted(n.items()))

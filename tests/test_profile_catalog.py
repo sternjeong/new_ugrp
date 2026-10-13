@@ -5,10 +5,10 @@ from pathlib import Path
 from curri.profile_catalog import ProfileCatalog
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'data'
+DATA = ROOT / 'data/legacy/mvp-4dept'
 
 
-@unittest.skipUnless((DATA / 'courses.jsonl').exists(), 'data/courses.jsonl is not tracked; profile tests need the real data')
+@unittest.skipUnless((DATA / 'courses.jsonl').exists(), 'data/legacy/mvp-4dept/courses.jsonl is missing; profile tests need the real data')
 class ProfileCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

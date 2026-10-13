@@ -2,7 +2,7 @@
 
 Same interface as `catalog.Catalog` (resolve, card, search, detail, guide, courses, course_map)
 so the server and the UI do not change. Still deterministic and source-backed: every lab
-evidence item is a verbatim quote recorded in data/lab_profiles.jsonl, and every course link
+evidence item is a verbatim quote recorded in data/legacy/mvp-4dept/lab_profiles.jsonl, and every course link
 is a shared concept with the excerpt that produced the course tag.
 """
 import json

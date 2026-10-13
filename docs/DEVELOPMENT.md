@@ -16,7 +16,7 @@ python3 -m curri --host 0.0.0.0 --port 8000
 
 HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 로컬 프로토타입 검증용이며 인터넷 운영 배포용 서버가 아니다.
 
-`data/courses.jsonl`과 `data/labs.jsonl`이 있어야 한다. 과목 파일은 Git에서 제외되어 있으므로 새 환경에서는 별도로 준비해야 한다. 데이터가 없으면 시작 단계에서 안내와 함께 중단한다.
+앱은 MVP 데이터 `data/legacy/mvp-4dept/`(`courses.jsonl`, `labs.jsonl`, 프로필 등)를 읽는다. 포스텍 전체 기준 데이터(`data/final_*.jsonl`)는 검증 중이며 아직 앱이 읽지 않는다([데이터 설명](../data/README.md)). 데이터가 없으면 시작 단계에서 안내와 함께 중단한다.
 
 기본 DB는 `.local/curri.sqlite`이며 자동 생성된다. 서비스 데이터 JSONL을 수정하지 않는다. 다른 데이터나 테스트 DB는 `--data-dir`, `--db`로 지정한다.
 
@@ -39,21 +39,21 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 - **확장 프로필**: 회원가입 시 이름(실명)·별명(화면 표시명, 중복 불가)·이메일·학교·관심 분야(개념 태그 1개 이상 또는 직접 입력)를 받는다. 학과·복수전공·학년·연구참여 목표·희망 시기·한 줄 소개·자기소개는 선택이며 상단의 별명 버튼 → `내 프로필`에서 수정한다. 프로필 이전에 만든 계정은 필수 항목을 채워야 후기·쪽지를 쓸 수 있다.
 - **연구참여 후기**: 로그인 + 필수 프로필 + '연구참여를 마쳤어요' 자기 신고로 작성한다. 4개 항목 1~5점과 서술형. 연구실당 1개(수정·삭제 가능). 연구실 상세 하단과 상단 메뉴 `연구참여 후기` 게시판에서 본다. 후기에는 별명·학과·학년만 보인다.
 - **대학원생 선배 연락**: 연구실 상세에 정보 공개에 동의한(`contact_consent`) 선배의 이름·과정·연구 분야를 보여주고, 이메일은 로그인 사용자에게만 보인다. 학부생은 웹 안의 쪽지를 보내고, 선배는 `쪽지함`에서 보낸 학생의 프로필(실명·이메일 포함)과 함께 읽고 답장한다. 실제 이메일은 발송하지 않는다. 하루 30건 제한.
-- **더미 데이터**: `data/community_seed.json`(`tools/build_community_seed.py`로 생성)의 가상 선배 30명, 학부생 18명, 후기 49개(18개 연구실), 데모 대화 3개를 서버 시작 시 멱등 삽입한다. 화면에는 구분 표시가 없지만 파일과 DB 행에 `dummy` 표시가 있다. 이메일은 수신 불가 도메인 `@postech.example`. 넣지 않으려면 `--no-demo-data`.
+- **더미 데이터**: `data/legacy/mvp-4dept/community_seed.json`(`tools/build_community_seed.py`로 생성)의 가상 선배 30명, 학부생 18명, 후기 49개(18개 연구실), 데모 대화 3개를 서버 시작 시 멱등 삽입한다. 화면에는 구분 표시가 없지만 파일과 DB 행에 `dummy` 표시가 있다. 이메일은 수신 불가 도메인 `@postech.example`. 넣지 않으려면 `--no-demo-data`.
 - **데모 계정**: 모든 더미 계정의 비밀번호는 `curri-demo-2026`이다. 예) 선배 `minji.kwon@postech.example`(곽수하 연구실), 데모 대화가 있는 선배 `wonna.jung@postech.example`(박부견 연구실).
 
 ## 추천 방식과 한계
 
 기본 엔진은 `curri/profile_catalog.py`의 `ProfileCatalog`다. 외부 LLM·임베딩 호출 없이, 사람이 검토하는 **구조화 프로필**을 공유 개념 어휘로 연결하는 규칙 기반 구현이다. 이전 엔진(`curri/catalog.py`, 원문 키워드 매칭)은 `--engine rules`로 남겨 두었고 골드셋 비교의 기준선이다.
 
-입력 데이터는 `data/concepts.json`(개념 70개), `data/lab_profiles.jsonl`(연구실 58곳의 주제·역할·근거 인용), `data/course_profiles.jsonl`(과목 419건의 개념 태그)이다. 만드는 방법과 검토 상태는 [데이터 설명](../data/README.md)에 있다.
+입력 데이터는 `data/legacy/mvp-4dept/concepts.json`(개념 70개), `lab_profiles.jsonl`(연구실 58곳의 주제·역할·근거 인용), `course_profiles.jsonl`(과목 419건의 개념 태그)이다. 모두 `data/legacy/mvp-4dept/`에 있다. 만드는 방법과 검토 상태는 [MVP 데이터 설명](../data/legacy/mvp-4dept/README.md)에 있다.
 
 - **관심 해석**: 관심 문장에서 개념 키워드(`keywords` + 검색 전용 `query_keywords`)를 찾는다. 과목명이 들어 있으면 그 과목의 제목 수준 개념을 더한다. 개념이 하나도 안 잡히면 프로필 요약·라벨·인용에 대한 낱말 검색으로 후퇴한다.
 - **연구실 점수**: 일치한 주요 주제마다 1점(AI·기계학습 같은 일반 개념은 0.7), 서로 다른 주제가 여럿이면 가산한다. 근거 등급(연구 소개 1.0, 논문 목록 0.8, 구성원 관심사·연구실명 0.5)과 자료 상태(제목 수준 0.7, 본문 없음 0)를 곱한다. AI·기계학습이 `method` 역할인 연구실에서는 이 주제만으로 후보가 되지 않는다(검토자 규칙).
 - **과목 연결**: 연구실의 **핵심** 주제(`scope: core`)와 과목 태그가 겹칠 때만 연결한다. 응용 주제(`scope: application`, 예: 기계학습 연구실의 신약 발굴)는 관심 검색에는 쓰지만 과목을 끌어오지 않는다. 한국어 키워드는 부분 문자열 매칭이라 '분자'가 '고분자'에 걸리는 식의 오탐이 생기므로 짧고 일반적인 낱말은 어휘에서 빼거나 약한 키워드로 둔다. 프로필이 넓은 연구실(주요 개념 4개 이상)에서는 과목명에 개념이 있거나 개념이 둘 이상 겹쳐야 한다. 연구실당 과목 수 중앙값은 13개다.
 - **가이드**: 이전과 같은 두 갈래 구조이며 주제 라벨과 근거 인용을 프로필에서 가져온다.
 
-골드셋 25문장(`data/goldset.jsonl`, 초안)에 대한 `tools/eval_goldset.py` 결과는 상위 5개 적중률 0.28→0.81, 재현율 0.55→0.91이다(2026-09-16). 골드셋과 프로필은 검토 전 초안이므로 이 수치는 방향 확인용이다.
+골드셋 25문장(`data/legacy/mvp-4dept/goldset.jsonl`, 초안)에 대한 `tools/eval_goldset.py` 결과는 상위 5개 적중률 0.28→0.81, 재현율 0.55→0.91이다(2026-09-16). 골드셋과 프로필은 검토 전 초안이므로 이 수치는 방향 확인용이다.
 
 한계는 다음과 같다. 프로필과 골드셋 대부분은 AI(Claude) 작성 초안이며 9곳만 사람이 판정했다. 어휘 밖 표현은 놓친다. 논문 제목만으로 추정한 연구실 12곳, 자료가 제목 수준인 5곳, 본문이 없는 2곳은 재수집이 필요하다. 가이드는 여전히 공개 자료 탐색·재현 제안이지 실제 진행 중인 프로젝트가 아니다.
 
@@ -101,7 +101,7 @@ node --check curri/static/app.js
 python3 tools/eval_goldset.py
 ```
 
-프로필 엔진 테스트(`tests/test_profile_catalog.py`)는 실제 데이터를 쓰므로 `data/courses.jsonl`이 없으면 건너뛴다. 프로필을 고치면 `python3 tools/build_lab_profiles.py`로 인용을 다시 대조한다.
+프로필 엔진 테스트(`tests/test_profile_catalog.py`)는 실제 데이터를 쓰므로 `data/legacy/mvp-4dept/courses.jsonl`이 없으면 건너뛴다. 프로필을 고치면 `python3 tools/build_lab_profiles.py`로 인용을 다시 대조한다.
 
 `node --check`는 문법만 확인한다. 브라우저 전역 이름(`top`, `name`, `parent` 등)과 충돌하는 전역 함수 선언처럼 Node에서는 통과하고 브라우저에서만 실패하는 문제는 잡지 못하므로, 화면 코드를 바꾸면 아래 브라우저 검증을 함께 실행한다.
 
@@ -146,9 +146,9 @@ gh codespace ports visibility 8000:public -c $CODESPACE_NAME
 
 ## 프로필 검토
 
-연구실 프로필 판정의 **기준 자료는 `data/profile_reviews.json`** 이다. `tools/build_lab_profiles.py`가 이 파일을 읽어 `lab_profiles.jsonl`의 검토 상태에 반영한다.
+연구실 프로필 판정의 **기준 자료는 `data/legacy/mvp-4dept/profile_reviews.json`** 이다. `tools/build_lab_profiles.py`가 이 파일을 읽어 `lab_profiles.jsonl`의 검토 상태에 반영한다.
 
-판정을 입력할 때는 외부 검토 페이지를 썼다: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유). 이 페이지는 claude.ai 계정으로만 열린다. 판정 결과는 반드시 `data/profile_reviews.json`에 옮겨 커밋한다. 그래야 다른 도구와 사람도 같은 결과를 쓴다. 페이지를 쓸 수 없으면 JSON 파일을 직접 고쳐도 된다.
+판정을 입력할 때는 외부 검토 페이지를 썼다: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유). 이 페이지는 claude.ai 계정으로만 열린다. 판정 결과는 반드시 `data/legacy/mvp-4dept/profile_reviews.json`에 옮겨 커밋한다. 그래야 다른 도구와 사람도 같은 결과를 쓴다. 페이지를 쓸 수 없으면 JSON 파일을 직접 고쳐도 된다.
 
 ## 문서와 저장소 지도
 

@@ -18,6 +18,14 @@
 
 <!-- 새 항목은 이 줄 아래 -->
 
+## 2026-10-13 · 기준 데이터 도입과 데이터 계약서 작성
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: `feat/vectorRAG`(`d358143`)에서 포스텍 전체 크롤링 데이터 `final_courses.jsonl`(1,316과목), `final_labs.jsonl`(365건), `research_centers.jsonl`(29곳)을 수정 없이 가져왔다. 기존 4개 학과 MVP 데이터 8개는 레거시로 옮기고, 앱·도구·테스트의 기본 데이터 경로를 레거시 폴더로 바꿨다. `data/README.md`를 새 데이터의 계약서로 다시 썼다. 파일별 단위·키, 필드 의미·타입·허용값, 파일 간 관계, 무결성 규칙(C·L·R·X·G)과 규칙별 관측 기준선을 담았다.
+- 구조 변경: `data/{courses,labs}.jsonl`, `concepts.json`, `lab_profiles.jsonl`, `course_profiles.jsonl`, `goldset.jsonl`, `profile_reviews.json`, `community_seed.json`, `README.md` → `data/legacy/mvp-4dept/`. 새 파일은 `data/final_courses.jsonl`, `data/final_labs.jsonl`, `data/research_centers.jsonl`, `data/README.md`(새로 씀). 경로 수정: `curri/__main__.py`(`--data-dir` 기본값), `tools/build_*.py`, `tools/eval_goldset.py`, `tests/test_profile_catalog.py`
+- 결정: 추천·연구주제 제안보다 데이터 검증을 먼저 한다. 2026-09-16의 '과목 419건만 사용' 결정을 대체한다([결정 기록](PRODUCT_PLAN.md#결정-기록)). 앱은 검증이 끝날 때까지 레거시 데이터로 동작한다. 가져올 범위는 final 두 파일과 연구센터 파일로 정했다. 생성 스크립트와 중간 산출물은 `feat/vectorRAG`에 남겨 둔다.
+- 검증: 세 파일 SHA-256을 원본 브랜치와 대조했다. 단위 테스트 33건 통과. `tools/build_course_profiles.py`·`build_lab_profiles.py`·`build_community_seed.py`를 다시 실행해 레거시 결과가 바이트 단위로 같은 것을 확인했다. `tools/eval_goldset.py`도 정상 실행됐다
+- 다음: 데이터 README 8절 1단계로 `필수` 규칙의 자동 검사를 진행한다
+
 ## 2026-10-13 · 문서 구조 개편과 저장소 지도
 - 작업: 최선우 / Claude Code · `sunwoo`
 - 한 일: 현재 시점 문서(STATUS)와 누적 로그(DEVLOG)를 새로 만들었다. docs 폴더를 역할별로 나누고, 저장소 구조도 생성기와 커밋 전 검사 훅을 추가했다. 에이전트 공통 지침을 `AGENTS.md`로 모아 특정 AI 도구에 의존하지 않게 했다.

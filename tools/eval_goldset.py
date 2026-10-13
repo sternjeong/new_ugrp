@@ -1,4 +1,4 @@
-"""Compare retrieval engines on data/goldset.jsonl. Usage: python3 tools/eval_goldset.py"""
+"""Compare retrieval engines on data/legacy/mvp-4dept/goldset.jsonl. Usage: python3 tools/eval_goldset.py"""
 import json, sys, statistics
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -6,7 +6,8 @@ sys.path.insert(0, str(ROOT))
 from curri.catalog import Catalog
 from curri.profile_catalog import ProfileCatalog
 
-gold = [json.loads(l) for l in open(ROOT / 'data/goldset.jsonl')]
+DATA = ROOT / 'data/legacy/mvp-4dept'
+gold = [json.loads(l) for l in open(DATA / 'goldset.jsonl')]
 
 def evaluate(cat, name):
     rows = []
@@ -24,8 +25,8 @@ def evaluate(cat, name):
     return {r[0]: r for r in rows}
 
 if __name__ == '__main__':
-    old = evaluate(Catalog(ROOT / 'data'), 'rule-based Catalog')
-    new = evaluate(ProfileCatalog(ROOT / 'data'), 'ProfileCatalog')
+    old = evaluate(Catalog(DATA), 'rule-based Catalog')
+    new = evaluate(ProfileCatalog(DATA), 'ProfileCatalog')
     print(f"{'id':4} {'interest':44} {'old n':>5} {'old@5':>6} {'new n':>5} {'new@5':>6} {'new rec':>7}")
     for g in gold:
         o, n = old[g['id']], new[g['id']]

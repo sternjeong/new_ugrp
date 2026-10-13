@@ -79,7 +79,7 @@ def load_rows(root):
         labs = [json.loads(line) for line in (root / 'labs.jsonl').read_text().splitlines() if line.strip()]
         courses = [json.loads(line) for line in (root / 'courses.jsonl').read_text().splitlines() if line.strip()]
     except FileNotFoundError as exc:
-        raise RuntimeError('data/labs.jsonl과 data/courses.jsonl이 필요합니다. data/README.md를 확인하세요.') from exc
+        raise RuntimeError(f'{root}에 labs.jsonl과 courses.jsonl이 필요합니다. data/README.md를 확인하세요.') from exc
     return labs, courses
 
 
