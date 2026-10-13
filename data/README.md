@@ -73,7 +73,7 @@
 | `category` | string | 예 | — | 이수 구분 | `CATEGORYT` | 3.4의 8개 값 | 1,316 |
 | `professor` | string | 아니오 | `""` | 최신 학기 담당교수 1명 | `ENAME` | 한글 이름 또는 영문 전체 이름. 여러 명은 담지 않는다 | 1,155 |
 | `description` | string | 아니오 | `""` | 강의목표 | `ZSIL_TYPE_1000` | 자유 형식(국·영문) | 1,281 |
-| `Lesson Objectives` | string | 아니오 | `""` | **`description`과 같은 값** | `ZSIL_TYPE_1000` | — | 1,281 (1,316건 모두 `description`과 같음) |
+| `Lesson Objectives` | string | 아니오 | `""` | 강의목표. **각 레코드 안에서 `description`과 같은 값이다**(같은 원천을 복사한 중복 필드) | `ZSIL_TYPE_1000` | — | 1,281 (1,316건 모두 자기 레코드의 `description`과 같음) |
 | `prerequisites` | string | 아니오 | `""` | 선수과목·수강 필수사항 | `PREREQUISITE`, 비면 `ZSIL_TYPE_1100` | 자유 형식. 학수번호 목록이 아니다 | 1,015 |
 | `Lecture progress plan` | string | 아니오 | `""` | 주차별 강의 진도 | `ZSIL_TYPE_1400` | 자유 형식 | 1,109 |
 | `grading` | string | 아니오 | `""` | 성적 평가 방법 | `ZSIL_TYPE_1200` | 자유 형식 | 1,096 |
@@ -109,7 +109,7 @@
 | C-03 | 필수 | `course_title`, `credit`, `category`, `_dept`, `_semester`는 비어 있지 않다 | 위반 0 |
 | C-04 | 필수 | `credit`은 `숫자-숫자-숫자` 형식이다 | 위반 0 |
 | C-05 | 필수 | `category`, `_dept`, `_semester`는 3.4의 값 중 하나다(새 값이 생기면 이 문서에 먼저 추가한다) | 위반 0 |
-| C-06 | 권장 | `description`과 `Lesson Objectives`를 하나로 합친다 | 1,316건 모두 중복 |
+| C-06 | 권장 | 각 레코드 안에서 `description`과 `Lesson Objectives`가 같은 값이므로 하나로 합친다. 과목 사이에는 값이 다르다 | 1,316건 모두 레코드 안에서 같음 (`description` 값은 950종류) |
 | C-07 | 권장 | 강의목표(`description`)가 의미 있는 내용이다. 30자 미만이나 `.` 같은 자리표시 값은 결측으로 본다 | 30자 미만 23건(`.` 포함), 빈 값 35건 |
 | C-08 | 권장 | 추천 근거로 쓸 과목은 `description`·`Lecture progress plan` 중 하나 이상에 내용이 있다 | 둘 다 빈 과목 32건 |
 | C-09 | 확인 | 학점 `0-0-0` 과목(19건)과 연구과목(146건)을 추천 대상에 넣을지 정한다 | — |
