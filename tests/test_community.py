@@ -55,6 +55,16 @@ class CommunityUnitTests(unittest.TestCase):
                 self.community.clean_account(broken)
         self.assertEqual(self.community.clean_account({**ACCOUNT, 'interest_tags': [], 'interest_text': '로봇 팔'})[1]['interest_text'], '로봇 팔')
 
+    def test_grades_end_at_fourth_year_or_above_and_legacy_values_are_merged(self):
+        for legacy in ('4학년', '5학년 이상', '4학년 이상'):
+            self.assertEqual(self.community.clean_account({**ACCOUNT, 'grade': legacy})[1]['grade'], '4학년 이상')
+        with self.store.db() as db:
+            db.execute("UPDATE users SET account=? WHERE email='stu@postech.example'", (json.dumps({'real_name': '이학생', 'grade': '5학년 이상'}, ensure_ascii=False),))
+        Community(self.store, Catalog(self.root), self.root)
+        with self.store.db() as db:
+            account = json.loads(db.execute("SELECT account FROM users WHERE email='stu@postech.example'").fetchone()[0])
+        self.assertEqual(account, {'real_name': '이학생', 'grade': '4학년 이상'})
+
     def test_seed_is_idempotent_resolves_aliases_and_skips_unknown_labs(self):
         Community(self.store, Catalog(self.root), self.root)
         with self.store.db() as db:

@@ -4,6 +4,7 @@ from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import threading
 import time
 from urllib.parse import urlsplit, parse_qs
@@ -11,6 +12,7 @@ from .community import Community, NotFound
 from .store import LoginRequired, InvalidCredentials, ProfileRequired
 
 STATIC = Path(__file__).parent / 'static'
+FONT_NAME = re.compile(r'/fonts/(PretendardVariable\.subset\.\d{1,3}\.woff2)')
 
 
 def make_server(host, port, catalog, store, secure_cookie=False, community=None):
@@ -34,12 +36,12 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None)
             self.token = store.session(old)
             return self.token
 
-        def respond(self, status, body, mime='application/json; charset=utf-8'):
+        def respond(self, status, body, mime='application/json; charset=utf-8', cache='no-store'):
             content = json.dumps(body, ensure_ascii=False).encode() if mime.startswith('application/json') else body
             self.send_response(status)
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(content)))
-            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Cache-Control', cache)
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'same-origin')
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
@@ -94,12 +96,17 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None)
                     return self.respond(200, reads[path]())
                 except Exception as exc:
                     return self.fail(exc)
-            allowed = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/styles.css': ('styles.css', 'text/css; charset=utf-8')}
+            allowed = {'/': ('index.html', 'text/html; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
+                       '/fonts.css': ('fonts.css', 'text/css; charset=utf-8')}
             if path in allowed:
                 name, mime = allowed[path]
                 f = STATIC / name
                 if f.exists():
                     return self.respond(200, f.read_bytes(), mime)
+            # Self-hosted Pretendard subsets (CSP allows only same-origin fonts). Names are fixed, never a path.
+            font = FONT_NAME.fullmatch(path)
+            if font and (STATIC / 'fonts' / font.group(1)).exists():
+                return self.respond(200, (STATIC / 'fonts' / font.group(1)).read_bytes(), 'font/woff2', cache='public, max-age=31536000, immutable')
             self.respond(404, {'error': '찾을 수 없는 페이지입니다.'})
 
         def do_POST(self):

@@ -35,6 +35,16 @@ class HttpTests(unittest.TestCase):
         payload = response.read()
         return response.status, json.loads(payload) if 'application/json' in response.headers.get('Content-Type', '') else payload
 
+    def test_self_hosted_fonts_are_served_and_nothing_else_under_fonts(self):
+        response = self.client.open(self.url + '/fonts/PretendardVariable.subset.0.woff2')
+        self.assertEqual((response.status, response.headers['Content-Type']), (200, 'font/woff2'))
+        self.assertIn('immutable', response.headers['Cache-Control'])
+        self.assertIn(b'url(/fonts/', self.client.open(self.url + '/fonts.css').read())
+        for path in ('/fonts/LICENSE.txt', '/fonts/../server.py', '/fonts/PretendardVariable.subset.999.woff2', '/fonts/x.woff2'):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                self.client.open(self.url + path)
+            self.assertEqual(caught.exception.code, 404)
+
     def test_complete_first_exploration_signup_second_and_refresh(self):
         self.assertEqual(self.request('/api/session')[0], 200)
         status, found = self.request('/api/search', {'interests': 'AI 생명과학', 'goal': 'research'})

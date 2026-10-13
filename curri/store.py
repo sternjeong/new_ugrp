@@ -177,8 +177,8 @@ class Store:
         email = email.strip().lower()
         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email) or len(email) > 254:
             raise ValueError('이메일 형식을 확인해 주세요.')
-        if not 10 <= len(password) <= 128:
-            raise ValueError('비밀번호는 10~128자로 입력해 주세요.')
+        if not 7 <= len(password) <= 128:
+            raise ValueError('비밀번호는 7자 이상(최대 128자)으로 입력해 주세요.')
         # scrypt includes a per-user random salt. No plaintext credentials are stored.
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')

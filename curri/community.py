@@ -13,7 +13,9 @@ import time
 from .store import ProfileRequired, profile_complete
 
 DEPARTMENTS = ['수학과', '물리학과', '화학과', '생명과학과', '신소재공학과', '기계공학과', '산업경영공학과', '전자전기공학과', '컴퓨터공학과', '화학공학과', 'IT융합공학과', '반도체공학과', '기타']
-GRADES = ['1학년', '2학년', '3학년', '4학년', '5학년 이상', '휴학·기타']
+GRADES = ['1학년', '2학년', '3학년', '4학년 이상', '휴학·기타']
+# Grades saved before 4학년 and 5학년 이상 were merged.
+LEGACY_GRADES = {'4학년': '4학년 이상', '5학년 이상': '4학년 이상'}
 GOALS = {'explore': '아직 알아보는 중', 'research': '연구참여', 'graduate': '연구실 진학'}
 RATINGS = {'mentoring': '지도·소통', 'learning': '배운 점', 'workload': '업무량 적절성', 'atmosphere': '분위기'}
 GRADUATE_ONLY = ('program', 'research', 'contact_consent')
@@ -76,6 +78,11 @@ class Community:
                 created REAL NOT NULL, read INTEGER NOT NULL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS messages_thread ON messages(thread_id);
             ''')
+            for row in db.execute('SELECT id, account FROM users').fetchall():
+                account = json.loads(row['account'])
+                if account.get('grade') in LEGACY_GRADES:
+                    account['grade'] = LEGACY_GRADES[account['grade']]
+                    db.execute('UPDATE users SET account=? WHERE id=?', (json.dumps(account, ensure_ascii=False), row['id']))
         path = Path(data_dir) / 'community_seed.json' if data_dir else None
         if seed and path and path.exists():
             self.seed(json.loads(path.read_text()))
@@ -98,7 +105,7 @@ class Community:
             'interest_text': _text(body, 'interest_text', '관심 분야 설명', 300),
             'department': _choice(body, 'department', '학과', DEPARTMENTS),
             'second_major': _choice(body, 'second_major', '복수전공', DEPARTMENTS),
-            'grade': _choice(body, 'grade', '학년', GRADES),
+            'grade': _choice({'grade': LEGACY_GRADES.get(body.get('grade'), body.get('grade'))}, 'grade', '학년', GRADES),
             'goal': _choice(body, 'goal', '목표', GOALS),
             'timing': _text(body, 'timing', '희망 시기', 60),
             'headline': _text(body, 'headline', '한 줄 소개', 80),

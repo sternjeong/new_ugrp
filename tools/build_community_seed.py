@@ -113,7 +113,7 @@ def main():
         name, email = person()
         dept_pool = sum(STUDENT_DEPTS.values(), [])
         students.append({'key': f'stu{i + 1:02d}', 'email': email.replace('@', '.ug@'), 'real_name': name, 'nickname': nicknames[i], 'role': 'student',
-                         'account': {'real_name': name, 'school': 'POSTECH', 'department': rng.choice(dept_pool), 'grade': rng.choice(['2학년', '3학년', '3학년', '4학년']),
+                         'account': {'real_name': name, 'school': 'POSTECH', 'department': rng.choice(dept_pool), 'grade': rng.choice(['2학년', '3학년', '3학년', '4학년 이상']),
                                      'goal': rng.choice(['research', 'graduate', 'explore']), 'interest_tags': [], 'interest_text': ''}})
     concept_ids = list(concepts)
     for s in students:
