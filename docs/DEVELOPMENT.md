@@ -150,6 +150,26 @@ gh codespace ports visibility 8000:public -c $CODESPACE_NAME
 
 판정을 입력할 때는 외부 검토 페이지를 썼다: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유). 이 페이지는 claude.ai 계정으로만 열린다. 판정 결과는 반드시 `data/legacy/mvp-4dept/profile_reviews.json`에 옮겨 커밋한다. 그래야 다른 도구와 사람도 같은 결과를 쓴다. 페이지를 쓸 수 없으면 JSON 파일을 직접 고쳐도 된다.
 
+## 연구실 데이터 정제
+
+연구실 링크·연구소개·OpenAlex 저자를 사람이 확인한다. 흐름과 기준은 [정제 계획](plans/2026-10-15-data-curation.md)에 있다.
+
+```bash
+python3 tools/build_curation_queue.py --page .local/curation_review.html
+```
+
+- 결과: `data/curation/queue.json`(검증 대기열)과 `.local/curation_review.html`(검증 페이지). 페이지는 claude.ai 아티팩트로 공개하거나, 파일을 내려받아 브라우저로 바로 연다(로컬 모드, 결과는 그 브라우저에만 저장).
+- 검토 결과는 페이지의 "JSONL 내보내기"로 받아 `data/curation/advisors.jsonl`에 넣고 커밋한다.
+- OpenAlex 응답은 `.local/openalex_cache/`에 캐시한다. 다시 실행해도 같은 요청을 반복하지 않는다.
+
+### OpenAlex API 키
+
+OpenAlex는 키가 없으면 같은 IP 대역이 함께 쓰는 작은 공용 일일 한도만 준다(2026-10-15에 한도에 걸림). 무료 키를 [발급](https://help.openalex.org/api/authentication/)받아 환경변수 `OPENALEX_API_KEY`로 둔다. 스크립트는 이 환경변수만 읽고, 키를 캐시나 결과 파일에 쓰지 않는다. **키를 저장소 파일이나 명령줄에 직접 적지 않는다**(셸 히스토리에 남는다).
+
+- Codespace 하나에서만 쓸 때: `~/.bashrc`에 `export OPENALEX_API_KEY=<키>`를 넣고 새 터미널을 연다. Codespace를 지우거나 다시 만들면 사라진다.
+- 계속 쓸 때: GitHub 설정 → Codespaces → Secrets에 `OPENALEX_API_KEY`를 추가하고 이 저장소를 허용한다. 모든 Codespace에 환경변수로 들어온다.
+- 확인: `test -n "$OPENALEX_API_KEY" && echo 설정됨`
+
 ## 문서와 저장소 지도
 
 - 현재 상태: [STATUS.md](STATUS.md), 작업 기록: [DEVLOG.md](DEVLOG.md), 문서 역할: [문서 지도](README.md)

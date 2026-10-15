@@ -208,6 +208,20 @@
       "kind": "data",
       "layer": "data"
     },
+    "data/curation/": {
+      "desc": "사람이 검증하는 연구실 데이터 정제 작업 폴더(검토 대기열, 검토 결과)",
+      "kind": "data"
+    },
+    "data/curation/queue.json": {
+      "desc": "검증 대기열 365건: 후보 링크·문제 플래그·OpenAlex 저자 후보·시험 20명 표시. build_curation_queue.py가 생성",
+      "kind": "generated",
+      "layer": "data"
+    },
+    "data/curation/advisors.jsonl": {
+      "desc": "사람이 검증한 교수별 결과(링크·연구소개 원문·OpenAlex 저자). 검증 페이지의 JSONL 내보내기 파일로 통째로 교체해요",
+      "kind": "data",
+      "layer": "data"
+    },
     "data/legacy/": {
       "desc": "레거시 데이터. 기준 데이터로 대체됐지만 현재 앱이 아직 읽는 자료",
       "kind": "doc-archive"
@@ -283,6 +297,19 @@
       "desc": "골드셋으로 두 추천 엔진의 적중률·재현율 비교",
       "kind": "tool",
       "layer": "support"
+    },
+    "tools/build_curation_queue.py": {
+      "desc": "final_labs.jsonl과 OpenAlex로 검증 대기열(queue.json)과 검증 페이지 HTML을 만들어요",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/curation_review.html": {
+      "desc": "연구실 데이터 검증 페이지 템플릿(링크·연구소개·OpenAlex 저자 확인, JSONL 내보내기·불러오기, 파일로 열면 로컬 모드)",
+      "kind": "tool"
+    },
+    "tools/romanize.py": {
+      "desc": "한글 이름 ↔ 영문 이름 매칭(feat/vectorRAG에서 옮김). OpenAlex 저자 후보 고르기에 써요",
+      "kind": "tool"
     },
     "tools/build_repo_map.py": {
       "desc": "이 저장소 지도(docs/repo-map.html) 생성기와 커밋 전 검사(--check)",
@@ -364,6 +391,10 @@
     },
     "docs/plans/2026-10-01-community.md": {
       "desc": "커뮤니티 확장 구현 계획과 확정 결정(완료)",
+      "kind": "doc-plan"
+    },
+    "docs/plans/2026-10-15-data-curation.md": {
+      "desc": "연구실 데이터 정제 계획: 크롤러 오류 진단, 사람 검증 흐름, OpenAlex 논문 선정 기준과 검증 방법",
       "kind": "doc-plan"
     },
     "docs/guides/": {
