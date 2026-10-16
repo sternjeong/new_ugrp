@@ -2,10 +2,10 @@
  * its sub-pages (research areas) and in-page tabs. No LLM is involved; the same input gives the
  * same output. Case numbers refer to data/curation/CASES.md.
  *
- *   PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tools/crawl_research_pages.cjs --pilot
+ *   node tools/crawl_research_pages.cjs --pilot      (Playwright from .local/pw, see docs/DEVELOPMENT.md)
  *   ... --all            every link in the review queue (verified links win)   [full run]
  *   ... --key <key>      one professor
- *   ... --limit N  --force  --out <path>  --workers N (default 2)
+ *   ... --limit N  --force  --retry-errors (only sites whose last result is an error)  --out <path>  --workers N (default 2)
  *
  * Input: data/curation/queue.json (candidate links), data/curation/advisors.jsonl (verified links).
  * Output: one JSON line per SITE (start URL) in .local/crawl/research_pages.jsonl; a site shared by
@@ -26,11 +26,13 @@
  *   - the home page's own text is kept as a separate block, since some labs introduce research there
  *   - image file-name lines are dropped; image count and alt texts are kept, image-heavy pages flagged (B-05)
  */
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+// Playwright: PLAYWRIGHT_MODULE, else the workspace install .local/pw (survives Codespace restarts, E-05), else global.
+const LOCAL_PW = path.join(ROOT, '.local/pw/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || (fs.existsSync(LOCAL_PW) ? LOCAL_PW : 'playwright'));
 const args = process.argv.slice(2);
 const opt = name => args.includes(name);
 const val = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d);
@@ -48,7 +50,13 @@ const clean = t => (t || '').replace(/[​ ﻿]/g, ' ').replace(/[ \t]+/g, ' ')
 const normUrl = u => (u || '').trim().replace(/#.*$/, '').replace(/\/+$/, '').replace(/^https?:\/\/(www\.)?/i, '').toLowerCase();
 
 async function open(page, url) {
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT });
+  try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT }); }
+  catch (e) {
+    // a page that redirects itself (meta refresh, script) can interrupt our navigation: wait and try once more (C-18)
+    if (!/interrupted by another navigation/.test(String(e.message))) throw e;
+    await page.waitForLoadState('domcontentloaded', { timeout: NAV_TIMEOUT }).catch(() => {});
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT });
+  }
   await settle(page);
 }
 async function settle(page) {
@@ -208,27 +216,33 @@ function targets() {
   let todo = targets();
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const existing = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
-  if (opt('--force')) {
-    const redo = new Set(todo.map(t => normUrl(t.url)));
-    fs.writeFileSync(OUT, existing.filter(r => !redo.has(normUrl(r.url))).map(r => JSON.stringify(r) + '\n').join(''));
-  } else {
-    const done = new Set(existing.map(r => normUrl(r.url)));
-    todo = todo.filter(t => !done.has(normUrl(t.url)));
-  }
+  // which sites to (re)crawl: new ones, plus all (--force) or failed ones (--retry-errors)
+  const last = new Map(existing.map(r => [normUrl(r.url), r]));
+  todo = todo.filter(t => {
+    const r = last.get(normUrl(t.url));
+    return !r || opt('--force') || (opt('--retry-errors') && r.status === 'error');
+  });
   if (LIMIT) todo = todo.slice(0, LIMIT);
+  // drop only the old lines of sites that will really be crawled again in this run
+  const redo = new Set(todo.map(t => normUrl(t.url)));
+  if (existing.some(r => redo.has(normUrl(r.url))))
+    fs.writeFileSync(OUT, existing.filter(r => !redo.has(normUrl(r.url))).map(r => JSON.stringify(r) + '\n').join(''));
   console.log(`대상 ${todo.length}곳(사이트 단위) → ${path.relative(ROOT, OUT)} · 동시 ${WORKERS}개`);
   const browser = await chromium.launch({ headless: true });
   const statuses = {};
   let n = 0;
   async function worker() {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true });
-    const page = await context.newPage();
-    page.on('dialog', d => d.dismiss().catch(() => {}));
     while (todo.length) {
       const t = todo.shift();
+      // a fresh browser context per site: a site that keeps navigating on its own must not
+      // break the next sites (C-18: 175 cascading errors in the first full run)
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true });
+      const page = await context.newPage();
+      page.on('dialog', d => d.dismiss().catch(() => {}));
       let rec;
       try { rec = await crawlSite(page, t); }
       catch (e) { rec = { url: t.url, advisor_ids: t.advisorIds, names: t.names, status: 'error', error: String(e.message).split('\n')[0], crawled_at: new Date().toISOString() }; }
+      await context.close().catch(() => {});
       fs.appendFileSync(OUT, JSON.stringify(rec) + '\n');
       statuses[rec.status] = (statuses[rec.status] || 0) + 1;
       const parts = [rec.status, `분야 ${(rec.areas || []).length}`, `탭 ${(rec.tabs || []).length}`];
@@ -236,7 +250,6 @@ function targets() {
       if (rec.error) parts.push(rec.error.slice(0, 60));
       console.log(`[${++n}] ${t.names[0].slice(0, 30)} | ${parts.join(' | ')}`);
     }
-    await context.close();
   }
   await Promise.all(Array.from({ length: WORKERS }, worker));
   await browser.close();

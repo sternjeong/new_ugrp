@@ -167,13 +167,21 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 사람이 붙여넣는 연구소개를 크롤러로 대신할 수 있는지 시험한다(정제 계획 3.6절). 코드 실행만으로 돌고 LLM을 쓰지 않으므로, 어떤 도구로 실행해도 결과가 같다.
 
 ```bash
-PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tools/crawl_research_pages.cjs --pilot   # 시험 20명 (--all: 전체, --key <키>: 한 곳)
+# 처음 한 번: Playwright를 작업 폴더 안(.local/pw, git 제외)에 설치한다. /tmp는 Codespace가 다시 시작되면 지워진다
+mkdir -p .local/pw && (cd .local/pw && npm init -y && npm i playwright@1.64.0 && npx playwright install chromium-headless-shell)
+
+node tools/crawl_research_pages.cjs --pilot   # 시험 20명 (--all: 전체, --key <키>: 한 곳)
 python3 tools/compare_crawl.py --show-missing    # 사람이 붙여넣은 글과 비교
 
 # 전체 실행: 터미널을 닫아도 계속 돈다. 진행은 로그로 본다
-nohup env PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tools/crawl_research_pages.cjs --all --workers 2 > .local/crawl/full.log 2>&1 &
+nohup node tools/crawl_research_pages.cjs --all --workers 2 > .local/crawl/full.log 2>&1 &
 tail -f .local/crawl/full.log
+
+# 실패한 사이트만 다시 돌리기
+nohup node tools/crawl_research_pages.cjs --all --retry-errors --workers 2 > .local/crawl/retry.log 2>&1 &
 ```
+
+크롤러는 `PLAYWRIGHT_MODULE`이 있으면 그 경로를, 없으면 `.local/pw`의 Playwright를 쓴다.
 
 - 결과는 사이트 단위로 `.local/crawl/research_pages.jsonl`에 한 줄씩 쌓인다. 여러 교수가 쓰는 사이트는 한 번만 가져오고 `advisor_ids`에 모두 적는다. 끊겨도 다시 실행하면 남은 곳부터 이어 간다(`--force`는 다시 가져오기).
 - 한 줄의 필드: `home`(홈 화면 본문), `overview`(연구 메뉴 페이지), `areas`(하위 메뉴 페이지), `tabs`(탭 영역), `area_source`(`submenu`·`tabs`), `image_heavy`(그림 위주), `status`(`ok`·`no_research_menu`·`empty`·`private`·`error`).

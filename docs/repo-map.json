@@ -216,6 +216,15 @@
       "desc": "연구실 데이터 정제 사례집: 수집·검증 중 만난 상황과 처리 방식(선례). 비슷한 경우에 먼저 찾아본다",
       "kind": "doc-ref"
     },
+    "data/curation/crawl/": {
+      "desc": "연구 페이지 크롤링 결과의 날짜별 사본(크롤러가 만든 원본 그대로)",
+      "kind": "data"
+    },
+    "data/curation/crawl/2026-10-16-research_pages.jsonl": {
+      "desc": "2026-10-16 전체 크롤링 356개 사이트(사이트 1줄, 홈·연구 페이지·하위 메뉴·탭 본문, 상태). tools/crawl_research_pages.cjs 결과",
+      "kind": "data",
+      "layer": "data"
+    },
     "data/curation/queue.json": {
       "desc": "검증 대기열 365건: 후보 링크·문제 플래그·OpenAlex 저자 후보·시험 20명 표시. build_curation_queue.py가 생성",
       "kind": "generated",
