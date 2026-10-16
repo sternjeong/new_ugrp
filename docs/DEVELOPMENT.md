@@ -160,6 +160,16 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 
 - 결과: `data/curation/queue.json`(검증 대기열)과 `.local/curation_review.html`(검증 페이지). 페이지는 claude.ai 아티팩트로 공개하거나, 파일을 내려받아 브라우저로 바로 연다(로컬 모드, 결과는 그 브라우저에만 저장).
 - 검토 결과는 페이지의 "JSONL 내보내기"로 받아 `data/curation/advisors.jsonl`에 넣고 커밋한다.
+- 크롤링 초안을 넣으려면 먼저 `python3 tools/clean_crawl.py`로 `.local/curation/prefill.json`을 만든다. 그다음 위 명령으로 페이지를 만들면 교수마다 "크롤링한 본문" 덩어리, 분야 후보, 크롤링 결과 묶음(본문 확보·부분 확보·실패·링크 없음)이 들어간다.
+
+#### 로그인 없이 파일로 검토하기(로컬 모드)
+1. VS Code 탐색기에서 `.local/curation_review.html`과 `data/curation/advisors.jsonl`을 마우스 오른쪽 버튼 → Download로 받는다.
+2. HTML 파일을 크롬 등으로 연다. 위쪽에 "로컬 모드" 안내가 보인다.
+3. 처음 한 번 "JSONL 불러오기"로 받은 `advisors.jsonl`을 넣는다. 이미 검토한 교수가 "확인 완료"로 보인다.
+4. "검토자 이름"을 넣고, "본문 확보" 묶음부터 검토한다.
+5. 몇 명마다 "JSONL 내보내기"를 누른다. 받은 파일(지금까지의 모든 검토가 들어 있다)을 VS Code 탐색기의 `data/curation/`으로 끌어다 놓고 이름을 `advisors.jsonl`로 바꿔 덮어쓴다.
+
+결과는 그 브라우저에만 저장된다. 같은 컴퓨터·같은 브라우저라면 새 버전 HTML을 받아 열어도 결과가 남는다. 다른 브라우저로 옮길 때는 내보낸 파일을 다시 불러온다.
 - OpenAlex 응답은 `.local/openalex_cache/`에 캐시한다. 다시 실행해도 같은 요청을 반복하지 않는다.
 
 ### 연구 페이지 크롤러

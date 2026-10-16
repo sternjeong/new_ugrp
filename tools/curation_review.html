@@ -126,6 +126,23 @@ textarea#intro { min-height: 180px; }
 
 .mode-note { margin: 10px 0 0; font-size: 13px; line-height: 20px; color: var(--next); }
 #reviewer { width: 120px; }
+.crawl { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-muted); }
+.crawl-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.crawl-head strong { font-size: 14px; color: var(--ink-900); }
+.block { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.block.on { border-color: var(--brand); }
+.block input { margin: 4px 0 0; accent-color: var(--brand); }
+.block .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-700); min-width: 0; }
+.block .src { font: 600 12px/16px var(--font-sans); padding: 2px 6px; border-radius: var(--r-sm); background: var(--surface-muted); color: var(--ink-500); }
+.block .src.area, .block .src.tab { background: var(--brand-50); color: var(--brand-ink); }
+.block .lbl { font-weight: 600; color: var(--ink-900); overflow-wrap: anywhere; }
+.block details { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--ink-500); }
+.block summary { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block pre { margin: 6px 0 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font: inherit; max-height: 320px; overflow-y: auto; color: var(--ink-700); }
+.pill.good { background: var(--now-bg); color: var(--now); }
+.pill.partial { background: var(--next-bg); color: var(--next); }
+.pill.failed, .pill.nolink { background: var(--surface-muted); color: var(--ink-500); }
+.li-tags { grid-column: 2; grid-row: 2; justify-self: end; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink-900); color: #fff; padding: 10px 16px; border-radius: var(--r-sm); font-size: 14px; box-shadow: var(--shadow-overlay); z-index: 20; }
 .export-box { display: grid; gap: 8px; }
 .export-box textarea { font: 400 12px/18px var(--font-mono); min-height: 140px; }
@@ -149,6 +166,13 @@ textarea#intro { min-height: 180px; }
         <button type="button" id="scopePilot" aria-pressed="true">시험 20명</button>
         <button type="button" id="scopeAll" aria-pressed="false">전체</button>
       </div>
+      <select id="groupFilter" aria-label="크롤링 결과">
+        <option value="all">크롤링 결과 전체</option>
+        <option value="good">본문 확보</option>
+        <option value="partial">부분 확보</option>
+        <option value="failed">크롤링 실패</option>
+        <option value="nolink">링크 없음</option>
+      </select>
       <select id="statusFilter" aria-label="상태">
         <option value="todo">남은 것</option>
         <option value="all">모든 상태</option>
@@ -194,7 +218,12 @@ const QUEUE = /*__QUEUE__*/null;
   const inViewer = !!window.claude?.use;
   let ready = !inViewer;
   let current = null, form = null;
-  const ui = load('curation.ui', { scope: 'pilot', status: 'todo', q: '', key: null });
+  const ui = load('curation.ui', { scope: 'all', status: 'todo', q: '', key: null });
+  ui.group ??= 'all';
+  const GROUP_LABEL = { good: '본문 확보', partial: '부분 확보', failed: '크롤링 실패', nolink: '링크 없음' };
+  const SRC_LABEL = { home: '홈', research: '연구 페이지', area: '분야', tab: '탭' };
+  const EMPLOYMENT = [['active', '재직 중'], ['left', '퇴임·이직'], ['unknown', '모름']];
+  const crawlOf = e => e.crawl || null;
 
   // ---------- small helpers ----------
   function load(k, fallback) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; } catch { return fallback; } }
@@ -230,6 +259,7 @@ const QUEUE = /*__QUEUE__*/null;
       const st = reviews.get(e.key)?.status;
       if (ui.status === 'todo' && isDone(e.key)) return false;
       if (['verified', 'hold', 'excluded'].includes(ui.status) && st !== ui.status) return false;
+      if (ui.group !== 'all' && (crawlOf(e)?.group || 'nolink') !== ui.group) return false;
       if (!q) return true;
       return [e.display_name, e.name, e.name_en, e.lab_name, ...e.departments].join(' ').toLowerCase().includes(q);
     });
@@ -254,6 +284,7 @@ const QUEUE = /*__QUEUE__*/null;
         h('span', { class: 'li-name', text: e.name ? `${e.name} 교수` : e.display_name }),
         h('span', { class: 'pill ' + st, text: STATUS_LABEL[st] }),
         h('span', { class: 'li-sub', text: [e.departments[0], e.lab_name].filter(Boolean).join(' · ') + (e.flags.length ? ` · 확인할 점 ${e.flags.length}` : '') }),
+        crawlOf(e) ? h('span', { class: 'pill li-tags ' + crawlOf(e).group, text: GROUP_LABEL[crawlOf(e).group] }) : null,
       )));
     }
     renderProgress();
@@ -271,7 +302,9 @@ const QUEUE = /*__QUEUE__*/null;
     const okIdx = e.links.findIndex(l => l.status === 'ok');
     const n = splitName(e.lab_name);
     return { link: null, linkKind: 'lab_site', areasNone: false, customUrl: '', labNameKo: n.ko, labNameEn: e.lab_name_en || n.en, introText: '', researchAreas: '', introSourceUrl: '', introSourceKind: 'lab_site',
-      authorIds: [], openalexNotFound: false, scholarUrl: '', note: '', status: 'verified', openedAt: Date.now(), suggested: okIdx };
+      authorIds: [], openalexNotFound: false, scholarUrl: '', note: '', status: 'verified', openedAt: Date.now(), suggested: okIdx,
+      extraLinks: '', employment: e.kind === 'professor' ? 'active' : 'unknown', introBlocks: [],
+      blockKeep: Object.fromEntries((crawlOf(e)?.blocks || []).map(b => [b.id, b.keep])) };
   }
   function formFromReview(e, r) {
     const idx = e.links.findIndex(l => normUrl(l.url) === normUrl(r.lab_url));
@@ -280,6 +313,8 @@ const QUEUE = /*__QUEUE__*/null;
       labNameKo: r.lab_name_ko ?? splitName(r.lab_name).ko, labNameEn: r.lab_name_en ?? splitName(r.lab_name).en,
       introText: r.intro_text || '', researchAreas: (r.research_areas || []).join('\n'), introSourceUrl: r.intro_source_url || '', introSourceKind: r.intro_source_kind || 'lab_site',
       authorIds: [...(r.openalex_author_ids || [])], openalexNotFound: r.openalex_status === 'not_found', scholarUrl: r.scholar_url || '',
+      extraLinks: (r.extra_links || []).join('\n'), employment: r.employment || (e.kind === 'professor' ? 'active' : 'unknown'), introBlocks: [...(r.intro_blocks || [])],
+      blockKeep: Object.fromEntries((crawlOf(e)?.blocks || []).map(b => [b.id, r.intro_blocks ? r.intro_blocks.includes(b.id) : b.keep])),
       note: r.note || '', status: r.status, openedAt: Date.now(), suggested: -1 };
   }
   let draftTimer = null;
@@ -309,6 +344,10 @@ const QUEUE = /*__QUEUE__*/null;
     const draft = load('curation.draft.' + key, null);
     form = draft ? { ...draft, openedAt: Date.now() } : (r ? formFromReview(current, r) : blankForm(current));
     if (form.linkKind === undefined) { form.linkKind = 'lab_site'; form.areasNone = false; }   // drafts from before link kinds
+    if (form.blockKeep === undefined) {   // drafts and reviews from before the crawl drafts
+      form.extraLinks ??= ''; form.employment ??= current.kind === 'professor' ? 'active' : 'unknown'; form.introBlocks ??= [];
+      form.blockKeep = Object.fromEntries((crawlOf(current)?.blocks || []).map(b => [b.id, b.keep]));
+    }
     if (form.labNameKo === undefined) { const n = splitName(form.labName); form.labNameKo = n.ko; form.labNameEn = n.en; }   // drafts from before the split
     renderDetail(); renderList();
     window.scrollTo({ top: 0 });
@@ -365,6 +404,7 @@ const QUEUE = /*__QUEUE__*/null;
       h('p', { class: 'hint', text: '링크를 열어 이 교수의 연구실이 맞는지 확인해요. 연구실 사이트가 없으면 교수 개인 페이지를 넣고 "교수 개인 페이지"로 표시해요.' }),
       e.shared_with.length ? h('p', { class: 'hint warn', text: `같은 링크를 쓰는 레코드: ${e.shared_with.join(', ')}` }) : null,
       h('div', { class: 'choices' }, opts, custom, none),
+      crawlSites(e),
       kind,
       h('div', { class: 'field' }, h('span', { text: '연구실 이름' }),
         h('span', { class: 'hint', text: form.linkKind === 'personal_page' ? '연구실이 없으면 비워 둬요. 소속 연구단·센터는 메모에 적어요.' : '홈페이지나 학과 페이지에 있는 이름을 그대로 적어요. 한쪽 이름만 있으면 그쪽만 적어요.' }),
@@ -386,10 +426,59 @@ const QUEUE = /*__QUEUE__*/null;
       return !lines.some(l => l === name || (l.length <= name.length + 12 && new RegExp(`(^|[^a-z])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(l)));
     });
   }
+  const SITE_CLASS = { A: '하위 메뉴로 분야를 나눔', B: '탭으로 분야를 나눔', C1: '한 장짜리 연구 페이지', C2: '한 장짜리, 본문 적음',
+    C3: '연구 페이지 본문 거의 없음', D: '연구 내용이 홈 안에 있음', F: '연구 메뉴 없음(홈 본문만)', X: '가져오지 못함' };
+  function crawlSites(e) {
+    const c = crawlOf(e);
+    const lines = (c?.sites || []).map(s => h('li', {},
+      h('a', { href: s.final_url || s.url, target: '_blank', rel: 'noopener', text: (s.final_url || s.url) + ' ↗' }),
+      ` · ${SITE_CLASS[s.class] || s.status}` + (s.image_heavy ? ' · 그림 위주' : '') + (s.error ? ` · ${s.error.slice(0, 60)}` : '')));
+    return h('div', { class: 'field' },
+      lines.length ? h('span', { class: 'hint', text: '크롤링한 사이트(2026-10-16). 크롤링은 맞는 교수인지 확인하지 않아요.' }) : h('span', { class: 'hint', text: '크롤링한 사이트가 없어요. 링크를 찾아 넣고, 연구소개는 직접 붙여넣어요.' }),
+      lines.length ? h('ul', { class: 'hint', style: 'margin:0;padding-left:18px' }, lines) : null,
+      h('span', { text: '추가 링크' }),
+      h('span', { class: 'hint', text: '공동 연구실 사이트와 개인 페이지가 함께 있으면 나머지 링크를 한 줄에 하나씩 적어요(사례집 A-05).' }),
+      h('textarea', { id: 'extraLinks', rows: 2, placeholder: 'https://', oninput: ev => { form.extraLinks = ev.target.value; saveDraft(); } }, form.extraLinks || ''));
+  }
   function syncIntroSource() {
     if (form.introSourceKind === 'lab_site' || form.introSourceKind === 'personal_page') { form.introSourceUrl = chosenUrl(); const el = $('introSource'); if (el) el.value = form.introSourceUrl; }
   }
 
+  function composeFromBlocks(e) {
+    const kept = (crawlOf(e)?.blocks || []).filter(b => form.blockKeep[b.id]);
+    if (!kept.length) { toast('체크한 덩어리가 없어요.'); return; }
+    form.introText = kept.map(b => (['area', 'tab'].includes(b.source) && !b.text.toLowerCase().startsWith(b.label.toLowerCase()) ? `${b.label}\n${b.text}` : b.text)).join('\n\n');
+    form.introBlocks = kept.map(b => b.id);
+    const labels = kept.filter(b => ['area', 'tab'].includes(b.source)).map(b => b.label.trim());
+    if (labels.length) { form.researchAreas = [...new Set(labels)].join('\n'); form.areasNone = false; }
+    const src = kept.find(b => b.source !== 'home') || kept[0];
+    if (src?.url) form.introSourceUrl = src.url;
+    saveDraft(); renderDetail();
+    toast(`덩어리 ${kept.length}개로 연구소개를 채웠어요. 분야 이름을 확인해 주세요.`);
+  }
+  function crawlBlocks(e) {
+    const c = crawlOf(e);
+    if (!c || !c.blocks.length) return c?.sites?.length ? h('p', { class: 'notice', text: '크롤링한 본문이 없어요. 사이트에서 직접 복사해 붙여넣어요.' }) : null;
+    const heavy = c.sites.some(s => s.image_heavy);
+    const items = c.blocks.map(b => {
+      const on = !!form.blockKeep[b.id];
+      return h('label', { class: 'block' + (on ? ' on' : '') },
+        h('input', { type: 'checkbox', checked: on, onchange: ev => { form.blockKeep[b.id] = ev.target.checked; ev.target.closest('.block').classList.toggle('on', ev.target.checked); saveDraft(); } }),
+        h('span', { class: 'meta' },
+          h('span', { class: 'src ' + b.source, text: SRC_LABEL[b.source] }),
+          ['area', 'tab'].includes(b.source) ? h('span', { class: 'lbl', text: b.label }) : null,
+          h('span', { class: 'mono', text: `${b.text.length.toLocaleString()}자` }),
+          b.url ? h('a', { href: b.url, target: '_blank', rel: 'noopener', text: '원문 ↗' }) : null),
+        h('details', {}, h('summary', { text: b.text.slice(0, 140).replace(/\n/g, ' / ') }), h('pre', { text: b.text })));
+    });
+    return h('div', { class: 'crawl' },
+      h('div', { class: 'crawl-head' },
+        h('strong', { text: `크롤링한 본문 ${c.blocks.length}개` }),
+        h('button', { type: 'button', class: 'btn small', onclick: () => composeFromBlocks(e), text: '체크한 덩어리로 연구소개 채우기' })),
+      h('p', { class: 'hint', text: '연구 내용인 덩어리만 체크하고 버튼을 누르면 아래 연구소개와 분야 이름이 채워져요. 지금 적힌 연구소개는 바뀌어요. 홈 화면 덩어리는 뉴스가 섞일 수 있어요(사례집 C-14). 빠진 글은 아래에 직접 붙여넣어요.' }),
+      heavy ? h('p', { class: 'hint warn', text: '그림 위주 사이트예요. 그림 속 설명은 옮길 수 없으니 분야 이름만 확인하고, 논문으로 보완해요(사례집 B-05).' }) : null,
+      ...items);
+  }
   function introCard(e) {
     const count = h('div', { class: 'counter', text: `${form.introText.trim().length}자` });
     const areaNote = h('p', { class: 'hint warn', id: 'areaNote' });
@@ -402,6 +491,7 @@ const QUEUE = /*__QUEUE__*/null;
     return h('div', { class: 'card' },
       h('span', { class: 'step-label', text: 'STEP 02' }),
       h('h3', { text: '연구소개 문단' }),
+      crawlBlocks(e),
       h('p', { class: 'hint', text: '연구 페이지의 연구 내용을 복사해 붙여넣어요. 분야별 개요와 세부 과제 설명이 있으면 모두 넣어도 돼요. 메뉴·구성원·공지·수상 소식은 빼고, 분야 제목은 지우지 않아요.' }),
       h('textarea', { id: 'intro', placeholder: '예: Mechanical Instabilities\nWe investigate nonlinear deformation …', oninput: ev => { form.introText = ev.target.value; count.textContent = `${ev.target.value.trim().length}자`; saveDraft(); updateAreaNote(); } }, form.introText),
       count,
@@ -488,6 +578,10 @@ const QUEUE = /*__QUEUE__*/null;
     return h('div', { class: 'card' },
       h('span', { class: 'step-label', text: 'STEP 04' }),
       h('h3', { text: '검토 결과' }),
+      h('label', { class: 'field' }, h('span', { text: '재직 상태' }),
+        h('select', { id: 'employment', onchange: ev => { form.employment = ev.target.value; saveDraft(); } },
+          EMPLOYMENT.map(([v, t]) => h('option', { value: v, selected: form.employment === v, text: t }))),
+        h('span', { class: 'hint', text: '퇴임·이직이면 "추천 제외"로 저장해요(사례집 A-02). "확인 완료"는 데이터를 확인했다는 뜻이에요.' })),
       seg,
       h('p', { class: 'hint', text: form.status === 'hold' ? '판단이 어려우면 보류로 두고 메모에 이유를 적어요.' : form.status === 'excluded' ? '퇴임·이직·연구실 아님 등 추천하면 안 되는 경우예요. 메모에 이유를 적어요.' : '세 단계를 모두 확인했으면 저장해요.' }),
       h('label', { class: 'field' }, h('span', { text: '메모' }),
@@ -523,6 +617,9 @@ const QUEUE = /*__QUEUE__*/null;
       openalex_author_ids: [...form.authorIds],
       openalex_status: form.authorIds.length ? 'confirmed' : 'not_found',
       scholar_url: normUrl(form.scholarUrl) || null,
+      extra_links: (form.extraLinks || '').split('\n').map(normUrl).filter(Boolean),
+      employment: form.employment || 'unknown',
+      intro_blocks: form.introText.trim() ? [...(form.introBlocks || [])] : [],
       note: form.note.trim(),
       reviewed_by: db ? (myId || '') : reviewerName(),
       reviewed_at: new Date().toISOString(),
@@ -597,7 +694,7 @@ const QUEUE = /*__QUEUE__*/null;
 
   // ---------- export ----------
   const EXPORT_FIELDS = ['advisor_id', 'status', 'lab_url', 'lab_url_status', 'link_kind', 'lab_name', 'lab_name_ko', 'lab_name_en', 'intro_text', 'research_areas', 'research_areas_none', 'intro_source_url', 'intro_source_kind',
-    'openalex_author_ids', 'openalex_status', 'scholar_url', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
+    'openalex_author_ids', 'openalex_status', 'scholar_url', 'extra_links', 'employment', 'intro_blocks', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
   async function exportJsonl() {
     const rows = [...reviews.values()].sort((a, b) => a.advisor_id.localeCompare(b.advisor_id))
       .map(r => JSON.stringify(Object.fromEntries(EXPORT_FIELDS.map(k => [k, r[k] ?? null]))));
@@ -629,6 +726,8 @@ const QUEUE = /*__QUEUE__*/null;
   function setScope(s) { ui.scope = s; keep('curation.ui', ui); $('scopePilot').setAttribute('aria-pressed', s === 'pilot'); $('scopeAll').setAttribute('aria-pressed', s === 'all'); renderList(); }
   $('scopePilot').addEventListener('click', () => setScope('pilot'));
   $('scopeAll').addEventListener('click', () => setScope('all'));
+  $('groupFilter').value = ui.group;
+  $('groupFilter').addEventListener('change', ev => { ui.group = ev.target.value; keep('curation.ui', ui); renderList(); });
   $('statusFilter').value = ui.status;
   $('statusFilter').addEventListener('change', ev => { ui.status = ev.target.value; keep('curation.ui', ui); renderList(); });
   $('search').value = ui.q;

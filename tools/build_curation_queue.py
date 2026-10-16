@@ -313,7 +313,13 @@ def build(offline: bool) -> dict:
     }
 
 
-def build_page(queue: dict, out: Path) -> None:
+def build_page(queue: dict, out: Path, prefill: Path | None = None) -> None:
+    """Inline the queue into the page; with a prefill file (tools/clean_crawl.py), attach each
+    professor's crawl draft as entry['crawl']."""
+    if prefill and prefill.exists():
+        drafts = json.loads(prefill.read_text(encoding='utf-8'))['advisors']
+        queue = {**queue, 'entries': [{**e, 'crawl': drafts.get(e['advisor_id'])} for e in queue['entries']]}
+        print(f'크롤링 초안 포함: {prefill}')
     payload = json.dumps(queue, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     html = TEMPLATE.read_text(encoding='utf-8').replace('/*__QUEUE__*/null', payload, 1)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -325,6 +331,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--offline', action='store_true', help='OpenAlex를 조회하지 않는다')
     ap.add_argument('--page', type=Path, help='검증 페이지 HTML을 만들 경로')
+    ap.add_argument('--prefill', type=Path, default=ROOT / '.local/curation/prefill.json',
+                    help='tools/clean_crawl.py가 만든 크롤링 초안(있으면 페이지에 넣는다)')
     args = ap.parse_args()
     queue = build(args.offline)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -332,7 +340,7 @@ def main() -> None:
     print(f'대기열 {queue["count"]}건 → {OUT.relative_to(ROOT)}')
     print('플래그:', queue['flag_counts'])
     if args.page:
-        build_page(queue, args.page)
+        build_page(queue, args.page, args.prefill)
 
 
 if __name__ == '__main__':

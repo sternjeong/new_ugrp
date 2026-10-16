@@ -67,6 +67,9 @@ tools/build_curation_queue.py ──▶ data/curation/queue.json ──▶ 검�
 | `openalex_author_ids` | array\<string\> | 확인한 OpenAlex 저자 ID(`A…`) |
 | `openalex_status` | string | `confirmed` · `not_found` |
 | `scholar_url` | string\|null | 구글 스칼라 프로필(선택) |
+| `extra_links` | array\<string\> | 추가 링크(공동 연구실 사이트와 개인 페이지가 함께 있을 때 등) |
+| `employment` | string | 재직 상태 `active`(재직 중) · `left`(퇴임·이직) · `unknown`(모름) |
+| `intro_blocks` | array\<string\> | 연구소개를 채울 때 쓴 크롤링 덩어리 id(크롤링 사본 기준, 출처 추적용) |
 | `note` | string | 검토 메모 |
 | `reviewed_by` | string | 검토자. 아티팩트에서는 사용자 id(이름은 저장하지 않는다), 로컬 모드에서는 입력한 검토자 이름 |
 | `reviewed_at` | string | ISO 8601 시각 |
@@ -208,6 +211,12 @@ tools/build_curation_queue.py ──▶ data/curation/queue.json ──▶ 검�
 | 링크 없음 | 42 |
 
 해석: 사람이 할 일이 "붙여넣기"에서 "확인"으로 바뀌는 교수가 절반 이상이다. 다만 ok는 "가져왔다"이지 "맞는 교수"가 아니다. 크롤링 본문에 교수 이름이 없는 경우가 118명이라 이름으로 신원을 자동 확인할 수 없다(C-21). 신원·링크 확인은 사람이 한다.
+
+### 3.9 정리 단계와 검증 페이지 v2 (2026-10-16)
+
+- `tools/clean_crawl.py`(규칙 기반): 4곳 이상의 사이트에 나오는 40자 이하 줄(177종)과 알려진 잡음 줄을 지우고, 교수마다 본문 덩어리(홈·연구 페이지·분야·탭)와 기본 선택, 분야 후보(비분야 메뉴 제외, C-05), 묶음(본문 확보 210·부분 93·실패 20·링크 없음 42)을 만든다.
+- 검증 페이지 v2: 크롤링 결과 묶음으로 목록을 거르고, STEP 01에 크롤링한 사이트와 추가 링크(A-05), STEP 02에 덩어리 체크 → "연구소개 채우기"(연구소개와 분야 이름을 함께 채움), STEP 04에 재직 상태(A-02)를 둔다. 새 필드: `extra_links`, `employment`(`active`·`left`·`unknown`), `intro_blocks`(쓴 덩어리 id).
+- 검토 순서: 본문 확보 → 부분 확보 → 실패 → 링크 없음.
 
 ## 4. 진행 순서
 

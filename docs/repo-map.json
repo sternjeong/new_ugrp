@@ -326,6 +326,11 @@
       "kind": "tool",
       "layer": "support"
     },
+    "tools/clean_crawl.py": {
+      "desc": "크롤링 결과를 교수별 초안(본문 덩어리·분야 후보·품질 묶음)으로 정리하는 규칙 기반 스크립트(LLM 없음)",
+      "kind": "tool",
+      "layer": "support"
+    },
     "tools/curation_review.html": {
       "desc": "연구실 데이터 검증 페이지 템플릿(링크·연구소개·OpenAlex 저자 확인, JSONL 내보내기·불러오기, 파일로 열면 로컬 모드)",
       "kind": "tool"
