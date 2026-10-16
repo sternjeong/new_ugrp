@@ -100,8 +100,10 @@ details.old p { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(
 .choices { display: grid; gap: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row > input, .row > select { flex: 1 1 220px; }
+.row > input[type=checkbox] { flex: none; margin: 0; accent-color: var(--brand); }
 .field { display: grid; gap: 6px; }
 .field > span { font-size: 14px; font-weight: 600; color: var(--ink-900); }
+.field > span.hint { font-size: 13px; line-height: 20px; font-weight: 400; color: var(--ink-500); }
 textarea { width: 100%; resize: vertical; }
 textarea#intro { min-height: 180px; }
 .counter { font-size: 12px; color: var(--ink-500); text-align: right; }
@@ -180,7 +182,8 @@ const QUEUE = /*__QUEUE__*/null;
 <script>
 (() => {
   const STATUS_LABEL = { todo: '미확인', draft: '작성 중', verified: '확인 완료', hold: '보류', excluded: '추천 제외' };
-  const SOURCE_KIND = [['lab_site', '연구실 사이트'], ['dept_page', '학과 교수 소개'], ['other', '기타']];
+  const SOURCE_KIND = [['lab_site', '연구실 사이트'], ['personal_page', '교수 개인 페이지'], ['dept_page', '학과 교수 소개'], ['other', '기타']];
+  const LINK_KIND = [['lab_site', '연구실 사이트'], ['personal_page', '교수 개인 페이지']];
   const entries = (QUEUE && QUEUE.entries) || [];
   const byKey = new Map(entries.map(e => [e.key, e]));
   const reviews = new Map();           // key -> stored review (shared db, or this browser in local mode)
@@ -257,22 +260,38 @@ const QUEUE = /*__QUEUE__*/null;
   }
 
   // ---------- form state ----------
+  // "세포간정보교환 연구실 (Lab. of Intercellular Communication Network)" -> Korean and English parts.
+  // Used to prefill the two name fields from older records that kept both in one field.
+  function splitName(name) {
+    const parts = String(name || '').split(/[()（）;]|\s[-–|]\s/).map(t => t.trim()).filter(Boolean);
+    const hangul = t => /[가-힣]/.test(t);
+    return { ko: parts.filter(hangul).join(' / '), en: parts.filter(t => !hangul(t) && /[A-Za-z]/.test(t)).join(' / ') };
+  }
   function blankForm(e) {
     const okIdx = e.links.findIndex(l => l.status === 'ok');
-    return { link: null, customUrl: '', labName: e.lab_name || '', introText: '', introSourceUrl: '', introSourceKind: 'lab_site',
+    const n = splitName(e.lab_name);
+    return { link: null, linkKind: 'lab_site', areasNone: false, customUrl: '', labNameKo: n.ko, labNameEn: e.lab_name_en || n.en, introText: '', researchAreas: '', introSourceUrl: '', introSourceKind: 'lab_site',
       authorIds: [], openalexNotFound: false, scholarUrl: '', note: '', status: 'verified', openedAt: Date.now(), suggested: okIdx };
   }
   function formFromReview(e, r) {
     const idx = e.links.findIndex(l => normUrl(l.url) === normUrl(r.lab_url));
     return { link: r.lab_url_status === 'none' ? 'none' : (r.lab_url_status === 'confirmed' && idx >= 0 ? idx : (r.lab_url ? 'custom' : null)),
-      customUrl: r.lab_url_status === 'corrected' ? (r.lab_url || '') : '', labName: r.lab_name || '',
-      introText: r.intro_text || '', introSourceUrl: r.intro_source_url || '', introSourceKind: r.intro_source_kind || 'lab_site',
+      customUrl: r.lab_url_status === 'corrected' ? (r.lab_url || '') : '', linkKind: r.link_kind || 'lab_site', areasNone: !!r.research_areas_none,
+      labNameKo: r.lab_name_ko ?? splitName(r.lab_name).ko, labNameEn: r.lab_name_en ?? splitName(r.lab_name).en,
+      introText: r.intro_text || '', researchAreas: (r.research_areas || []).join('\n'), introSourceUrl: r.intro_source_url || '', introSourceKind: r.intro_source_kind || 'lab_site',
       authorIds: [...(r.openalex_author_ids || [])], openalexNotFound: r.openalex_status === 'not_found', scholarUrl: r.scholar_url || '',
       note: r.note || '', status: r.status, openedAt: Date.now(), suggested: -1 };
   }
   let draftTimer = null;
+  function refreshResult() {   // update errors and save buttons without re-rendering inputs (keeps focus)
+    if (!current || !form) return;
+    const errs = problems(current), box = $('errs');
+    if (box) { box.hidden = !errs.length; box.replaceChildren(...errs.map(t => h('li', { text: t }))); }
+    for (const id of ['saveBtn', 'saveNextBtn']) { const b = $(id); if (b) b.disabled = !!errs.length || !ready || !canWrite; }
+  }
   function saveDraft() {
     if (!current || !form) return;
+    refreshResult();
     clearTimeout(draftTimer);
     const key = current.key, f = form;   // bind now: the timer may fire after switching to another entry
     draftTimer = setTimeout(() => { keep('curation.draft.' + key, f); renderList(); }, 600);
@@ -289,6 +308,8 @@ const QUEUE = /*__QUEUE__*/null;
     const r = reviews.get(key);
     const draft = load('curation.draft.' + key, null);
     form = draft ? { ...draft, openedAt: Date.now() } : (r ? formFromReview(current, r) : blankForm(current));
+    if (form.linkKind === undefined) { form.linkKind = 'lab_site'; form.areasNone = false; }   // drafts from before link kinds
+    if (form.labNameKo === undefined) { const n = splitName(form.labName); form.labNameKo = n.ko; form.labNameEn = n.en; }   // drafts from before the split
     renderDetail(); renderList();
     window.scrollTo({ top: 0 });
   }
@@ -332,35 +353,69 @@ const QUEUE = /*__QUEUE__*/null;
     const noneOn = form.link === 'none';
     const none = h('label', { class: 'choice' + (noneOn ? ' on' : '') },
       h('input', { type: 'radio', name: 'link', checked: noneOn, onchange: () => { form.link = 'none'; form.introSourceKind = 'dept_page'; saveDraft(); renderDetail(); } }),
-      h('span', { text: '연구실 사이트 없음' }));
+      h('span', { text: '링크 없음 (연구실 사이트도 개인 페이지도 없음)' }));
+    const hasUrl = typeof form.link === 'number' || form.link === 'custom';
+    const kind = hasUrl ? h('div', { class: 'row' }, h('span', { class: 'hint', text: '이 링크는' }),
+      h('div', { class: 'seg', role: 'group', 'aria-label': '링크 종류' }, LINK_KIND.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': form.linkKind === v ? 'true' : 'false',
+        onclick: () => { if (form.introSourceKind === form.linkKind) form.introSourceKind = v; form.linkKind = v; syncIntroSource(); saveDraft(); renderDetail(); }, text: t })))) : null;
     const q = encodeURIComponent(`${e.name || e.lab_name} 교수 포스텍 연구실`);
     return h('div', { class: 'card' },
       h('span', { class: 'step-label', text: 'STEP 01' }),
       h('h3', { text: '연구실 링크' }),
-      h('p', { class: 'hint', text: '링크를 열어 이 교수의 연구실이 맞는지 확인해요. 맞는 링크를 고르거나 직접 입력해요.' }),
+      h('p', { class: 'hint', text: '링크를 열어 이 교수의 연구실이 맞는지 확인해요. 연구실 사이트가 없으면 교수 개인 페이지를 넣고 "교수 개인 페이지"로 표시해요.' }),
       e.shared_with.length ? h('p', { class: 'hint warn', text: `같은 링크를 쓰는 레코드: ${e.shared_with.join(', ')}` }) : null,
       h('div', { class: 'choices' }, opts, custom, none),
-      h('label', { class: 'field' }, h('span', { text: '연구실 이름' }),
-        h('input', { type: 'text', id: 'labName', value: form.labName, placeholder: '예: 컴퓨터비전 연구실', oninput: ev => { form.labName = ev.target.value; saveDraft(); } })),
+      kind,
+      h('div', { class: 'field' }, h('span', { text: '연구실 이름' }),
+        h('span', { class: 'hint', text: form.linkKind === 'personal_page' ? '연구실이 없으면 비워 둬요. 소속 연구단·센터는 메모에 적어요.' : '홈페이지나 학과 페이지에 있는 이름을 그대로 적어요. 한쪽 이름만 있으면 그쪽만 적어요.' }),
+        h('div', { class: 'row' },
+          h('input', { type: 'text', id: 'labNameKo', value: form.labNameKo, placeholder: '한글 이름 (예: 컴퓨터비전 연구실)', 'aria-label': '연구실 한글 이름', oninput: ev => { form.labNameKo = ev.target.value; saveDraft(); } }),
+          h('input', { type: 'text', id: 'labNameEn', value: form.labNameEn, placeholder: '영문 이름 (예: Computer Vision Lab)', 'aria-label': '연구실 영문 이름', oninput: ev => { form.labNameEn = ev.target.value; saveDraft(); } }))),
       h('div', { class: 'helpers' }, h('a', { href: `https://www.google.com/search?q=${q}`, target: '_blank', rel: 'noopener', text: '구글에서 찾기 ↗' })),
     );
   }
+  function areaList() { return [...new Set((form.researchAreas || '').split('\n').map(t => t.trim()).filter(Boolean))]; }
+  function areasMissing() {
+    // An area name must appear in the pasted text either as a heading (a line that is the name, or a
+    // short line containing it) or as an item of a list line ("Statistical learning, Optimization, ...").
+    const lines = (form.introText || '').split('\n').map(l => l.trim().toLowerCase()).filter(Boolean);
+    const items = new Set(lines.flatMap(l => l.split(/[,;·•|]|\s\/\s|\s-\s/).map(t => t.replace(/^[\s\-–•*·\d.)]+/, '').replace(/[.\s]+$/, '').trim())));
+    return areaList().filter(a => {
+      const name = a.toLowerCase();
+      if (items.has(name)) return false;
+      return !lines.some(l => l === name || (l.length <= name.length + 12 && new RegExp(`(^|[^a-z])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(l)));
+    });
+  }
   function syncIntroSource() {
-    if (form.introSourceKind === 'lab_site') { form.introSourceUrl = chosenUrl(); const el = $('introSource'); if (el) el.value = form.introSourceUrl; }
+    if (form.introSourceKind === 'lab_site' || form.introSourceKind === 'personal_page') { form.introSourceUrl = chosenUrl(); const el = $('introSource'); if (el) el.value = form.introSourceUrl; }
   }
 
   function introCard(e) {
     const count = h('div', { class: 'counter', text: `${form.introText.trim().length}자` });
+    const areaNote = h('p', { class: 'hint warn', id: 'areaNote' });
+    function updateAreaNote() {
+      const miss = areasMissing();
+      areaNote.hidden = !miss.length;
+      areaNote.textContent = miss.length ? `붙여넣은 글에 제목이나 목록 항목으로 없는 분야 이름: ${miss.join(', ')}. 글에 나오는 그대로 적어야 분야별로 나눌 수 있어요.` : '';
+    }
+    updateAreaNote();
     return h('div', { class: 'card' },
       h('span', { class: 'step-label', text: 'STEP 02' }),
       h('h3', { text: '연구소개 문단' }),
-      h('p', { class: 'hint', text: '연구 내용을 설명하는 문단만 복사해 붙여넣어요. 메뉴·구성원·공지·수상 소식은 빼요. 여러 문단이면 빈 줄로 나눠요.' }),
-      h('textarea', { id: 'intro', placeholder: '예: 우리 연구실은 …을 연구해요.', oninput: ev => { form.introText = ev.target.value; count.textContent = `${ev.target.value.trim().length}자`; saveDraft(); } }, form.introText),
+      h('p', { class: 'hint', text: '연구 페이지의 연구 내용을 복사해 붙여넣어요. 분야별 개요와 세부 과제 설명이 있으면 모두 넣어도 돼요. 메뉴·구성원·공지·수상 소식은 빼고, 분야 제목은 지우지 않아요.' }),
+      h('textarea', { id: 'intro', placeholder: '예: Mechanical Instabilities\nWe investigate nonlinear deformation …', oninput: ev => { form.introText = ev.target.value; count.textContent = `${ev.target.value.trim().length}자`; saveDraft(); updateAreaNote(); } }, form.introText),
       count,
+      h('label', { class: 'field' }, h('span', { text: '연구 분야 이름' }),
+        h('span', { class: 'hint', text: '글에 적힌 제목이나 항목 이름만 한 줄에 하나씩 그대로 적어요. 설명 없이 이름만 나열된 목록도 분야로 적어요. 이름표가 없는 내용은 적지 않아요(사례집 B-02~B-04).' }),
+        h('textarea', { id: 'areas', rows: 4, placeholder: 'Mechanical Instabilities\nSoft Robotics & Devices\nSpace Systems\nBiomechanics',
+          oninput: ev => { form.researchAreas = ev.target.value; saveDraft(); updateAreaNote(); } }, form.researchAreas || '')),
+      areaNote,
+      h('label', { class: 'row' }, h('input', { type: 'checkbox', id: 'areasNone', checked: form.areasNone,
+        onchange: ev => { form.areasNone = ev.target.checked; saveDraft(); } }), h('span', { text: '이 글에는 분야 제목이 없어요' })),
       h('div', { class: 'row' },
-        h('select', { id: 'introKind', 'aria-label': '출처 종류', onchange: ev => { form.introSourceKind = ev.target.value; if (ev.target.value === 'lab_site') syncIntroSource(); saveDraft(); } },
+        h('select', { id: 'introKind', 'aria-label': '출처 종류', onchange: ev => { form.introSourceKind = ev.target.value; if (['lab_site', 'personal_page'].includes(ev.target.value)) syncIntroSource(); saveDraft(); } },
           SOURCE_KIND.map(([v, t]) => h('option', { value: v, selected: form.introSourceKind === v, text: t }))),
-        h('input', { type: 'url', id: 'introSource', value: form.introSourceUrl || (form.introSourceKind === 'lab_site' ? chosenUrl() : ''), placeholder: '문단을 옮긴 페이지 주소',
+        h('input', { type: 'url', id: 'introSource', value: form.introSourceUrl || (['lab_site', 'personal_page'].includes(form.introSourceKind) ? chosenUrl() : ''), placeholder: '문단을 옮긴 페이지 주소',
           'aria-label': '출처 주소', oninput: ev => { form.introSourceUrl = ev.target.value; saveDraft(); } }),
       ),
     );
@@ -412,9 +467,11 @@ const QUEUE = /*__QUEUE__*/null;
     if (ready && !db && !reviewerName()) out.push('위쪽 "검토자 이름"을 넣어 주세요. 여러 사람이 나눠 검토할 때 구분해요.');
     if (form.status !== 'verified') return out;
     if (form.link === null) out.push('STEP 01에서 링크를 고르거나 "사이트 없음"을 골라 주세요.');
+    if (form.linkKind !== 'personal_page' && !(form.labNameKo || '').trim() && !(form.labNameEn || '').trim()) out.push('STEP 01 연구실 이름을 한글이나 영문 중 하나 이상 적어 주세요.');
     if (form.link === 'custom' && !/^https?:\/\//.test(normUrl(form.customUrl))) out.push('직접 입력한 링크가 http로 시작하지 않아요.');
     if (form.introText.trim().length < 40) out.push('STEP 02 연구소개 문단을 40자 이상 붙여넣어 주세요.');
-    if (form.introText.trim() && !normUrl(form.introSourceUrl || (form.introSourceKind === 'lab_site' ? chosenUrl() : ''))) out.push('연구소개를 옮긴 페이지 주소를 넣어 주세요.');
+    else if (!areaList().length && !form.areasNone) out.push('STEP 02 연구 분야 이름을 적거나 "이 글에는 분야 제목이 없어요"를 체크해 주세요.');
+    if (form.introText.trim() && !normUrl(form.introSourceUrl || (['lab_site', 'personal_page'].includes(form.introSourceKind) ? chosenUrl() : ''))) out.push('연구소개를 옮긴 페이지 주소를 넣어 주세요.');
     if (e.kind !== 'lab_only' && !form.authorIds.length && !form.openalexNotFound) out.push('STEP 03에서 저자를 고르거나 "찾지 못했어요"를 체크해 주세요.');
     return out;
   }
@@ -435,13 +492,13 @@ const QUEUE = /*__QUEUE__*/null;
       h('p', { class: 'hint', text: form.status === 'hold' ? '판단이 어려우면 보류로 두고 메모에 이유를 적어요.' : form.status === 'excluded' ? '퇴임·이직·연구실 아님 등 추천하면 안 되는 경우예요. 메모에 이유를 적어요.' : '세 단계를 모두 확인했으면 저장해요.' }),
       h('label', { class: 'field' }, h('span', { text: '메모' }),
         h('textarea', { id: 'note', rows: 2, placeholder: '예: 학과 페이지는 이근배 교수지만 사이트는 김형훈 교수 연구실', oninput: ev => { form.note = ev.target.value; saveDraft(); } }, form.note)),
-      errs.length ? h('ul', { class: 'errors' }, errs.map(t => h('li', { text: t }))) : null,
+      h('ul', { class: 'errors', id: 'errs', hidden: !errs.length }, errs.map(t => h('li', { text: t }))),
       !ready ? h('p', { class: 'notice', text: '저장소에 연결하는 중이에요.' }) : null,
       !canWrite ? h('p', { class: 'notice', text: '이 페이지에 저장할 권한이 없어요. 페이지 주인에게 편집 권한을 요청해 주세요.' }) : null,
       h('div', { class: 'result' }, note,
         h('div', { class: 'row' },
-          h('button', { type: 'button', class: 'btn', disabled: !!errs.length || !ready || !canWrite, onclick: () => save(false), text: '저장' }),
-          h('button', { type: 'button', class: 'btn primary', disabled: !!errs.length || !ready || !canWrite, onclick: () => save(true), text: '저장하고 다음' }))),
+          h('button', { type: 'button', class: 'btn', id: 'saveBtn', disabled: !!errs.length || !ready || !canWrite, onclick: () => save(false), text: '저장' }),
+          h('button', { type: 'button', class: 'btn primary', id: 'saveNextBtn', disabled: !!errs.length || !ready || !canWrite, onclick: () => save(true), text: '저장하고 다음' }))),
     );
   }
 
@@ -454,10 +511,15 @@ const QUEUE = /*__QUEUE__*/null;
       key: e.key, advisor_id: e.advisor_id, status: form.status,
       lab_url: chosenUrl() || null,
       lab_url_status: link === 'none' ? 'none' : link === 'custom' ? 'corrected' : typeof link === 'number' ? 'confirmed' : 'unreviewed',
-      lab_name: form.labName.trim() || null,
+      lab_name_ko: (form.labNameKo || '').trim() || null,
+      lab_name_en: (form.labNameEn || '').trim() || null,
+      lab_name: [(form.labNameKo || '').trim(), (form.labNameEn || '').trim()].filter(Boolean).map((t, i) => i ? `(${t})` : t).join(' ') || null,
       intro_text: form.introText.trim() || null,
       intro_source_url: form.introText.trim() ? (normUrl(form.introSourceUrl) || chosenUrl() || null) : null,
       intro_source_kind: form.introText.trim() ? form.introSourceKind : null,
+      research_areas: areaList(),
+      research_areas_none: !!form.areasNone,
+      link_kind: chosenUrl() ? form.linkKind : null,
       openalex_author_ids: [...form.authorIds],
       openalex_status: form.authorIds.length ? 'confirmed' : 'not_found',
       scholar_url: normUrl(form.scholarUrl) || null,
@@ -503,6 +565,8 @@ const QUEUE = /*__QUEUE__*/null;
     $('reviewer').value = load('curation.reviewer', '');
     $('modeNote').hidden = false;
     $('modeNote').textContent = '로컬 모드: 검토 결과는 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 자주 "JSONL 내보내기"를 해 주세요.';
+    // the open form was built before the saved reviews were loaded: rebuild it from the saved review
+    if (current && reviews.get(current.key) && !load('curation.draft.' + current.key, null)) form = formFromReview(current, reviews.get(current.key));
     renderList(); renderDetail();
   }
   $('reviewer').addEventListener('input', ev => { keep('curation.reviewer', ev.target.value); if (current) renderDetail(); });
@@ -532,7 +596,7 @@ const QUEUE = /*__QUEUE__*/null;
   $('importFile').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importJsonl(f); });
 
   // ---------- export ----------
-  const EXPORT_FIELDS = ['advisor_id', 'status', 'lab_url', 'lab_url_status', 'lab_name', 'intro_text', 'intro_source_url', 'intro_source_kind',
+  const EXPORT_FIELDS = ['advisor_id', 'status', 'lab_url', 'lab_url_status', 'link_kind', 'lab_name', 'lab_name_ko', 'lab_name_en', 'intro_text', 'research_areas', 'research_areas_none', 'intro_source_url', 'intro_source_kind',
     'openalex_author_ids', 'openalex_status', 'scholar_url', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
   async function exportJsonl() {
     const rows = [...reviews.values()].sort((a, b) => a.advisor_id.localeCompare(b.advisor_id))

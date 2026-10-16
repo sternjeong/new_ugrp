@@ -212,6 +212,10 @@
       "desc": "사람이 검증하는 연구실 데이터 정제 작업 폴더(검토 대기열, 검토 결과)",
       "kind": "data"
     },
+    "data/curation/CASES.md": {
+      "desc": "연구실 데이터 정제 사례집: 수집·검증 중 만난 상황과 처리 방식(선례). 비슷한 경우에 먼저 찾아본다",
+      "kind": "doc-ref"
+    },
     "data/curation/queue.json": {
       "desc": "검증 대기열 365건: 후보 링크·문제 플래그·OpenAlex 저자 후보·시험 20명 표시. build_curation_queue.py가 생성",
       "kind": "generated",
@@ -300,6 +304,16 @@
     },
     "tools/build_curation_queue.py": {
       "desc": "final_labs.jsonl과 OpenAlex로 검증 대기열(queue.json)과 검증 페이지 HTML을 만들어요",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/crawl_research_pages.cjs": {
+      "desc": "연구실 사이트의 Research 메뉴와 하위 메뉴(연구 분야)를 가져오는 크롤러(Playwright, LLM 없음, 이어하기 가능)",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/compare_crawl.py": {
+      "desc": "크롤링 결과와 사람이 붙여넣은 연구소개를 비교(포함률, 추가 텍스트, 분야 이름 일치)",
       "kind": "tool",
       "layer": "support"
     },

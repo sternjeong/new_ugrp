@@ -1,7 +1,7 @@
 """
 한글 이름 ↔ 영문 이름 매칭. OpenAlex 저자 후보를 한글 이름으로 고를 때 쓴다.
 
-`feat/vectorRAG` 브랜치 `preprocessing/romanize.py`(d358143)에서 옮겼다. 바꾼 점: 성씨 변형에 한 Hahn, 고 Gho를 더했다
+`feat/vectorRAG` 브랜치 `preprocessing/romanize.py`(d358143)에서 옮겼다. 바꾼 점: 성씨 변형에 한 Hahn, 고 Gho를 더했다(사례집 D-02)
 (한세광 교수의 OpenAlex 표기가 Sei Kwang Hahn이라 대표 논문이 0편이었다).
 
 연구자 DB에는 영문 이름이 없다. 한글 이름을 국어의 로마자 표기법(음운 변화 무시)으로 바꾸고,

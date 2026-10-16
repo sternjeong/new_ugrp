@@ -162,6 +162,24 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 - 검토 결과는 페이지의 "JSONL 내보내기"로 받아 `data/curation/advisors.jsonl`에 넣고 커밋한다.
 - OpenAlex 응답은 `.local/openalex_cache/`에 캐시한다. 다시 실행해도 같은 요청을 반복하지 않는다.
 
+### 연구 페이지 크롤러
+
+사람이 붙여넣는 연구소개를 크롤러로 대신할 수 있는지 시험한다(정제 계획 3.6절). 코드 실행만으로 돌고 LLM을 쓰지 않으므로, 어떤 도구로 실행해도 결과가 같다.
+
+```bash
+PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tools/crawl_research_pages.cjs --pilot   # 시험 20명 (--all: 전체, --key <키>: 한 곳)
+python3 tools/compare_crawl.py --show-missing    # 사람이 붙여넣은 글과 비교
+
+# 전체 실행: 터미널을 닫아도 계속 돈다. 진행은 로그로 본다
+nohup env PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tools/crawl_research_pages.cjs --all --workers 2 > .local/crawl/full.log 2>&1 &
+tail -f .local/crawl/full.log
+```
+
+- 결과는 사이트 단위로 `.local/crawl/research_pages.jsonl`에 한 줄씩 쌓인다. 여러 교수가 쓰는 사이트는 한 번만 가져오고 `advisor_ids`에 모두 적는다. 끊겨도 다시 실행하면 남은 곳부터 이어 간다(`--force`는 다시 가져오기).
+- 한 줄의 필드: `home`(홈 화면 본문), `overview`(연구 메뉴 페이지), `areas`(하위 메뉴 페이지), `tabs`(탭 영역), `area_source`(`submenu`·`tabs`), `image_heavy`(그림 위주), `status`(`ok`·`no_research_menu`·`empty`·`private`·`error`).
+- 크롤러 규칙과 사례 번호는 코드 첫 주석과 [사례집](../data/curation/CASES.md) C절에 있다.
+- 비교가 공정하도록, 시험 검증이 끝날 때까지 크롤링 결과를 검증 페이지에 넣지 않는다.
+
 ### OpenAlex API 키
 
 OpenAlex는 키가 없으면 같은 IP 대역이 함께 쓰는 작은 공용 일일 한도만 준다(2026-10-15에 한도에 걸림). 무료 키를 [발급](https://help.openalex.org/api/authentication/)받아 환경변수 `OPENALEX_API_KEY`로 둔다. 스크립트는 이 환경변수만 읽고, 키를 캐시나 결과 파일에 쓰지 않는다. **키를 저장소 파일이나 명령줄에 직접 적지 않는다**(셸 히스토리에 남는다).

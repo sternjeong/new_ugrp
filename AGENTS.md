@@ -16,6 +16,9 @@ POSTECH 학부생용 연구실 탐색 프로토타입. 의존성 없는 Python �
 - [docs/PRODUCT_PLAN.md](docs/PRODUCT_PLAN.md) — 제품 기준과 결정 기록. 범위 판단의 기준이다.
 - [docs/repo-map.html](docs/repo-map.html) — 저장소 구조도(자동 생성)
 
+## 데이터 정제
+연구실 데이터를 수집·검증·크롤링할 때는 [data/curation/CASES.md](data/curation/CASES.md)(사례집)를 먼저 본다. 한 번 만난 문제는 특이 케이스로 넘기지 않고 선례로 남긴다. 비슷한 상황이면 기존 사례의 처리 방식을 따르고, 새 상황이면 사례를 추가한다. 도구에 반영한 사례는 코드 주석에 사례 번호를 적는다.
+
 ## 디자인
 UI를 만들거나 고칠 때는 작업 전에 [DESIGN.md](DESIGN.md)를 읽고 그 디자인 시스템을 따른다. 토큰에 없는 색·크기·간격을 새로 만들지 말고, 필요하면 DESIGN.md부터 고친다.
 
