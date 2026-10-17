@@ -52,7 +52,8 @@ tools/build_curation_queue.py ──▶ data/curation/queue.json ──▶ 검�
 | 필드 | 타입 | 의미 |
 |---|---|---|
 | `advisor_id` | string | `final_labs.jsonl`의 키 |
-| `status` | string | `verified`(확인 완료) · `hold`(보류) · `excluded`(추천 제외: 퇴임·이직 등) |
+| `status` | string | `verified`(확인 완료) · `hold`(보류) · `excluded`(추천 제외: 퇴임·이직 등) · `recheck`(다시 확인: 기준이 바뀌었거나 문제가 뒤늦게 보임) |
+| `recheck_reason` | string | `recheck`일 때 다시 확인할 점. 다시 저장하면 사라진다 |
 | `lab_url` | string\|null | 확정한 연구실 URL. 사이트가 없으면 null |
 | `link_kind` | string\|null | `lab_site`(연구실 사이트) · `personal_page`(연구실이 없는 교수의 개인 페이지). 링크가 없으면 null |
 | `lab_url_status` | string | `confirmed`(후보 중 선택) · `corrected`(직접 입력) · `none`(사이트 없음) · `unreviewed`(보류·제외로 저장해 링크를 고르지 않음) |

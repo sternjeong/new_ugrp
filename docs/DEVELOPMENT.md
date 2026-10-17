@@ -162,6 +162,13 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 - 검토 결과는 페이지의 "JSONL 내보내기"로 받아 `data/curation/advisors.jsonl`에 넣고 커밋한다.
 - 크롤링 초안을 넣으려면 먼저 `python3 tools/clean_crawl.py`로 `.local/curation/prefill.json`을 만든다. 그다음 위 명령으로 페이지를 만들면 교수마다 "크롤링한 본문" 덩어리, 분야 후보, 크롤링 결과 묶음(본문 확보·부분 확보·실패·링크 없음)이 들어간다.
 
+#### 여럿이 나눠 검토하기(아티팩트)
+- 검증 페이지 아티팩트를 팀원에게 **이메일 초대로 공유하고 권한을 "Contributor" 이상**으로 준다. Viewer·Commenter나 조직 밖 사람이 공개 링크로 들어오면 저장할 수 없다.
+- 교수를 열면 그 교수에 "작업 중" 표시가 남는다(공유 저장소 `claims/<key>`). 다른 사람의 "남은 것" 목록에서는 숨겨지고, 목록에 "다른 사람 작업 중"으로 보인다. 저장하거나 다른 교수로 넘어가면 풀리고, 30분 동안 저장하지 않으면 저절로 풀린다.
+- 학과 필터로 나눠 맡는다. 상단에 전체 처리 수, 내가 처리한 수, 다른 사람이 작업 중인 수가 보인다.
+- 검토 기준이 바뀌거나 뒤늦게 문제가 보인 기록은 지우지 않고 "다시 확인"(`recheck`)으로 바꾸고 이유를 적는다(사례집 E-06). "남은 것"에 다시 나오고, 열면 기존 입력과 이유가 보인다.
+- 하루 작업이 끝나면 한 사람이 "JSONL 내보내기"로 받은 파일을 `data/curation/advisors.jsonl`로 넣고 커밋한다.
+
 #### 로그인 없이 파일로 검토하기(로컬 모드)
 1. VS Code 탐색기에서 `.local/curation_review.html`과 `data/curation/advisors.jsonl`을 마우스 오른쪽 버튼 → Download로 받는다.
 2. HTML 파일을 크롬 등으로 연다. 위쪽에 "로컬 모드" 안내가 보인다.

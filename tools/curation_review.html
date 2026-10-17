@@ -72,6 +72,7 @@ input:hover, textarea:hover, select:hover { border-color: var(--line-strong); }
 .pill.todo { background: var(--surface-muted); color: var(--ink-500); }
 .pill.verified { background: var(--now-bg); color: var(--now); }
 .pill.hold { background: var(--next-bg); color: var(--next); }
+.pill.recheck { background: var(--next-bg); color: var(--next); }
 .pill.excluded { background: var(--surface-muted); color: var(--ink-700); text-decoration: line-through; }
 .pill.draft { background: var(--brand-50); color: var(--brand-ink); }
 
@@ -166,6 +167,7 @@ textarea#intro { min-height: 180px; }
         <button type="button" id="scopePilot" aria-pressed="true">시험 20명</button>
         <button type="button" id="scopeAll" aria-pressed="false">전체</button>
       </div>
+      <select id="deptFilter" aria-label="학과"><option value="all">모든 학과</option></select>
       <select id="groupFilter" aria-label="크롤링 결과">
         <option value="all">크롤링 결과 전체</option>
         <option value="good">본문 확보</option>
@@ -179,6 +181,7 @@ textarea#intro { min-height: 180px; }
         <option value="verified">확인 완료</option>
         <option value="hold">보류</option>
         <option value="excluded">추천 제외</option>
+        <option value="recheck">다시 확인</option>
       </select>
       <input type="text" id="reviewer" placeholder="검토자 이름" aria-label="검토자 이름" hidden>
       <button type="button" class="btn small" id="importBtn">JSONL 불러오기</button>
@@ -205,7 +208,7 @@ const QUEUE = /*__QUEUE__*/null;
 </script>
 <script>
 (() => {
-  const STATUS_LABEL = { todo: '미확인', draft: '작성 중', verified: '확인 완료', hold: '보류', excluded: '추천 제외' };
+  const STATUS_LABEL = { todo: '미확인', draft: '작성 중', verified: '확인 완료', hold: '보류', excluded: '추천 제외', recheck: '다시 확인' };
   const SOURCE_KIND = [['lab_site', '연구실 사이트'], ['personal_page', '교수 개인 페이지'], ['dept_page', '학과 교수 소개'], ['other', '기타']];
   const LINK_KIND = [['lab_site', '연구실 사이트'], ['personal_page', '교수 개인 페이지']];
   const entries = (QUEUE && QUEUE.entries) || [];
@@ -219,7 +222,12 @@ const QUEUE = /*__QUEUE__*/null;
   let ready = !inViewer;
   let current = null, form = null;
   const ui = load('curation.ui', { scope: 'all', status: 'todo', q: '', key: null });
-  ui.group ??= 'all';
+  ui.group ??= 'all'; ui.dept ??= 'all';
+  // "working on it" marks so several reviewers do not open the same professor (claims/<key> in the shared db)
+  const claims = new Map();
+  const CLAIM_MS = 30 * 60 * 1000;
+  const claimOf = key => { const c = claims.get(key); return c && Date.now() - c.at < CLAIM_MS ? c : null; };
+  const claimedByOther = key => { const c = claimOf(key); return !!(c && c.by !== myId); };
   const GROUP_LABEL = { good: '본문 확보', partial: '부분 확보', failed: '크롤링 실패', nolink: '링크 없음' };
   const SRC_LABEL = { home: '홈', research: '연구 페이지', area: '분야', tab: '탭' };
   const EMPLOYMENT = [['active', '재직 중'], ['left', '퇴임·이직'], ['unknown', '모름']];
@@ -257,8 +265,9 @@ const QUEUE = /*__QUEUE__*/null;
     const q = ui.q.trim().toLowerCase();
     return scoped().filter(e => {
       const st = reviews.get(e.key)?.status;
-      if (ui.status === 'todo' && isDone(e.key)) return false;
-      if (['verified', 'hold', 'excluded'].includes(ui.status) && st !== ui.status) return false;
+      if (ui.status === 'todo' && (isDone(e.key) || (claimedByOther(e.key) && e.key !== current?.key))) return false;
+      if (ui.dept !== 'all' && e.departments[0] !== ui.dept) return false;
+      if (['verified', 'hold', 'excluded', 'recheck'].includes(ui.status) && st !== ui.status) return false;
       if (ui.group !== 'all' && (crawlOf(e)?.group || 'nolink') !== ui.group) return false;
       if (!q) return true;
       return [e.display_name, e.name, e.name_en, e.lab_name, ...e.departments].join(' ').toLowerCase().includes(q);
@@ -269,7 +278,9 @@ const QUEUE = /*__QUEUE__*/null;
     $('bar').style.width = s.length ? (done / s.length * 100) + '%' : '0';
     const secs = s.map(e => reviews.get(e.key)?.seconds_spent).filter(Boolean).sort((a, b) => a - b);
     const med = secs.length ? Math.round(secs[Math.floor(secs.length / 2)] / 60 * 10) / 10 : null;
-    $('progressText').textContent = `${done} / ${s.length}명 처리` + (med ? ` · 1명당 중앙값 ${med}분` : '');
+    const mine = db && myId ? s.filter(e => reviews.get(e.key)?.reviewed_by === myId).length : 0;
+    const busy = s.filter(e => claimedByOther(e.key)).length;
+    $('progressText').textContent = `${done} / ${s.length}명 처리` + (mine ? ` · 내가 ${mine}명` : '') + (busy ? ` · 다른 사람 작업 중 ${busy}명` : '') + (med ? ` · 1명당 중앙값 ${med}분` : '');
   }
   function renderList() {
     const list = filtered();
@@ -284,7 +295,8 @@ const QUEUE = /*__QUEUE__*/null;
         h('span', { class: 'li-name', text: e.name ? `${e.name} 교수` : e.display_name }),
         h('span', { class: 'pill ' + st, text: STATUS_LABEL[st] }),
         h('span', { class: 'li-sub', text: [e.departments[0], e.lab_name].filter(Boolean).join(' · ') + (e.flags.length ? ` · 확인할 점 ${e.flags.length}` : '') }),
-        crawlOf(e) ? h('span', { class: 'pill li-tags ' + crawlOf(e).group, text: GROUP_LABEL[crawlOf(e).group] }) : null,
+        claimedByOther(e.key) && !isDone(e.key) ? h('span', { class: 'pill li-tags hold', text: '다른 사람 작업 중' })
+          : crawlOf(e) ? h('span', { class: 'pill li-tags ' + crawlOf(e).group, text: GROUP_LABEL[crawlOf(e).group] }) : null,
       )));
     }
     renderProgress();
@@ -315,7 +327,7 @@ const QUEUE = /*__QUEUE__*/null;
       authorIds: [...(r.openalex_author_ids || [])], openalexNotFound: r.openalex_status === 'not_found', scholarUrl: r.scholar_url || '',
       extraLinks: (r.extra_links || []).join('\n'), employment: r.employment || (e.kind === 'professor' ? 'active' : 'unknown'), introBlocks: [...(r.intro_blocks || [])],
       blockKeep: Object.fromEntries((crawlOf(e)?.blocks || []).map(b => [b.id, r.intro_blocks ? r.intro_blocks.includes(b.id) : b.keep])),
-      note: r.note || '', status: r.status, openedAt: Date.now(), suggested: -1 };
+      note: r.note || '', status: r.status === 'recheck' ? 'verified' : r.status, openedAt: Date.now(), suggested: -1 };
   }
   let draftTimer = null;
   function refreshResult() {   // update errors and save buttons without re-rendering inputs (keeps focus)
@@ -337,8 +349,20 @@ const QUEUE = /*__QUEUE__*/null;
     return '';
   }
 
+  async function claim(key) {
+    if (!db || !myId || !canWrite || isDone(key)) return;
+    const c = claimOf(key);
+    if (c && (c.by !== myId || Date.now() - c.at < 5 * 60 * 1000)) return;   // someone else's, or mine and still fresh
+    try { await db.doc('claims/' + key).set({ by: myId, at: Date.now() }); } catch { /* marks are a convenience */ }
+  }
+  async function release(key) {
+    if (!db || !myId || claimOf(key)?.by !== myId) return;
+    try { await db.doc('claims/' + key).delete(); } catch {}
+  }
   function select(key) {
+    if (current && current.key !== key) release(current.key);
     current = byKey.get(key); if (!current) return;
+    claim(key);
     ui.key = key; keep('curation.ui', ui);
     const r = reviews.get(key);
     const draft = load('curation.draft.' + key, null);
@@ -366,6 +390,8 @@ const QUEUE = /*__QUEUE__*/null;
       h('div', { class: 'meta', text: [e.name && `${e.name}${e.name_en ? ' (' + e.name_en + ')' : ''}`, e.position, e.departments.join(', '), `대학 DB 논문 ${e.db_papers}편`].filter(Boolean).join(' · ') }),
       e.flags.length ? h('div', { class: 'flags' }, e.flags.map(f => h('span', { class: 'flag', text: f }))) : null,
       kindNote ? h('p', { class: 'hint warn', text: kindNote }) : null,
+      r?.status === 'recheck' ? h('p', { class: 'errors', text: `다시 확인할 점: ${(r.recheck_reason || '검토 기준이 바뀌어 다시 확인이 필요해요').replace(/[.\s]+$/, '')}. 고친 뒤 다시 저장해요.` }) : null,
+      claimedByOther(e.key) && !r ? h('p', { class: 'hint warn', id: 'claimNote', text: `다른 사람이 ${Math.max(1, Math.round((Date.now() - claimOf(e.key).at) / 60000))}분 전부터 이 교수를 검토하고 있어요. 다른 교수를 골라 주세요.` }) : null,
       e.intro_excerpt ? h('details', { class: 'old' }, h('summary', { text: '기존 크롤링 본문 앞부분 보기' }), h('p', { text: e.intro_excerpt })) : null,
     );
 
@@ -410,7 +436,10 @@ const QUEUE = /*__QUEUE__*/null;
         h('span', { class: 'hint', text: form.linkKind === 'personal_page' ? '연구실이 없으면 비워 둬요. 소속 연구단·센터는 메모에 적어요.' : '홈페이지나 학과 페이지에 있는 이름을 그대로 적어요. 한쪽 이름만 있으면 그쪽만 적어요.' }),
         h('div', { class: 'row' },
           h('input', { type: 'text', id: 'labNameKo', value: form.labNameKo, placeholder: '한글 이름 (예: 컴퓨터비전 연구실)', 'aria-label': '연구실 한글 이름', oninput: ev => { form.labNameKo = ev.target.value; saveDraft(); } }),
-          h('input', { type: 'text', id: 'labNameEn', value: form.labNameEn, placeholder: '영문 이름 (예: Computer Vision Lab)', 'aria-label': '연구실 영문 이름', oninput: ev => { form.labNameEn = ev.target.value; saveDraft(); } }))),
+          h('input', { type: 'text', id: 'labNameEn', value: form.labNameEn, placeholder: '영문 이름 (예: Computer Vision Lab)', 'aria-label': '연구실 영문 이름', oninput: ev => { form.labNameEn = ev.target.value; saveDraft(); } })),
+        e.name ? h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn small', onclick: () => { form.labNameKo = `${e.name} 교수 연구실`; saveDraft(); renderDetail(); }, text: `"${e.name} 교수 연구실"로 채우기` }),
+          h('span', { class: 'hint', text: '사이트에 연구실 이름이 없을 때만 써요(사례집 A-07).' })) : null),
       h('div', { class: 'helpers' }, h('a', { href: `https://www.google.com/search?q=${q}`, target: '_blank', rel: 'noopener', text: '구글에서 찾기 ↗' })),
     );
   }
@@ -639,6 +668,7 @@ const QUEUE = /*__QUEUE__*/null;
     clearTimeout(draftTimer);
     reviews.set(e.key, doc);
     drop('curation.draft.' + e.key);
+    release(e.key);
     toast(`${e.name || e.display_name} 검토를 저장했어요.`);
     if (next) {
       const list = filtered(); const i = list.findIndex(x => x.key === e.key);
@@ -694,7 +724,7 @@ const QUEUE = /*__QUEUE__*/null;
 
   // ---------- export ----------
   const EXPORT_FIELDS = ['advisor_id', 'status', 'lab_url', 'lab_url_status', 'link_kind', 'lab_name', 'lab_name_ko', 'lab_name_en', 'intro_text', 'research_areas', 'research_areas_none', 'intro_source_url', 'intro_source_kind',
-    'openalex_author_ids', 'openalex_status', 'scholar_url', 'extra_links', 'employment', 'intro_blocks', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
+    'openalex_author_ids', 'openalex_status', 'scholar_url', 'extra_links', 'employment', 'intro_blocks', 'recheck_reason', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
   async function exportJsonl() {
     const rows = [...reviews.values()].sort((a, b) => a.advisor_id.localeCompare(b.advisor_id))
       .map(r => JSON.stringify(Object.fromEntries(EXPORT_FIELDS.map(k => [k, r[k] ?? null]))));
@@ -726,6 +756,10 @@ const QUEUE = /*__QUEUE__*/null;
   function setScope(s) { ui.scope = s; keep('curation.ui', ui); $('scopePilot').setAttribute('aria-pressed', s === 'pilot'); $('scopeAll').setAttribute('aria-pressed', s === 'all'); renderList(); }
   $('scopePilot').addEventListener('click', () => setScope('pilot'));
   $('scopeAll').addEventListener('click', () => setScope('all'));
+  for (const d of [...new Set(entries.map(e => e.departments[0]))].sort((a, b) => a.localeCompare(b, 'ko')))
+    $('deptFilter').append(h('option', { value: d, text: `${d} (${entries.filter(e => e.departments[0] === d).length})` }));
+  $('deptFilter').value = ui.dept;
+  $('deptFilter').addEventListener('change', ev => { ui.dept = ev.target.value; keep('curation.ui', ui); renderList(); });
   $('groupFilter').value = ui.group;
   $('groupFilter').addEventListener('change', ev => { ui.group = ev.target.value; keep('curation.ui', ui); renderList(); });
   $('statusFilter').value = ui.status;
@@ -757,6 +791,16 @@ const QUEUE = /*__QUEUE__*/null;
         form = formFromReview(current, r); renderDetail();
       }
     }, () => { startLocal(); });
+    let claimsLoaded = false;
+    db.collection('claims').onSnapshot(snap => {
+      claims.clear();
+      for (const d of snap.docs) { const v = d.data(); if (v) claims.set(d.id, v); }
+      if (!claimsLoaded) { claimsLoaded = true; claim(current?.key); }   // mark the open professor once others' marks are known
+      renderList();
+      if (current) { const n = $('claimNote'); if (!!n !== (claimedByOther(current.key) && !reviews.get(current.key))) renderDetail(); }
+    }, () => {});
+    setInterval(() => renderList(), 60 * 1000);   // let expired marks drop out of view
+    window.addEventListener('pagehide', () => { if (current) release(current.key); });
   })();
 })();
 </script>
