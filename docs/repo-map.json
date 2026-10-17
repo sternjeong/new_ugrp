@@ -331,6 +331,11 @@
       "kind": "tool",
       "layer": "support"
     },
+    "tools/build_team_docs.cjs": {
+      "desc": "docs/team/src/의 HTML 원본을 A4 PDF로 만드는 스크립트(Playwright, Pretendard 삽입)",
+      "kind": "tool",
+      "layer": "support"
+    },
     "tools/curation_review.html": {
       "desc": "연구실 데이터 검증 페이지 템플릿(링크·연구소개·OpenAlex 저자 확인, JSONL 내보내기·불러오기, 파일로 열면 로컬 모드)",
       "kind": "tool"
@@ -437,8 +442,24 @@
       "desc": "추천 흐름(관심분야→연구실→과목→연구주제) 데이터 모델 제안. ERD, 관계 의미(온톨로지), 기준 데이터 충족도, 임베딩·개념 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 기존 MVP 추천과의 비교(검토 중)",
       "kind": "doc-guide"
     },
-    "docs/guides/data-collection.html": {
-      "desc": "팀 공유용 설명: 기존 크롤러 문제 9가지, 새 수집 파이프라인(크롤러 v2 + 사람 검증), 크롤링 결과, 사람 검증 순서",
+    "docs/team/": {
+      "desc": "팀 공유 문서 공간: PDF 공유본과 HTML 원본(src/). tools/build_team_docs.cjs로 만든다",
+      "kind": "doc-guide"
+    },
+    "docs/team/README.md": {
+      "desc": "팀 공유 문서 목록과 만드는 방법·원칙",
+      "kind": "doc-guide"
+    },
+    "docs/team/src/": {
+      "desc": "팀 공유 PDF의 원본(A4 인쇄용 HTML)",
+      "kind": "doc-guide"
+    },
+    "docs/team/src/lab-data-collection.html": {
+      "desc": "연구실 데이터 수집 과정 PDF의 원본",
+      "kind": "doc-guide"
+    },
+    "docs/team/lab-data-collection.pdf": {
+      "desc": "팀 공유용 PDF: 기존 크롤링 오류 진단부터 크롤러 v2, 사람 검증 98명 결과, 견고한 크롤러 요구사항까지",
       "kind": "doc-guide"
     },
     "docs/archive/": {

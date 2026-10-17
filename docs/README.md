@@ -18,6 +18,7 @@
 | 기준 | [../AGENTS.md](../AGENTS.md) | 사람·AI 도구가 작업을 시작할 때 | 작업 규칙이 바뀔 때 | 해당 항목을 고친다 |
 | 계획 | [plans/](plans/) | 특정 기능의 구현 범위·결정을 볼 때 | 새 기능을 시작할 때 새 파일로 | `YYYY-MM-DD-<주제>.md`. 끝나면 체크만 한다 |
 | 설명 | [guides/](guides/) | 팀원에게 구조·원리를 설명할 때 | 필요할 때 | 독립 HTML·MD |
+| 공유 | [team/](team/) | 팀원에게 문서를 나눠 줄 때 | 공유할 내용이 바뀔 때 | 원본 `team/src/*.html`을 고치고 `node tools/build_team_docs.cjs`로 PDF를 다시 만든다. 목록은 [team/README.md](team/README.md) |
 | 레거시 | [archive/](archive/) | 초기 배경이 궁금할 때 | 고치지 않는다 | 옮겨 넣기만 한다 |
 
 ### 현재 계획 문서
@@ -28,7 +29,9 @@
 ### 설명 자료
 - [system-guide.html](guides/system-guide.html) — 코드 구조, 추천 원리, 크롤링·임베딩·RAG를 붙일 위치를 팀원에게 설명하는 독립 페이지(팀 공유용 초안)
 - [data-model.html](guides/data-model.html) — 관심분야 → 연구실 → 과목 → 연구주제 추천에 필요한 데이터 모델 제안. ERD와 관계 의미, 기준 데이터로 채울 수 있는지, 임베딩과 개념의 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 보완 우선순위, 기존 MVP 추천과의 비교(2026-10-13, 검토 중)
-- [data-collection.html](guides/data-collection.html) — 연구실 데이터 수집 개편 설명(팀 공유용): 기존 크롤러 문제 9가지와 원인, 새 파이프라인(크롤러 v2 + 사람 검증), 시험·전체 크롤링 결과, 사람 검증 순서(2026-10-17)
+
+### 팀 공유 문서(PDF)
+- [연구실 데이터 수집 과정](team/lab-data-collection.pdf) — 기존 크롤링 오류 진단부터 크롤러 v2, 전체 실행, 사람 검증 98명 결과, 견고한 크롤러 요구사항까지(2026-10-17). 이전 `guides/data-collection.html`을 보완해 대체했다
 
 ## 커밋 전 갱신 절차
 
