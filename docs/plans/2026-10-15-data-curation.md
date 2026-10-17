@@ -61,8 +61,10 @@ tools/build_curation_queue.py ──▶ data/curation/queue.json ──▶ 검�
 | `lab_name_en` | string\|null | 연구실 영문 이름 |
 | `lab_name` | string\|null | 표시용 이름 `한글 (영문)`. 2026-10-16 이전 기록은 한 칸에 적은 이름 그대로다 |
 | `intro_text` | string\|null | 붙여넣은 연구소개 원문(분야 개요와 세부 과제 설명을 모두 넣어도 된다) |
-| `research_areas` | array\<string\> | 글에 이름표로 적힌 연구 분야(메뉴·소제목·목록 항목) 그대로. 이름표가 없는 내용은 적지 않는다. 명사형 연구 주제는 이후 개념 태깅 단계에서 AI가 원문 인용과 함께 뽑고 사람이 승인한다 |
+| `research_areas` | array\<string\> | 글에 이름표로 적힌 연구 분야(메뉴·소제목·목록 항목) 그대로. `intro_text` 어디에든 같은 표현으로 있어야 한다. 이름표가 없는 내용은 적지 않는다. 명사형 연구 주제는 이후 개념 태깅 단계에서 AI가 원문 인용과 함께 뽑고 사람이 승인한다 |
 | `research_areas_none` | bool | 글에 분야 제목이 하나도 없음 |
+| `intro_is_image` | bool | 연구 소개가 그림으로 되어 있음(B-05) |
+| `image_page_urls` | array\<string\> | 연구 소개 그림이 있는 페이지 주소. `intro_is_image`이면 1개 이상. 이후 OCR 확인에 쓴다 |
 | `intro_source_url` | string\|null | 연구소개를 옮긴 페이지 |
 | `intro_source_kind` | string\|null | `lab_site` · `personal_page` · `dept_page` · `other` |
 | `openalex_author_ids` | array\<string\> | 확인한 OpenAlex 저자 ID(`A…`) |
@@ -70,6 +72,7 @@ tools/build_curation_queue.py ──▶ data/curation/queue.json ──▶ 검�
 | `scholar_url` | string\|null | 구글 스칼라 프로필(선택) |
 | `extra_links` | array\<string\> | 추가 링크(공동 연구실 사이트와 개인 페이지가 함께 있을 때 등) |
 | `employment` | string | 재직 상태 `active`(재직 중) · `left`(퇴임·이직) · `unknown`(모름) |
+| `pi_name_ko`, `pi_name_en`, `pi_department`, `pi_source_url`, `pi_not_found` | string\|null, bool | 교수 미확인 연구실(`lab:` 레코드)에서 사람이 찾은 지도교수 이름·학과·확인한 페이지, 찾지 못함 여부 |
 | `intro_blocks` | array\<string\> | 연구소개를 채울 때 쓴 크롤링 덩어리 id(크롤링 사본 기준, 출처 추적용) |
 | `note` | string | 검토 메모 |
 | `reviewed_by` | string | 검토자. 아티팩트에서는 사용자 id(이름은 저장하지 않는다), 로컬 모드에서는 입력한 검토자 이름 |
