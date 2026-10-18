@@ -462,6 +462,59 @@
       "desc": "팀 공유용 PDF: 기존 크롤링 오류 진단부터 크롤러 v2, 사람 검증 98명 결과, 견고한 크롤러 요구사항까지",
       "kind": "doc-guide"
     },
+    "docs/midterm-report/": {
+      "desc": "2026 UGRP 중간보고서 작성 공간: 본문, BM 그림, 시제품 화면 캡처",
+      "kind": "doc-guide"
+    },
+    "docs/midterm-report/README.md": {
+      "desc": "중간보고서 폴더 안내: 파일, 작성 기준(연구계획서 문체·수치 출처), 다시 만드는 방법",
+      "kind": "doc-guide"
+    },
+    "docs/midterm-report/report.md": {
+      "desc": "중간보고서 본문. 학교 양식 Ⅰ~Ⅲ 순서대로 칸마다 붙여넣을 글",
+      "kind": "doc-guide"
+    },
+    "docs/midterm-report/business-model.html": {
+      "desc": "비즈니스 모델 그림의 원본(고객·가치·수익화 3단계)",
+      "kind": "doc-guide"
+    },
+    "docs/midterm-report/business-model.png": {
+      "desc": "중간보고서 비즈니스 모델 그림",
+      "kind": "asset"
+    },
+    "docs/midterm-report/capture_screenshots.cjs": {
+      "desc": "새 DB 서버와 검증 페이지에서 시제품 화면을 캡처하고 BM 그림을 PNG로 만드는 스크립트",
+      "kind": "tool"
+    },
+    "docs/midterm-report/screenshots/": {
+      "desc": "중간보고서 시제품 사진(데스크톱 2배율·모바일 3배율 캡처)",
+      "kind": "asset"
+    },
+    "docs/midterm-report/screenshots/*.png": {
+      "desc": "시제품 화면 캡처",
+      "kind": "asset",
+      "collapse": true
+    },
+    "docs/midterm-report/sources/": {
+      "desc": "중간보고서 참고 자료(2026-10-18 업로드): 연구계획서, 학교 양식, 설문 2종",
+      "kind": "doc-archive"
+    },
+    "docs/midterm-report/sources/연구계획서_2026-04-26.pdf": {
+      "desc": "제출한 2026 UGRP 연구계획서. 중간보고서 문체·핵심 표현의 기준",
+      "kind": "doc-archive"
+    },
+    "docs/midterm-report/sources/중간보고서_양식.md": {
+      "desc": "학교 중간보고서 양식(작성 요령 포함)",
+      "kind": "doc-archive"
+    },
+    "docs/midterm-report/sources/설문_학부생_연구실선택경험과정보수요.pdf": {
+      "desc": "학부생 대상 설문(연구실 선택 경험과 정보 수요, 커피챗 이용 의향). 베타테스트 기간에 보완해 배포 예정",
+      "kind": "doc-archive"
+    },
+    "docs/midterm-report/sources/설문_대학원생_커피챗참여조건.pdf": {
+      "desc": "대학원생 대상 설문(학부생과의 커피챗 참여 조건·보상)",
+      "kind": "doc-archive"
+    },
     "docs/archive/": {
       "desc": "레거시 문서. 고치지 않아요",
       "kind": "doc-archive"

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3분커리 비즈니스 모델</title>
+<meta name="description" content="중간보고서 비즈니스 모델 그림의 원본. capture_screenshots.cjs가 business-model.png로 찍는다">
+<link rel="stylesheet" href="../../curri/static/fonts.css">
+<style>
+/* 중간보고서용 BM 그림(1600px 고정 폭, 밝은 테마 한 가지). 토큰은 DESIGN.md를 따른다. */
+:root{
+  --paper:#FBFBF7;--surface:#FFFFFF;--surface-muted:#F1F4F2;--line:#E1E6E3;--line-strong:#B9C4C1;
+  --ink-900:#12292D;--ink-700:#34474B;--ink-500:#5B6E72;
+  --brand:#0A5C66;--brand-ink:#083D44;--brand-50:#E5F0EF;
+  --now:#2C6A4A;--now-bg:#EAF3EC;--next:#8F5410;--next-bg:#FAF0E2;
+  --font-sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --font-mono:"SF Mono",ui-monospace,Menlo,Consolas,"D2Coding",monospace;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-full:999px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink-700);font-family:var(--font-sans);font-size:15px;line-height:24px;letter-spacing:-.01em;word-break:keep-all}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{color:var(--ink-900);font-weight:700}
+.canvas{width:1600px;padding:40px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.head h1{font-size:30px;line-height:40px;letter-spacing:-.02em}
+.head p{font-size:15px;color:var(--ink-500)}
+.label{display:block;font-family:var(--font-mono);font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;color:var(--brand);margin-bottom:6px}
+.label.ko{font-family:var(--font-sans)}
+.flow{display:grid;grid-template-columns:1fr 96px 1.25fr 96px 1fr;align-items:stretch;margin-top:28px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px}
+.box h2{font-size:22px;line-height:32px;letter-spacing:-.015em;margin-bottom:4px}
+.box .sub{font-size:14px;line-height:22px;color:var(--ink-500);margin-bottom:14px}
+.box.core{border:2px solid var(--brand);background:var(--surface)}
+.box h3{font-size:14px;line-height:22px;font-weight:650;margin-top:14px}
+ul{padding-left:18px}
+li{font-size:14px;line-height:22px}
+li+li{margin-top:2px}
+.arrows{display:flex;flex-direction:column;justify-content:center;gap:28px;align-items:center;color:var(--ink-500);font-size:12px;line-height:16px;text-align:center}
+.arrows span{display:block;font-size:22px;color:var(--brand);line-height:24px}
+.pay{display:inline-block;margin-top:14px;padding:4px 10px;border-radius:var(--r-full);background:var(--next-bg);color:var(--next);font-size:13px;line-height:20px;font-weight:600}
+.pay.free{background:var(--now-bg);color:var(--now)}
+.under{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.strip{background:var(--surface-muted);border-radius:var(--r-md);padding:16px 20px}
+.strip h3{font-size:14px;line-height:22px;font-weight:650;margin-bottom:4px}
+.strip p{font-size:14px;line-height:22px}
+.stages-title{margin-top:32px;font-size:22px;line-height:32px;letter-spacing:-.015em}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 22px;border-top:4px solid var(--line-strong)}
+.stage.s1{border-top-color:var(--now)}
+.stage.s2{border-top-color:var(--next)}
+.stage.s3{border-top-color:var(--brand)}
+.stage h3{font-size:17px;line-height:26px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+.gate{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:20px;color:var(--ink-500)}
+.gate b{color:var(--ink-900);font-weight:600}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div>
+      <span class="label ko">3분커리 · 비즈니스 모델</span>
+      <h1>학생에게는 연구실 탐색 가치를, 대학에는 학생과 자원의 연결을</h1>
+    </div>
+    <p>2026 UGRP 기술창업트랙 중간보고 · 오뚜기부대</p>
+  </div>
+
+  <div class="flow">
+    <div class="box">
+      <span class="label ko">핵심 유저</span>
+      <h2>학생</h2>
+      <p class="sub">연구참여·연구실 진학을 고민하는 학부생</p>
+      <h3>받는 가치</h3>
+      <ul>
+        <li>몰랐던 연구실과 예상하지 못한 연결 발견</li>
+        <li>연구실마다 원문으로 확인한 추천 근거</li>
+        <li>수강 경험에 맞춘 연구 가이드와 준비 경로</li>
+        <li>후보 연구실 2~3곳과 선택 이유 정리</li>
+      </ul>
+      <span class="pay free">1단계 무료 → 2단계 크레딧</span>
+    </div>
+    <div class="arrows"><div><span>⇄</span>관심 입력<br>추천·가이드</div></div>
+    <div class="box core">
+      <span class="label ko">서비스</span>
+      <h2>3분커리</h2>
+      <p class="sub">근거 기반 연구실 추천 · 연구 가이드</p>
+      <h3>핵심 자원</h3>
+      <ul>
+        <li>사람이 검증한 연구실 데이터베이스(연구소개·논문·링크)</li>
+        <li>대학 단위로 연구실 페이지를 모으는 고도화된 크롤러</li>
+        <li>한 번 만든 임베딩·개념 체계를 반복해 쓰는 추천 엔진</li>
+        <li>근거 묶음 안에서만 쓰는 LLM 연구 주제 제안(최소 호출)</li>
+      </ul>
+    </div>
+    <div class="arrows"><div><span>⇄</span>학생-연구실<br>연결 지원</div></div>
+    <div class="box">
+      <span class="label ko">구매 고객</span>
+      <h2>대학</h2>
+      <p class="sub">학사운영·학생지원 부서, 학과</p>
+      <h3>받는 가치</h3>
+      <ul>
+        <li>학생이 적재적소의 연구실로 연결되는 환경</li>
+        <li>특정 분야에 치우치지 않는 고른 자원 활용</li>
+        <li>학생 관심사 트렌드 리포트(장기)</li>
+      </ul>
+      <span class="pay">대학 페이지의 핵심 서비스 · B2G 라이선스(가능 시)</span>
+    </div>
+  </div>
+
+  <div class="under">
+    <div class="strip">
+      <h3>데이터 원천</h3>
+      <p>연구실 홈페이지(연구소개), 강의계획서, OpenAlex 논문(제목·초록). 모두 공개 자료이며, 사람이 링크·신원을 확인한 것만 근거로 씁니다.</p>
+    </div>
+    <div class="strip">
+      <h3>비용 구조</h3>
+      <p>대학 단위 데이터 구축(크롤링·검증), 서버 운영, LLM API(연구 가이드 생성 때만). 임베딩은 데이터가 바뀔 때만 다시 계산합니다.</p>
+    </div>
+  </div>
+
+  <h2 class="stages-title">수익화 단계</h2>
+  <div class="stages">
+    <div class="stage s1">
+      <span class="label">STAGE 01</span>
+      <h3>포스텍 베타 · 무료</h3>
+      <ul>
+        <li>첫 연구실 상세 탐색은 로그인 없이, 두 번째부터 로그인</li>
+        <li>교내 클로즈베타로 추천 근거의 납득도, 후보 압축, 재방문 확인</li>
+      </ul>
+      <p class="gate"><b>다음 단계 조건</b> · 베타테스트에서 충분한 사용자 가치가 증명될 것</p>
+    </div>
+    <div class="stage s2">
+      <span class="label">STAGE 02</span>
+      <h3>크레딧 기반 과금</h3>
+      <ul>
+        <li>관심 입력과 추천 목록은 계속 무료</li>
+        <li>추가 연구실 상세 탐색·연구 가이드 생성에 크레딧 사용</li>
+        <li>크레딧 단가는 실제 LLM 호출 비용과 반복 수요로 정함</li>
+      </ul>
+      <p class="gate"><b>다음 단계 조건</b> · 포스텍 성공 사례와 크롤러로 대학 하나를 빠르게 구축할 수 있을 것</p>
+    </div>
+    <div class="stage s3">
+      <span class="label">STAGE 03</span>
+      <h3>다른 대학으로 확장</h3>
+      <ul>
+        <li>고도화된 연구실 크롤러로 과기원·연구 중심 대학 데이터 구축</li>
+        <li>각 대학 페이지의 핵심 서비스 중 하나로 자리잡기</li>
+        <li>가능한 대학과는 B2G 라이선스 계약 검토</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>
