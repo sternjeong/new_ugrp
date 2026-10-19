@@ -170,11 +170,10 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 - 하루 작업이 끝나면 한 사람이 "JSONL 내보내기"로 받은 파일을 `data/curation/advisors.jsonl`로 넣고 커밋한다.
 
 #### 로그인 없이 파일로 검토하기(로컬 모드)
-1. VS Code 탐색기에서 `.local/curation_review.html`과 `data/curation/advisors.jsonl`을 마우스 오른쪽 버튼 → Download로 받는다.
-2. HTML 파일을 크롬 등으로 연다. 위쪽에 "로컬 모드" 안내가 보인다.
-3. 처음 한 번 "JSONL 불러오기"로 받은 `advisors.jsonl`을 넣는다. 이미 검토한 교수가 "확인 완료"로 보인다.
-4. "검토자 이름"을 넣고, "본문 확보" 묶음부터 검토한다.
-5. 몇 명마다 "JSONL 내보내기"를 누른다. 받은 파일(지금까지의 모든 검토가 들어 있다)을 VS Code 탐색기의 `data/curation/`으로 끌어다 놓고 이름을 `advisors.jsonl`로 바꿔 덮어쓴다.
+1. 최신 기록으로 페이지를 만든다: 아티팩트 기록을 `data/curation/advisors.jsonl`로 옮긴 뒤 `python3 tools/build_curation_queue.py --page .local/curation_review.html`. 페이지에 `advisors.jsonl`의 검토 기록이 들어간다(`--reviews`로 다른 파일 지정).
+2. VS Code 탐색기에서 `.local/curation_review.html`을 마우스 오른쪽 버튼 → Download로 받아 크롬 등으로 연다. 위쪽에 "로컬 모드" 안내가 보이고, 이미 검토한 교수가 상태와 함께 보인다. 브라우저에 더 최신 기록이 있으면 그것을 남긴다(따로 "JSONL 불러오기"를 하지 않아도 된다).
+3. "검토자 이름"을 넣고, "남은 것"을 학과 필터로 골라 검토한다. 로컬 모드에는 "작업 중" 표시가 없으니 아티팩트에서 함께 하는 사람과 학과를 나눠 맡는다.
+4. 몇 명마다 "JSONL 내보내기"를 누른다. 받은 파일(지금까지의 모든 검토가 들어 있다)을 VS Code 탐색기의 `data/curation/`으로 끌어다 놓고 이름을 `advisors.jsonl`로 바꿔 덮어쓴다. 아티팩트에도 합치려면 아티팩트에서 "JSONL 불러오기"로 넣는다(같은 교수는 더 최신 검토를 남긴다).
 
 결과는 그 브라우저에만 저장된다. 같은 컴퓨터·같은 브라우저라면 새 버전 HTML을 받아 열어도 결과가 남는다. 다른 브라우저로 옮길 때는 내보낸 파일을 다시 불러온다.
 - OpenAlex 응답은 `.local/openalex_cache/`에 캐시한다. 다시 실행해도 같은 요청을 반복하지 않는다.

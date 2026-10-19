@@ -207,6 +207,8 @@ textarea#intro { min-height: 180px; }
 
 <script>
 const QUEUE = /*__QUEUE__*/null;
+// reviews already in data/curation/advisors.jsonl when the page was built; local mode starts from them
+const SEED = /*__SEED__*/null;
 </script>
 <script>
 (() => {
@@ -732,6 +734,13 @@ const QUEUE = /*__QUEUE__*/null;
     db = null; ready = true;
     reviews.clear();
     for (const [k, v] of Object.entries(load('curation.reviews', {}) || {})) if (byKey.has(k)) reviews.set(k, v);
+    let seeded = 0;
+    for (const row of SEED || []) {   // keep whichever review is newer, as in importJsonl
+      const key = keyByAdvisor.get(row.advisor_id), prev = key && reviews.get(key);
+      if (!key || !row.status || (prev && prev.reviewed_at >= row.reviewed_at)) continue;
+      reviews.set(key, { ...row, key }); seeded++;
+    }
+    if (seeded) persistLocal();
     $('reviewer').hidden = false;
     $('reviewer').value = load('curation.reviewer', '');
     $('modeNote').hidden = false;

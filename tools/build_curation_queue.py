@@ -313,15 +313,21 @@ def build(offline: bool) -> dict:
     }
 
 
-def build_page(queue: dict, out: Path, prefill: Path | None = None) -> None:
+def build_page(queue: dict, out: Path, prefill: Path | None = None, reviews: Path | None = None) -> None:
     """Inline the queue into the page; with a prefill file (tools/clean_crawl.py), attach each
-    professor's crawl draft as entry['crawl']."""
+    professor's crawl draft as entry['crawl']. With a reviews file (advisors.jsonl), inline the saved
+    reviews so local mode starts from them (newer reviews in the browser are kept)."""
     if prefill and prefill.exists():
         drafts = json.loads(prefill.read_text(encoding='utf-8'))['advisors']
         queue = {**queue, 'entries': [{**e, 'crawl': drafts.get(e['advisor_id'])} for e in queue['entries']]}
         print(f'크롤링 초안 포함: {prefill}')
     payload = json.dumps(queue, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     html = TEMPLATE.read_text(encoding='utf-8').replace('/*__QUEUE__*/null', payload, 1)
+    if reviews and reviews.exists():
+        rows = [json.loads(l) for l in reviews.read_text(encoding='utf-8').splitlines() if l.strip()]
+        seed = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+        html = html.replace('/*__SEED__*/null', seed, 1)
+        print(f'검토 기록 포함: {reviews} ({len(rows)}명)')
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding='utf-8')
     print(f'검증 페이지 → {out} ({out.stat().st_size // 1024} KB)')
@@ -333,6 +339,8 @@ def main() -> None:
     ap.add_argument('--page', type=Path, help='검증 페이지 HTML을 만들 경로')
     ap.add_argument('--prefill', type=Path, default=ROOT / '.local/curation/prefill.json',
                     help='tools/clean_crawl.py가 만든 크롤링 초안(있으면 페이지에 넣는다)')
+    ap.add_argument('--reviews', type=Path, default=ROOT / 'data/curation/advisors.jsonl',
+                    help='검토 기록(있으면 페이지에 넣어 로컬 모드가 이 기록에서 시작한다)')
     args = ap.parse_args()
     queue = build(args.offline)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -340,7 +348,7 @@ def main() -> None:
     print(f'대기열 {queue["count"]}건 → {OUT.relative_to(ROOT)}')
     print('플래그:', queue['flag_counts'])
     if args.page:
-        build_page(queue, args.page, args.prefill)
+        build_page(queue, args.page, args.prefill, args.reviews)
 
 
 if __name__ == '__main__':
