@@ -163,6 +163,7 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 - 크롤링 초안을 넣으려면 먼저 `python3 tools/clean_crawl.py`로 `.local/curation/prefill.json`을 만든다. 그다음 위 명령으로 페이지를 만들면 교수마다 "크롤링한 본문" 덩어리, 분야 후보, 크롤링 결과 묶음(본문 확보·부분 확보·실패·링크 없음)이 들어간다.
 
 #### 여럿이 나눠 검토하기(아티팩트)
+- 검증 페이지: https://claude.ai/artifact/VUFwUrZDpA56QepxDuEnxq (다른 외부 페이지 링크는 [문서 지도](README.md#외부-페이지claudeai-아티팩트)에 있다)
 - 검증 페이지 아티팩트를 팀원에게 **이메일 초대로 공유하고 권한을 "Contributor" 이상**으로 준다. Viewer·Commenter나 조직 밖 사람이 공개 링크로 들어오면 저장할 수 없다.
 - 교수를 열면 그 교수에 "작업 중" 표시가 남는다(공유 저장소 `claims/<key>`). 다른 사람의 "남은 것" 목록에서는 숨겨지고, 목록에 "다른 사람 작업 중"으로 보인다. 저장하거나 다른 교수로 넘어가면 풀리고, 30분 동안 저장하지 않으면 저절로 풀린다.
 - 학과 필터로 나눠 맡는다. 상단에 전체 처리 수, 내가 처리한 수, 다른 사람이 작업 중인 수가 보인다.

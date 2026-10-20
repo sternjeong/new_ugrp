@@ -3,6 +3,20 @@
 3분커리 문서를 역할별로 정리했다. 무엇을 언제 읽고, 언제 고치는지 적어 두었다.
 저장소 전체 구조는 [repo-map.html](repo-map.html)을 브라우저로 열어 보면 된다.
 
+## 외부 페이지(claude.ai 아티팩트)
+
+저장소 밖에 올린 페이지의 링크를 모아 둔다. claude.ai 계정으로 로그인해야 열린다. 저장 결과의 기준은 항상 저장소 파일이므로, 페이지에서 입력한 내용은 저장소로 옮겨 커밋한다.
+
+| 페이지 | 링크 | 용도 | 저장소 쪽 기준 파일 |
+|---|---|---|---|
+| **연구실 데이터 검증** | https://claude.ai/artifact/VUFwUrZDpA56QepxDuEnxq | 지금 쓰는 검증 페이지. 여럿이 나눠 검토한다([사용법](DEVELOPMENT.md#여럿이-나눠-검토하기아티팩트)) | `data/curation/advisors.jsonl` |
+| 연구실 프로필 검토 | https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b | 4개 학과 MVP 프로필 판정 입력(2026-09) | `data/legacy/mvp-4dept/profile_reviews.json` |
+| 추천 흐름 데이터 모델 | https://claude.ai/artifact/MEW8sBGBowzDPR5R9yEV1v | 데이터 모델 제안 공유본(2026-10-14) | [guides/data-model.html](guides/data-model.html) |
+| 연구실 데이터 수집 개편 | https://claude.ai/artifact/NyZN2voP4yn4CNiPewJum6 | 데이터 수집 설명 이전판(2026-10-17). 지금은 PDF로 대체 | [team/lab-data-collection.pdf](team/lab-data-collection.pdf) |
+| 3분커리 화면 검토 | https://claude.ai/artifact/HaeQAy687qUHqUQRwCJB4u | 초기 MVP 화면 검토(2026-09-16) | — |
+
+새 아티팩트를 올리면 이 표에 한 줄 추가한다.
+
 ## 문서 종류
 
 | 종류 | 문서 | 언제 읽나 | 언제 고치나 | 고치는 방식 |
