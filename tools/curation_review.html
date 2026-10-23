@@ -147,6 +147,23 @@ textarea#intro { min-height: 180px; }
 .pill.failed, .pill.nolink { background: var(--surface-muted); color: var(--ink-500); }
 .li-tags { grid-column: 2; grid-row: 2; justify-self: end; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink-900); color: #fff; padding: 10px 16px; border-radius: var(--r-sm); font-size: 14px; box-shadow: var(--shadow-overlay); z-index: 20; }
+.issues { max-width: 1240px; margin: 0 auto; padding-top: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.issue-box { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--next); border-radius: var(--r-lg); }
+.issue-box > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 20px; cursor: pointer; }
+.issue-box > summary strong { font-size: 17px; line-height: 26px; font-weight: 650; color: var(--ink-900); }
+.issue-box > summary span { font-size: 13px; color: var(--ink-500); }
+.issue-box > summary .issue-toggle { margin-left: auto; font-weight: 600; color: var(--brand); }
+.issue-body { display: grid; gap: 16px; padding: 0 20px 16px; max-height: 360px; overflow-y: auto; }
+.issue-group h4 { margin: 0 0 4px; font-size: 14px; line-height: 22px; font-weight: 600; color: var(--ink-900); }
+.issue-group h4 .mono { font-size: 12px; color: var(--ink-500); margin-left: 6px; }
+.issue-group ul { list-style: none; margin: 0; padding: 0; }
+.issue-group li + li { border-top: 1px solid var(--line); }
+.issue-group li button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; width: 100%; padding: 8px 4px; cursor: pointer; }
+.issue-group li button:hover { background: var(--surface-muted); }
+.issue-group li button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.issue-name { font-size: 14px; font-weight: 600; color: var(--ink-900); }
+.issue-name small { font-size: 12px; font-weight: 400; color: var(--ink-500); margin-left: 6px; }
+.issue-why { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--ink-700); }
 .export-box { display: grid; gap: 8px; }
 .export-box textarea { font: 400 12px/18px var(--font-mono); min-height: 140px; }
 
@@ -193,6 +210,8 @@ textarea#intro { min-height: 180px; }
   </div>
   <p class="mode-note" id="modeNote" hidden></p>
 </header>
+
+<section class="issues" id="issues" aria-label="확인이 필요한 기록" hidden></section>
 
 <main class="layout">
   <nav class="list" aria-label="교수 목록">
@@ -304,6 +323,47 @@ const SEED = /*__SEED__*/null;
       )));
     }
     renderProgress();
+    renderIssues();
+  }
+
+  // ---------- issues: records someone has to look at again, shown above the list ----------
+  // Saved records that break a rule the page can check (the same rules save() now blocks).
+  function ruleIssues(r) {
+    const out = [];
+    if (r.status !== 'excluded' && r.research_areas?.length && r.research_areas_none) out.push('분야 이름과 "이 글에는 분야 제목이 없어요"가 함께 체크됐어요. 이름이 있으면 체크를 꺼요(사례집 B-11).');
+    if (r.employment === 'left' && r.status !== 'excluded') out.push('재직 상태가 퇴임·이직인데 "추천 제외"가 아니에요(사례집 A-02).');
+    if (['hold', 'excluded'].includes(r.status) && !(r.note || '').trim()) out.push(`"${STATUS_LABEL[r.status]}" 이유가 메모에 없어요.`);
+    return out;
+  }
+  function renderIssues() {
+    const box = $('issues');
+    const s = scoped();
+    const groups = [['recheck', '다시 확인', []], ['rule', '규칙 검사에 걸림', []], ['hold', '보류', []]];
+    for (const e of s) {
+      const r = reviews.get(e.key); if (!r) continue;
+      const rules = r.status === 'recheck' ? [] : ruleIssues(r);
+      if (r.status === 'recheck') groups[0][2].push([e, r.recheck_reason || '검토 기준이 바뀌어 다시 확인이 필요해요.']);
+      else if (rules.length) groups[1][2].push([e, rules.join(' ')]);
+      else if (r.status === 'hold') groups[2][2].push([e, (r.note || '').trim()]);
+    }
+    const left = s.filter(e => !reviews.get(e.key)).length;
+    const total = groups.reduce((n, g) => n + g[2].length, 0);
+    box.hidden = !total;
+    if (!total) { box.replaceChildren(); return; }
+    const scroll = box.querySelector('.issue-body')?.scrollTop || 0;
+    const details = h('details', { class: 'issue-box', open: ui.issuesOpen !== false, ontoggle: ev => { ui.issuesOpen = ev.target.open; keep('curation.ui', ui); ev.target.querySelector('.issue-toggle').textContent = ev.target.open ? '접기' : '펼치기'; } },
+      h('summary', {}, h('strong', { text: '확인이 필요한 기록' }),
+        h('span', { text: [...groups.filter(g => g[2].length).map(g => `${g[1]} ${g[2].length}건`), `아직 안 연 기록 ${left}명`].join(' · ') }),
+        h('span', { class: 'issue-toggle', text: ui.issuesOpen !== false ? '접기' : '펼치기' })),
+      h('div', { class: 'issue-body' }, groups.filter(g => g[2].length).map(([, label, items]) =>
+        h('div', { class: 'issue-group' },
+          h('h4', {}, label, h('span', { class: 'mono', text: String(items.length) })),
+          h('ul', {}, items.map(([e, why]) => h('li', {}, h('button', { type: 'button', onclick: () => select(e.key) },
+            h('span', { class: 'pill ' + reviews.get(e.key).status, text: STATUS_LABEL[reviews.get(e.key).status] }),
+            h('span', { class: 'issue-name' }, e.name ? `${e.name} 교수` : e.display_name, h('small', { text: [e.departments[0], claimedByOther(e.key) ? '다른 사람 작업 중' : null].filter(Boolean).join(' · ') })),
+            h('span', { class: 'issue-why', text: why || '메모 없음' })))))))));
+    box.replaceChildren(details);
+    const body = box.querySelector('.issue-body'); if (body) body.scrollTop = scroll;
   }
 
   // ---------- form state ----------
@@ -404,8 +464,8 @@ const SEED = /*__SEED__*/null;
       e.intro_excerpt ? h('details', { class: 'old' }, h('summary', { text: '기존 크롤링 본문 앞부분 보기' }), h('p', { text: e.intro_excerpt })) : null,
     );
 
-    root.replaceChildren(head, e.kind === 'lab_only' ? piCard(e) : null, linkCard(e), introCard(e),
-      e.kind !== 'lab_only' || (form.piNameKo || form.piNameEn).trim() ? authorCard(e) : null, resultCard(e, r));
+    root.replaceChildren(...[head, e.kind === 'lab_only' ? piCard(e) : null, linkCard(e), introCard(e),
+      e.kind !== 'lab_only' || (form.piNameKo || form.piNameEn).trim() ? authorCard(e) : null, resultCard(e, r)].filter(Boolean));   // a null child would print "null"
   }
 
   const allDepts = [...new Set(entries.flatMap(e => e.departments))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -620,6 +680,8 @@ const SEED = /*__SEED__*/null;
   function problems(e) {
     const out = [];
     if (ready && !db && !reviewerName()) out.push('위쪽 "검토자 이름"을 넣어 주세요. 여러 사람이 나눠 검토할 때 구분해요.');
+    if (form.status !== 'excluded' && areaList().length && form.areasNone) out.push('STEP 02 분야 이름을 적었으면 "이 글에는 분야 제목이 없어요" 체크를 꺼 주세요. 둘은 함께 쓸 수 없어요(사례집 B-11).');
+    if (['hold', 'excluded'].includes(form.status) && !form.note.trim()) out.push(`"${STATUS_LABEL[form.status]}"로 저장하려면 메모에 이유를 적어 주세요.`);
     if (form.status !== 'verified') return out;
     if (form.link === null) out.push('STEP 01에서 링크를 고르거나 "링크 없음"을 골라 주세요.');
     if (form.linkKind !== 'personal_page' && !(form.labNameKo || '').trim() && !(form.labNameEn || '').trim()) out.push('STEP 01 연구실 이름을 한글이나 영문 중 하나 이상 적어 주세요.');
