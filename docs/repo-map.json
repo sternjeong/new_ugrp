@@ -463,6 +463,14 @@
       "desc": "연구실 데이터 수집 과정 PDF의 원본",
       "kind": "doc-guide"
     },
+    "docs/team/src/lab-data-curation-result.html": {
+      "desc": "연구실 데이터 정제 결과 PDF의 원본(화면에서도 읽힘)",
+      "kind": "doc-guide"
+    },
+    "docs/team/lab-data-curation-result.pdf": {
+      "desc": "팀 공유용 PDF: 사람 검증 365건의 결론(확인 완료 305·추천 제외 60), 과정, 정한 규칙, 남은 일",
+      "kind": "doc-guide"
+    },
     "docs/team/lab-data-collection.pdf": {
       "desc": "팀 공유용 PDF: 기존 크롤링 오류 진단부터 크롤러 v2, 사람 검증 98명 결과, 견고한 크롤러 요구사항까지",
       "kind": "doc-guide"

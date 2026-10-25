@@ -9,6 +9,7 @@
 
 | 페이지 | 링크 | 용도 | 저장소 쪽 기준 파일 |
 |---|---|---|---|
+| **연구실 데이터 정제 결과** | https://claude.ai/artifact/NRohYsDXF92YYzeFPnNawq | 팀원 공유용 정제 결과 요약(2026-10-25). 원본은 저장소에 있다 | `docs/team/src/lab-data-curation-result.html` |
 | **연구실 데이터 검증** | https://claude.ai/artifact/VUFwUrZDpA56QepxDuEnxq | 지금 쓰는 검증 페이지. 여럿이 나눠 검토한다([사용법](DEVELOPMENT.md#여럿이-나눠-검토하기아티팩트)) | `data/curation/advisors.jsonl` |
 | 연구실 프로필 검토 | https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b | 4개 학과 MVP 프로필 판정 입력(2026-09) | `data/legacy/mvp-4dept/profile_reviews.json` |
 | 추천 흐름 데이터 모델 | https://claude.ai/artifact/MEW8sBGBowzDPR5R9yEV1v | 데이터 모델 제안 공유본(2026-10-14) | [guides/data-model.html](guides/data-model.html) |

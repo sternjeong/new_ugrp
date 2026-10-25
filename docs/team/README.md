@@ -24,3 +24,4 @@ Playwright는 크롤러와 같은 것(`.local/pw`)을 쓴다. 설치 방법은 [
 | 문서 | 내용 | 기준일 |
 |---|---|---|
 | [연구실 데이터 수집 과정](lab-data-collection.pdf) | 기존 크롤링 데이터의 오류 진단 → 원인 9가지 → 사람 정답 20명과 사례집 → 크롤러 v2 → 전체 실행 중 고친 오류 → 정리 → 사람 검증(팀 병렬)과 98명 결과 → 견고한 크롤러 요구사항 15개, 실행 명령 부록. 원본 [src/lab-data-collection.html](src/lab-data-collection.html) | 2026-10-17 |
+| [연구실 데이터 정제 결과](lab-data-curation-result.pdf) | 사람 검증 365건의 결론: 확인 완료 305·추천 제외 60, 확인 완료 연구실에 담긴 것(링크·연구소개·분야·OpenAlex), 추천 제외 이유, 열흘 과정, 정한 규칙 5개, 데이터 위치, 남은 일. 원본 [src/lab-data-curation-result.html](src/lab-data-curation-result.html), 같은 내용의 공유 페이지는 [문서 지도](../README.md)의 외부 페이지 목록 | 2026-10-25 |
