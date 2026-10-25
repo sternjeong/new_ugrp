@@ -925,7 +925,7 @@ const DUPS = /*__DUPS__*/null;
       h('button', { type: 'button', class: 'btn small', onclick: () => selectDup(g.id), text: '제안대로' }),
       srcs.map(k => h('button', { type: 'button', class: 'btn small', onclick: () => { for (const [f] of DUP_FIELDS) dupForm.choice[f] = k; dupForm.ids = [...(rs[k].openalex_author_ids || [])]; renderDetail(); }, text: `모두 ${srcLabel(g, k)}` })));
     const fieldsCard = h('div', { class: 'card' }, h('span', { class: 'step-label', text: 'STEP 01' }), h('h3', { text: '항목마다 쓸 값 고르기' }),
-      h('p', { class: 'hint', text: '"제안"은 Claude가 두 기록을 비교해 고른 값이에요. "살펴볼 점"이 붙은 항목은 꼭 확인해 주세요. 합친 뒤에도 교수 기록을 열어 고칠 수 있어요.' }),
+      h('p', { class: 'hint', text: '처음에는 "제안" 값이 골라져 있어요. 다른 쪽을 누르면 그 값으로 바뀌고, 아래 "고른 값으로 합치기"가 지금 고른 값대로 합쳐요. "살펴볼 점"이 붙은 항목은 꼭 확인해 주세요. 합친 뒤에도 교수 기록을 열어 고칠 수 있어요.' }),
       quick, ...rows, oa, extra);
 
     const errs = [];
@@ -940,6 +940,9 @@ const DUPS = /*__DUPS__*/null;
         h('textarea', { id: 'dupNote', rows: 3, oninput: ev => { dupForm.note = ev.target.value; } }, dupForm.note)),
       dupForm.separating ? h('label', { class: 'field' }, h('span', { text: '다른 연구실이라고 본 이유' }),
         h('textarea', { id: 'dupReason', rows: 2, placeholder: '예: 주소는 같지만 교수마다 연구실이 따로 있는 공동 사이트', oninput: ev => { dupForm.reason = ev.target.value; } }, dupForm.reason)) : null,
+      dupForm.separating ? null : h('p', { class: 'notice', text: '합치면 교수 기록에 들어갈 값: ' + [
+        ...DUP_FIELDS.filter(([, , fields]) => new Set(srcs.map(k => pick3(rs[k], fields))).size > 1).map(([f, label]) => `${label} ← ${srcLabel(g, dupForm.choice[f])}`),
+        `OpenAlex 저자 ${dupForm.ids.length}명 체크`].join(' · ') + '. 두 기록이 같은 항목은 그대로 들어가요.' }),
       errs.length ? h('ul', { class: 'errors' }, errs.map(t => h('li', { text: t }))) : null,
       !ready ? h('p', { class: 'notice', text: '저장소에 연결하는 중이에요.' }) : null,
       h('div', { class: 'result' }, h('span', { class: 'saved-note', text: `연구실 기록 ${g.labs.length}개는 "추천 제외"로 바뀌어요.` }),
@@ -947,7 +950,7 @@ const DUPS = /*__DUPS__*/null;
           dupForm.separating
             ? h('button', { type: 'button', class: 'btn', disabled: blocked, onclick: () => separateDup(g), text: '따로 두기로 저장' })
             : h('button', { type: 'button', class: 'btn', onclick: () => { dupForm.separating = true; renderDetail(); }, text: '다른 연구실이에요' }),
-          h('button', { type: 'button', class: 'btn primary', disabled: blocked || dupForm.separating, onclick: () => mergeDup(g), text: '교수 기록으로 합치기' }))));
+          h('button', { type: 'button', class: 'btn primary', disabled: blocked || dupForm.separating, onclick: () => mergeDup(g), text: '고른 값으로 합치기' }))));
     return [head, fieldsCard, resultCard];
   }
   async function writeReviews(docs) {   // professor record first, so a failure never leaves only the lab side excluded
