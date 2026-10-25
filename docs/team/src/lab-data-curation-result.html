@@ -79,45 +79,46 @@ tr{break-inside:avoid}
   <span class="eyebrow">3분커리 · 연구실 데이터</span>
   <h1>연구실 데이터 정제 결과</h1>
   <div class="meta"><span>기준일 2026-10-25</span><span>기간 2026-10-15 ~ 10-25</span><span>검토자 3명</span></div>
-  <p class="lead">POSTECH 지도교수·연구실 목록 <b>365건</b>을 사람이 하나씩 검증했어요. 크롤링한 링크와 본문을 그대로 믿지 않고, 링크·연구소개·논문 저자(OpenAlex)를 직접 확정했어요. 그 결과 <b>추천에 쓸 연구실 305곳</b>이 남았고, 보류나 다시 확인으로 남은 기록은 없어요.</p>
+  <p class="lead">POSTECH 지도교수·연구실 목록 <b>365건</b>을 사람이 하나씩 검증했어요. 크롤링한 링크와 본문을 그대로 믿지 않고, 링크·연구소개·논문 저자(OpenAlex)를 직접 확정했어요. 그 결과 <b>추천에 쓸 연구실 307곳</b>이 남았고, 보류나 다시 확인으로 남은 기록은 없어요.</p>
   <div class="facts">
     <div class="fact"><b>365</b><span>검토한 교수·연구실 기록</span></div>
-    <div class="fact good"><b>305</b><span>확인 완료(추천에 씀)</span></div>
-    <div class="fact"><b>60</b><span>추천 제외(이유 기록)</span></div>
-    <div class="fact"><b>69</b><span>사례집에 남긴 선례</span></div>
+    <div class="fact good"><b>307</b><span>확인 완료(추천에 씀)</span></div>
+    <div class="fact"><b>58</b><span>추천 제외(이유 기록)</span></div>
+    <div class="fact"><b>76</b><span>사례집에 남긴 선례</span></div>
   </div>
 </header>
 
 <section>
   <span class="eyebrow">결과</span>
-  <h2>확인 완료 305곳에 담긴 것</h2>
+  <h2>확인 완료 307곳에 담긴 것</h2>
   <div class="tw"><table>
     <thead><tr><th>항목</th><th>결과</th><th style="text-align:right">곳</th></tr></thead>
     <tbody>
-      <tr><td rowspan="3">연구실 링크</td><td>처음 받은 링크가 맞음</td><td class="num">221</td></tr>
+      <tr><td rowspan="3">연구실 링크</td><td>처음 받은 링크가 맞음</td><td class="num">223</td></tr>
       <tr><td>검토자가 새 주소를 찾아 고침</td><td class="num">69</td></tr>
       <tr><td>사이트 없음(학과 교수 소개로 대신)</td><td class="num">15</td></tr>
-      <tr><td rowspan="3">연구소개</td><td>원문 문단을 옮김(중간값 3,265자)</td><td class="num">300</td></tr>
+      <tr><td rowspan="3">연구소개</td><td>원문 문단을 옮김(중간값 3,296자)</td><td class="num">302</td></tr>
       <tr><td>그림으로 된 소개 페이지 표시</td><td class="num">20</td></tr>
-      <tr><td>300자 미만이라 논문으로 보완 필요</td><td class="num">17</td></tr>
-      <tr><td>연구 분야 이름</td><td>사이트의 분야 제목을 옮김</td><td class="num">294</td></tr>
-      <tr><td rowspan="2">OpenAlex 저자</td><td>본인 프로필 확정(여러 프로필로 나뉜 교수 43명 포함)</td><td class="num">298</td></tr>
+      <tr><td>300자 미만이라 논문으로 보완 필요</td><td class="num">18</td></tr>
+      <tr><td>연구 분야 이름</td><td>사이트의 분야 제목을 옮김</td><td class="num">296</td></tr>
+      <tr><td rowspan="2">OpenAlex 저자</td><td>본인 프로필 확정(여러 프로필로 나뉜 교수 43명 포함)</td><td class="num">300</td></tr>
       <tr><td>찾지 못함</td><td class="num">7</td></tr>
     </tbody>
   </table></div>
-  <p class="caption">연구소개 출처는 연구실 사이트 239곳, 교수 개인 페이지 32곳, 학과 교수 소개 29곳이에요. 확인 완료 중 300곳은 대학 연구자 DB에 있는 교수 기록이에요.</p>
+  <p class="caption">연구소개 출처는 연구실 사이트 241곳, 교수 개인 페이지 32곳, 학과 교수 소개 29곳이에요. 확인 완료 중 305곳은 대학 연구자 DB에 있는 교수 기록이에요.</p>
 </section>
 
 <section>
   <span class="eyebrow">추천 제외</span>
-  <h2>60건을 뺀 이유</h2>
+  <h2>58건을 뺀 이유</h2>
   <div class="tw"><table>
     <thead><tr><th>이유</th><th>예</th><th style="text-align:right">건</th></tr></thead>
     <tbody>
-      <tr><td>같은 연구실이 두 번 들어감(다른 기록에 합침)</td><td>교수 기록과 "교수 미확인 연구실" 기록이 같은 사이트·같은 저자</td><td class="num">42</td></tr>
-      <tr><td>퇴임·이직·명예교수</td><td>대학 연구자 DB에 없고 학과 페이지에서도 확인되지 않음</td><td class="num">9</td></tr>
-      <tr><td>특정 교수의 연구실이 아님</td><td>지원센터, 사업단, 다른 학교 사이트</td><td class="num">7</td></tr>
-      <tr><td>이유가 메모에 분명하지 않음</td><td>인문사회과학부 2명(메모에 학부 이름만 있음)</td><td class="num">2</td></tr>
+      <tr><td>같은 연구실이 두 번 들어감(다른 기록에 합침)</td><td>교수 기록과 "교수 미확인 연구실" 기록이 같은 사이트·같은 저자</td><td class="num">41</td></tr>
+      <tr><td>퇴임·이직·명예교수</td><td>대학 연구자 DB에 없고 학과 페이지에서도 확인되지 않음</td><td class="num">10</td></tr>
+      <tr><td>특정 교수의 연구실이 아님</td><td>지원센터, 여러 연구실을 모은 사이트, 다른 학교 사이트</td><td class="num">3</td></tr>
+      <tr><td>지도교수를 찾지 못함</td><td>연구실 사이트는 있지만 학과·연구자 DB에서 교수를 찾지 못함</td><td class="num">2</td></tr>
+      <tr><td>그 밖의 이유(메모)</td><td>정보 부족, 특임교수 연구실</td><td class="num">2</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -130,7 +131,7 @@ tr{break-inside:avoid}
     <div class="tl"><span class="d">10-16</span><p><b>시험 20명과 전체 크롤링.</b> 사람이 정답 20명을 만들고, 크롤러를 고쳐 356개 사이트를 다시 모았어요(본문 확보 210명, 부분 93명, 실패 20명, 링크 없음 42명).</p></div>
     <div class="tl"><span class="d">10-17</span><p><b>팀 분담 검토 시작.</b> 검증 페이지(claude.ai 아티팩트, 파일로 여는 로컬 모드)로 여러 명이 동시에 검토했어요. "작업 중" 표시로 겹치지 않게 나눴어요.</p></div>
     <div class="tl"><span class="d">10-20~24</span><p><b>규칙 검사와 다시 확인.</b> 합칠 때마다 규칙을 검사해 어긋난 기록을 이유와 함께 "다시 확인"으로 돌렸어요. 자주 걸리는 규칙은 페이지가 저장을 막게 했어요.</p></div>
-    <div class="tl end"><span class="d">10-25</span><p><b>마무리 검사.</b> 같은 연구실 20묶음을 찾아 검증 페이지에서 두 기록을 항목마다 비교해 합쳤어요. 연구단 이름 기준을 정했고, 남은 다시 확인·보류를 모두 처리했어요.</p></div>
+    <div class="tl end"><span class="d">10-25</span><p><b>마무리 검사.</b> 같은 연구실 20묶음을 찾아 검증 페이지에서 두 기록을 항목마다 비교해 합쳤어요. 연구단 이름 기준을 정했고, 남은 다시 확인·보류를 모두 처리했어요. 학부 이름만 적혀 추천 제외됐던 인문사회학부 교수 2명은 다시 검토해 확인 완료로 바꿨어요.</p></div>
   </div>
 </section>
 
@@ -151,8 +152,10 @@ tr{break-inside:avoid}
   <span class="eyebrow">데이터 위치</span>
   <h2>결과는 저장소에 있어요</h2>
   <ul class="list">
+    <li><code>data/labs.jsonl</code> <b>쓸 때는 이 파일</b>: 원본과 검증 결과를 합쳐 형식을 통일한 정제본 365건(추천 가능 307). 연구실 이름 "풀네임 (약자)", 학과 공식 명칭, 추천 제외 이유 종류</li>
     <li><code>data/curation/advisors.jsonl</code> 검증 결과 365건(교수별 링크·연구소개·분야·OpenAlex·상태·메모)</li>
-    <li><code>data/curation/CASES.md</code> 사례집 69건과 크롤러 요구사항 15개</li>
+    <li><code>data/curation/CASES.md</code> 사례집 76건과 크롤러 요구사항 15개</li>
+    <li><code>data/curation/lab_overrides.json</code> 사람이 정한 연구실 이름 14곳과 바로잡은 링크 2곳(사이트에서 찾은 출처와 이유)</li>
     <li><code>data/curation/duplicates.json</code> 같은 연구실 20묶음과 비교 기록</li>
     <li><code>data/curation/queue.json</code> 검증 대기열(링크 후보, OpenAlex 후보)</li>
     <li>검증 페이지: claude.ai 아티팩트 "연구실 데이터 검증"(링크는 <code>docs/README.md</code>의 외부 페이지 목록)</li>
@@ -162,8 +165,8 @@ tr{break-inside:avoid}
 <section class="next">
   <span class="eyebrow">남은 일</span>
   <ul class="list">
-    <li>연구소개가 짧은 17곳과 "논문으로 보완" 메모 11곳은 OpenAlex 논문으로 연구 주제를 채워요(논문 선정 v2).</li>
-    <li>이유가 분명하지 않은 추천 제외 2건(인문사회과학부 정진호·김진희)을 다시 확인해요.</li>
+    <li>OpenAlex 프로필 다시 확인 후보 31개는 대학 연구자 DB의 논문 목록과 대조해, 본인 논문만 골라 써요(사례집 D-10).</li>
+    <li>연구소개가 짧은 18곳과 "논문으로 보완" 메모 11곳은 OpenAlex 논문으로 연구 주제를 채워요(논문 선정 v2).</li>
     <li>소속 연구단을 메모 글이 아니라 연구단 목록(<code>data/research_centers.jsonl</code>)과 잇는 칸으로 옮겨요.</li>
     <li>크롤러는 시작 목록 만들기와 사이트 주인 확인(요구사항 R-01·R-02)부터 고쳐요.</li>
   </ul>

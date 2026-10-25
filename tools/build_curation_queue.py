@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from romanize import SURNAME_VARIANTS, match_score, romanize_syllable  # noqa: E402
+from normalize import department  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LABS = ROOT / 'data/final_labs.jsonl'
@@ -261,7 +262,7 @@ def build(offline: bool) -> dict:
             'name': (prof or {}).get('name') or '',
             'name_en': (prof or {}).get('name_en') or '',
             'position': (prof or {}).get('position') or '',
-            'departments': r['departments'],
+            'departments': [department(d) for d in r['departments']],  # official names (CASES A-14)
             'lab_name': r['lab_name'] or '',
             'lab_name_en': r['lab_name_en'] or '',
             'links': [{'url': u['url'], 'status': u['status'], 'reason': u['review_reason'] or ''} for u in r['urls']],

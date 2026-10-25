@@ -34,9 +34,10 @@ UI를 만들거나 고칠 때는 작업 전에 [DESIGN.md](DESIGN.md)를 읽고 
 
 1. 새 파일·폴더가 생겼다면 `docs/repo-map.json`에 설명을 추가한다.
 2. `docs/DEVLOG.md`에 항목을 추가한다. 작업 도구를 적는다.
-3. `docs/STATUS.md`를 현재 상태로 고친다(구현 상태, 다음 할 일, 검증 현황).
-4. `python3 tools/build_repo_map.py`로 `docs/repo-map.html`을 다시 만든다.
-5. 테스트를 실행하고 커밋한다. pre-commit 훅이 4번 결과와 설명 누락을 검사한다.
+3. `docs/STATUS.md`를 현재 상태로 고친다(구현 상태, 다음 할 일, 검증 현황). 바뀐 행은 이어 붙이지 말고 덮어쓴다.
+4. 변경에 해당하는 기준 문서(계획·팀 문서 목록, DEVELOPMENT.md 실행 방법, 데이터 README, 사례집)를 고친다. 무엇을 고칠지는 [docs/README.md](docs/README.md#커밋-전-갱신-절차)의 표에 있다.
+5. `python3 tools/build_repo_map.py`로 `docs/repo-map.html`을 다시 만든다.
+6. 테스트를 실행하고 커밋한다. pre-commit 훅이 5번 결과, 설명 누락, 문서 목록·원본 해시·실행 방법·STATUS 날짜와 테스트 수를 검사한다.
 
 새 클론에서는 훅을 한 번 켠다: `git config core.hooksPath .githooks`
 

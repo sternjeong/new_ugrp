@@ -181,6 +181,20 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 결과는 그 브라우저에만 저장된다. 같은 컴퓨터·같은 브라우저라면 새 버전 HTML을 받아 열어도 결과가 남는다. 다른 브라우저로 옮길 때는 내보낸 파일을 다시 불러온다.
 - OpenAlex 응답은 `.local/openalex_cache/`에 캐시한다. 다시 실행해도 같은 요청을 반복하지 않는다.
 
+### 연구실 정제본과 OpenAlex 프로필 검사
+
+사람 검증이 끝난 기록(`advisors.jsonl`)을 원본과 합쳐 쓰기 좋은 한 파일로 만든다. 형식 규칙과 스키마는 [정제본 계획](plans/2026-10-25-lab-data-normalization.md)과 [데이터 README 4.11](../data/README.md#411-정제본-labsjsonl)에 있다.
+
+```bash
+python3 tools/check_openalex_profiles.py   # 확인 완료 기록의 OpenAlex 프로필 검사 → data/curation/openalex_profile_check.json
+python3 tools/build_labs.py                # 정제본 → data/labs.jsonl, 변경 보고서 → data/curation/normalize_report.json
+python3 tools/build_labs.py --check        # 정제본이 입력과 맞는지만 확인
+```
+
+- 순서: `advisors.jsonl`이 바뀌면 프로필 검사를 먼저 돌리고(정제본이 결과를 읽는다) 정제본을 만든다. 프로필 검사는 `--offline`이면 캐시(`.local/openalex_cache/`)만 쓴다.
+- 사람이 정한 연구실 이름과 바로잡은 링크는 `data/curation/lab_overrides.json`에 적는다(값마다 `source`·`why`, 사례집 A-15·A-16). 보고서의 `lab_names_to_review`가 사람이 아직 정하지 않은 이름이다.
+- 형식 규칙은 `tools/normalize.py`, 단위 테스트는 `tests/test_normalize.py`다.
+
 ### 연구 페이지 크롤러
 
 사람이 붙여넣는 연구소개를 크롤러로 대신할 수 있는지 시험한다(정제 계획 3.6절). 코드 실행만으로 돌고 LLM을 쓰지 않으므로, 어떤 도구로 실행해도 결과가 같다.

@@ -203,6 +203,11 @@
       "kind": "data",
       "layer": "data"
     },
+    "data/labs.jsonl": {
+      "desc": "연구실 정제본: 원본(final_labs)과 사람 검증(curation/advisors)을 합쳐 형식을 통일한 365건(추천 가능 307). 연구실 이름 풀네임 (약자), 연구 분야, 학과 공식 명칭, URL. 바꾼 값은 원래 값과 함께 남겨요. tools/build_labs.py가 만들어요",
+      "kind": "data",
+      "layer": "data"
+    },
     "data/research_centers.jsonl": {
       "desc": "연구센터·연구단·연구소 29곳(지도교수 레코드 아님)",
       "kind": "data",
@@ -228,6 +233,21 @@
     "data/curation/queue.json": {
       "desc": "검증 대기열 365건: 후보 링크·문제 플래그·OpenAlex 저자 후보·시험 20명 표시. build_curation_queue.py가 생성",
       "kind": "generated",
+      "layer": "data"
+    },
+    "data/curation/openalex_profile_check.json": {
+      "desc": "확인 완료 기록에 붙은 OpenAlex 프로필 351개의 소속 이력·POSTECH 소속 논문 수와, 여러 사람이 합쳐졌거나 다른 사람·빈 프로필로 의심되는 목록(사례집 D-10). tools/check_openalex_profiles.py가 만들어요",
+      "kind": "data",
+      "layer": "data"
+    },
+    "data/curation/normalize_report.json": {
+      "desc": "정제본을 만들 때 바꾼 연구실 이름·연구 분야·URL 목록과 사람이 정할 이름(약자만 있는 이름, 규칙에 맞지 않는 이름) 목록",
+      "kind": "data",
+      "layer": "data"
+    },
+    "data/curation/lab_overrides.json": {
+      "desc": "사람이 정한 연구실 이름(풀네임·약자·별칭)과 바로잡은 링크. 값마다 확인한 사이트(source)와 이유(why). 정제본을 만들 때 규칙보다 먼저 써요(사례집 A-15·A-16)",
+      "kind": "data",
       "layer": "data"
     },
     "data/curation/duplicates.json": {
@@ -326,6 +346,21 @@
       "kind": "tool",
       "layer": "support"
     },
+    "tools/check_openalex_profiles.py": {
+      "desc": "확인 완료 기록의 OpenAlex 프로필을 검사해 합쳐진 프로필(한 해 여러 나라 소속, POSTECH 소속 논문 비율), 이름이 다른 프로필, 빈 프로필을 골라내요(사례집 D-10)",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/normalize.py": {
+      "desc": "정제본 형식 규칙: 연구실 이름 풀네임 (약자) 나누기, 대문자 이름, 연구 분야 글머리표·소제목·두 언어, URL 군더더기, 본문 줄바꿈, 학과 공식 명칭",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/build_labs.py": {
+      "desc": "원본·사람 검증·OpenAlex 프로필 검사를 합쳐 data/labs.jsonl 정제본과 변경 보고서를 만들어요(--check로 최신인지 검사)",
+      "kind": "tool",
+      "layer": "support"
+    },
     "tools/compare_crawl.py": {
       "desc": "크롤링 결과와 사람이 붙여넣은 연구소개를 비교(포함률, 추가 텍스트, 분야 이름 일치)",
       "kind": "tool",
@@ -350,7 +385,7 @@
       "kind": "tool"
     },
     "tools/build_repo_map.py": {
-      "desc": "이 저장소 지도(docs/repo-map.html) 생성기와 커밋 전 검사(--check)",
+      "desc": "이 저장소 지도(docs/repo-map.html) 생성기와 커밋 전 검사(--check): 설명 누락, 깨진 링크, API 문서, 문서 최신화(계획·팀 문서 목록, 원본 해시, 실행 방법, STATUS 날짜·테스트 수)",
       "kind": "tool"
     },
     "tests/": {
@@ -379,6 +414,16 @@
     },
     "tests/test_community.py": {
       "desc": "커뮤니티: 프로필 검증, 후기, 쪽지 권한, 시드, 학년 값 이전",
+      "kind": "test",
+      "layer": "support"
+    },
+    "tests/test_repo_map.py": {
+      "desc": "커밋 전 문서 최신화 검사: 검사마다 낡은 문서 상태를 만들어 잡히는지 확인",
+      "kind": "test",
+      "layer": "support"
+    },
+    "tests/test_normalize.py": {
+      "desc": "정제본 형식 규칙: 연구실 이름 약자 나누기, 연구 분야, URL, 본문",
       "kind": "test",
       "layer": "support"
     },
@@ -433,6 +478,10 @@
     },
     "docs/plans/2026-10-15-data-curation.md": {
       "desc": "연구실 데이터 정제 계획: 크롤러 오류 진단, 사람 검증 흐름, OpenAlex 논문 선정 기준과 검증 방법",
+      "kind": "doc-plan"
+    },
+    "docs/plans/2026-10-25-lab-data-normalization.md": {
+      "desc": "연구실 정제본 계획: 원본을 두고 새 파일을 만드는 원칙, 이름·분야·URL 형식, 정제본 스키마",
       "kind": "doc-plan"
     },
     "docs/guides/": {

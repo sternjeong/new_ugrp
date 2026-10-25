@@ -2,8 +2,8 @@
 
 포스텍 전체 교과목·연구실을 크롤링해 만든 **기준 데이터**의 계약서다. 각 파일의 단위, 필드의 의미·타입·허용값, 파일 사이의 연결, 지켜야 할 무결성 규칙을 정의한다. 데이터 검증은 이 문서를 기준으로 한다.
 
-- 기준일: 2026-10-13
-- 상태: **검증 전**. 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다. 규칙을 어긴 항목이 있어도 아직 고치지 않았다.
+- 기준일: 2026-10-25
+- 상태: **연구실은 사람 검증과 정제본까지 끝났고(`labs.jsonl`, 4.11), 교과목·연구센터는 검증 전이다.** 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다(2026-10-13). 원본은 9절에 적은 예외 말고는 고치지 않는다(G-05).
 - 현재 앱(`python3 -m curri`)은 아직 이 데이터를 읽지 않는다. 4개 학과 MVP 데이터인 [`legacy/mvp-4dept/`](legacy/mvp-4dept/README.md)를 읽는다. 검증과 정제가 끝나면 앱을 이 데이터로 옮긴다.
 
 ### 이 문서를 읽는 법
@@ -21,18 +21,19 @@
 | `final_courses.jsonl` | 학수번호 1개 | 1,316 | 3.9 MB | 교과목과 강의계획서 |
 | `final_labs.jsonl` | 지도교수 1명 + 소속 연구실 (교수 미확인 연구실 포함) | 365 | 16.3 MB | 연구실·교수·논문 |
 | `research_centers.jsonl` | 연구센터·연구단·연구소 1곳 | 29 | 48 KB | 지도교수 레코드가 아닌 연구 조직 |
+| `labs.jsonl` | 교수·연구실 기록 1건(정제본) | 365 | 2.7 MB | `final_labs.jsonl`과 사람 검증(`curation/advisors.jsonl`)을 합쳐 형식을 통일한 결과. 연구실 데이터를 쓸 때는 이 파일을 읽는다(4.11) |
 | `legacy/mvp-4dept/` | — | — | — | 4개 학과 MVP 데이터. 현재 앱이 읽는다([레거시 안내](legacy/mvp-4dept/README.md)) |
 
 ### 1.1 출처
-세 파일은 `feat/vectorRAG` 브랜치 커밋 `d358143`(2026-10-12, 원래 `vector-rag-chroma` 브랜치 `0e98cd2`의 스냅샷)의 `data/processed/`에서 **수정 없이** 가져왔다.
+세 파일은 `feat/vectorRAG` 브랜치 커밋 `d358143`(2026-10-12, 원래 `vector-rag-chroma` 브랜치 `0e98cd2`의 스냅샷)의 `data/processed/`에서 **수정 없이** 가져왔다. 그 뒤 원본을 고친 것은 G-05의 예외로 허용한 한 번뿐이다(2026-10-25 학과 이름, 9절). 아래 해시는 지금 파일의 값이고, 가져올 때 값은 괄호에 둔다.
 
 | 파일 | SHA-256 앞 16자 | 만든 스크립트(feat/vectorRAG) |
 |---|---|---|
-| `final_courses.jsonl` | `ea0264ead2b7760f` | `preprocessing/preprocess.py` |
-| `final_labs.jsonl` | `d8aaec626071062d` | `preprocessing/build_advisors.py` |
+| `final_courses.jsonl` | `fff3ce7aa405d0c7` (가져올 때 `ea0264ead2b7760f`) | `preprocessing/preprocess.py` |
+| `final_labs.jsonl` | `d5ffab8a5c37856d` (가져올 때 `d8aaec626071062d`) | `preprocessing/build_advisors.py` |
 | `research_centers.jsonl` | `d5d4c22339f0b960` | `preprocessing/build_advisors.py` |
 
-이 브랜치에는 생성 스크립트와 중간 산출물(크롤링 원본, LLM 추출 결과, 논문 선정 근거)이 없다. 다시 만들거나 원본을 추적해야 하면 `feat/vectorRAG` 브랜치의 `CLAUDE.md`와 `preprocessing/`을 본다. 무결성을 확인하려면 `sha256sum data/*.jsonl`로 위 값과 비교한다.
+이 브랜치에는 생성 스크립트와 중간 산출물(크롤링 원본, LLM 추출 결과, 논문 선정 근거)이 없다. 다시 만들거나 원본을 추적해야 하면 `feat/vectorRAG` 브랜치의 `CLAUDE.md`와 `preprocessing/`을 본다. 무결성을 확인하려면 `sha256sum data/*.jsonl`로 위 값과 비교한다. 구조도 검사(`python3 tools/build_repo_map.py --check`, 커밋 전 훅)가 이 표의 첫 해시와 실제 파일을 대조해, 기록 없이 원본이 바뀌면 커밋을 막는다.
 
 ### 1.2 수집 과정 요약
 - **교과목**: POVIS 강의계획서를 2025-1, 2025-2, 2026-1, 2026-2 네 학기에 걸쳐 학과별로 크롤링했다. 같은 학수번호가 여러 학기에 있으면 **가장 최근 학기 1건만** 남겼다. 여름·겨울학기는 수집하지 않았다.
@@ -49,7 +50,7 @@
 | G-02 | 필수 | 한 파일의 모든 레코드는 같은 키 집합·같은 순서를 가진다 | 만족 |
 | G-03 | 권장 | 결측 표기를 파일 안에서 하나로 통일한다 | 교과목은 빈 문자열 `""`, 연구실은 `null`·빈 배열 `[]`. 파일마다 다르다 |
 | G-04 | 권장 | 본문 줄바꿈은 `\n`만 쓴다 | 교과목 본문 596건에 `\r\n`이 섞여 있다 |
-| G-05 | 필수 | 원본 파일은 가져온 그대로 둔다. 고칠 때는 정제 스크립트와 결과 파일을 새로 만들고 이 문서의 9절에 기록한다 | — |
+| G-05 | 필수 | 원본 파일은 가져온 그대로 둔다. 고칠 때는 정제 스크립트와 결과 파일을 새로 만들고 이 문서의 9절에 기록한다. **예외:** 원본 값이 잘못 들어간 것이 확실하고 사용자가 허용하면, 바로잡는 목적으로만 원본을 고친다. 바꾼 필드·건수·이유를 9절에, 새 해시를 1.1절에 적는다(사례집 E-14) | 예외 1건: 2026-10-25 학과 이름 `인문사회과학부` → `인문사회학부`(사례집 A-14) |
 | G-06 | 확인 | 개인 연락처(교수 이메일, 강의계획서의 조교 이메일·전화번호)를 화면에 노출할 범위를 정한다 | 교수 이메일 302건, 강의계획서 연락처: 이메일 34건·전화번호 29건 |
 
 ---
@@ -268,6 +269,38 @@
 | L-20 | 확인 | 학과 이름 체계를 하나로 정한다(X-04) | — |
 | L-21 | 확인 | `admission`을 "현재 모집 중"으로 표시하지 않는다. 게시일이 본문에만 있다 | 56건 |
 
+### 4.11 정제본 `labs.jsonl`
+
+`tools/build_labs.py`가 `final_labs.jsonl`(원본, 고치지 않음), `curation/advisors.jsonl`(사람 검증), `curation/openalex_profile_check.json`(OpenAlex 프로필 검사)을 합쳐 만든다. 계획과 형식 규칙은 [정제본 계획](../docs/plans/2026-10-25-lab-data-normalization.md), 규칙 코드는 `tools/normalize.py`다. 입력이 바뀌면 다시 만들고, `python3 tools/build_labs.py --check`로 최신인지 확인한다.
+
+- **1줄 = 교수·연구실 기록 1건, 365건 모두.** 추천 제외 기록도 이유와 함께 남긴다. 추천에 쓸 기록은 `recommendable == true`(307건)로 거른다.
+- 모든 레코드가 같은 키를 같은 순서로 가진다(G-02). 결측은 문자열·객체 `null`, 목록 `[]`, 참거짓 `false`다(G-03). 본문 줄바꿈은 `\n`이다(G-04).
+- 형식을 바꾼 값은 원래 값을 함께 둔다: 연구실 이름은 `lab.raw`, 연구 분야는 항목마다 `raw`(바뀐 경우만). 지운 것은 URL의 세션·로그인 매개변수, 줄 끝 공백, 3줄 이상 빈 줄, 폭 없는 문자뿐이다.
+- 교수 이메일은 넣지 않는다(G-06). 필요하면 원본에서 `id`로 찾는다.
+- 사람이 정한 연구실 이름과 바로잡은 링크는 `curation/lab_overrides.json`(`{id: {name_ko, name_en, acronym, alias, url, source, why, decided}}`)에 두면 규칙보다 먼저 쓴다. `source`는 이름을 확인한 사이트, `why`는 이유다(사례집 A-15·A-16). 규칙이 바꾼 이름과 아직 사람이 정하지 않은 이름 목록은 `curation/normalize_report.json`에 있다(2026-10-25 기준 0곳).
+
+| 필드 | 타입 | 의미 |
+|---|---|---|
+| `id` | string | `final_labs.advisor_id`와 같다 |
+| `kind` | string | `professor`(교수 기록) · `lab_only`(교수 미확인 연구실 기록, 원본 `lab:` id) |
+| `status` | string | 사람 검증 결과 `verified` · `excluded` |
+| `recommendable` | bool | 추천에 써도 되는지(`verified`이고 퇴임·이직이 아님) |
+| `exclusion` | object\|null | 추천 제외 이유 `{kind, of}`. `kind`: `duplicate`(같은 연구실, `of` = 합친 교수 기록 `id`) · `left`(퇴임·이직·명예교수) · `not_a_lab`(교수 연구실이 아님) · `professor_not_found`(지도교수를 찾지 못함) · `other`(이유는 `note`) |
+| `professor` | object | `name_ko`, `name_en`, `position`, `departments`(학교 공식 명칭, 첫 값이 대표 학과), `researcher_id`, `in_researcher_db`. `lab_only` 기록은 검토자가 찾은 지도교수 |
+| `lab.name` | string\|null | 표시 이름. 한글 이름(없으면 영문 풀네임) 뒤에 `(약자)` 또는 `(별칭)`. 이름이 없으면 `○○○ 교수 연구실`(사례집 A-07) |
+| `lab.name_ko`, `lab.name_en` | string\|null | 한글 이름, 영문 풀네임(약자를 뺀 이름). 약자만 있는 연구실은 `name_en`이 null이다(지어내지 않는다) |
+| `lab.acronym`, `lab.alias` | string\|null | 약자(`ACOL`, `PL Lab`), 약자가 아닌 다른 이름(`Seo Research Group`) |
+| `lab.raw` | object | 검증 결과의 원래 이름과 링크 `{name, name_ko, name_en, url}` |
+| `lab.url`, `lab.link_kind`, `lab.url_status`, `lab.extra_links` | | 확정한 링크와 종류(`lab_site`·`personal_page`), 링크 상태(`confirmed`·`corrected`·`none`·`unreviewed`), 추가 링크 |
+| `lab.group`, `lab.mates`, `lab.centers` | | 원본의 공동 연구실 묶음, 같은 연구실의 다른 교수, 소속 연구센터 |
+| `intro` | object | `text`(사람이 옮긴 연구소개 원문), `chars`, `source_url`, `source_kind`, `is_image`, `image_page_urls`, `noise`(본문에 남은 사이트 잔여물 종류, 예 `script_code`. 지우지 않고 표시만 한다) |
+| `research_areas` | array | `{name, name_en, name_ko, kind, raw}`. `kind`: `area` · `heading`(끝이 `:`인 소제목) · `sentence`(분야 이름이 아니라 설명 문장). 두 언어로 쓴 이름은 `name_en`·`name_ko`로도 나눈다 |
+| `research_areas_none` | bool | 글에 분야 제목이 없음 |
+| `employment` | string | `active` · `left` · `unknown` |
+| `openalex` | object | `status`, `author_ids`, `profiles`(프로필마다 `works_count`, `postech_works`, `flag`(`strong`·`weak`·null), `reasons`. 사례집 D-10) |
+| `scholar_url`, `note` | string\|null | 구글 스칼라 링크, 검토 메모 |
+| `review` | object | `by`, `at`, `seconds_spent`, `queue_generated_at`, `intro_blocks`, `duplicate`, `pi_source_url`, `pi_not_found` |
+
 ---
 
 ## 5. `research_centers.jsonl` — 연구센터
@@ -336,10 +369,12 @@ final_labs.lab_mates[]  (이름) ──────▶ final_labs.professor.name
 | 1 | `필수` 규칙을 자동 검사로 확인 | 대기 |
 | 2 | `권장` 규칙 위반의 정제 방안 결정 | 대기 |
 | 3 | `확인` 항목 결정(사람 판단) | 대기 |
-| 4 | 정제본 생성과 앱 이전 | 대기 |
+| 4 | 정제본 생성과 앱 이전 | 연구실 정제본 완료(`labs.jsonl`, 4.11). 논문 선정·앱 이전 남음 |
 
 ## 9. 변경 기록
 
 | 날짜 | 변경 |
 |---|---|
 | 2026-10-13 | `feat/vectorRAG`(`d358143`)에서 `final_courses.jsonl`, `final_labs.jsonl`, `research_centers.jsonl`을 가져왔다. 기존 4개 학과 MVP 데이터 8개는 `legacy/mvp-4dept/`로 옮겼다. 이 문서를 새 데이터 기준으로 다시 썼다 |
+| 2026-10-25 | 연구실 정제본 `labs.jsonl`을 추가했다(`tools/build_labs.py`, 4.11). 원본 세 파일은 그대로다. 학과 이름 `인문사회과학부`는 정제본과 검증 대기열에서 공식 명칭 `인문사회학부`로 쓴다(사례집 A-14) |
+| 2026-10-25 | **원본 수정(G-05 예외, 사용자 허용):** `final_labs.jsonl`의 `professor.department`·`departments[]` 값 `"인문사회과학부"` 24곳(12건)과 `final_courses.jsonl`의 `_dept` 값 123곳을 POSTECH 공식 명칭 `"인문사회학부"`로 바꿨다. 원본에 잘못 들어간 값이 확실해서 바로잡는 목적이다. 값 전체가 정확히 `인문사회과학부`인 칸만 바꿨고, 강의계획서 본문 속 표기(1곳)와 과목 구분 `인문사회과학선택`, 수집 기록(`curation/crawl/`)은 그대로다. 새 해시는 1.1절. 사람이 정한 연구실 이름 14곳과 링크 2곳은 `curation/lab_overrides.json`에 두고 정제본에 반영했다(4.11) |

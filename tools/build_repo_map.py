@@ -13,6 +13,7 @@ Standard library only, so any person or AI tool can run it.
 """
 import argparse
 import fnmatch
+import hashlib
 import html
 import json
 import posixpath
@@ -219,6 +220,54 @@ def collect_problems(repo, spec):
             problems.append(f'API 문서 누락: {" ".join(route)} → docs/DEVELOPMENT.md의 API 표에 추가하세요')
     for route in sorted(set(documented) - set(routes)):
         problems.append(f'없는 API가 문서에 있음: {" ".join(route)} (docs/DEVELOPMENT.md)')
+    return problems + freshness_problems(repo)
+
+
+RUN_DOCS = ('docs/DEVELOPMENT.md', 'data/README.md', 'docs/team/README.md', 'docs/README.md', 'AGENTS.md')
+
+
+def linked(repo, doc, target):
+    """Whether the markdown file `doc` links to the repository path `target`."""
+    text = re.sub(r'```.*?```', '', repo.text(doc) or '', flags=re.S)
+    base = posixpath.dirname(doc)
+    return any(posixpath.normpath(posixpath.join(base, t.split('#')[0])) == target
+               for t in re.findall(r'\]\(([^)\s]+)\)', text) if not re.match(r'[a-z]+:', t))
+
+
+def freshness_problems(repo):
+    """Documents that must follow the repository: lists of plans and team documents, the source hashes in the
+    data README, how to run each tool, and the date and test count in STATUS. These are the parts that were
+    left stale before (DEVLOG 2026-10-25, docs freshness check)."""
+    problems = []
+    for path in repo.paths:
+        if re.fullmatch(r'docs/plans/[^/]+\.md', path) and not linked(repo, 'docs/README.md', path):
+            problems.append(f'계획 문서가 목록에 없음: {path} → docs/README.md의 "현재 계획 문서"에 상태와 함께 추가하세요')
+        if re.fullmatch(r'docs/team/[^/]+\.pdf', path):
+            for doc in ('docs/team/README.md', 'docs/README.md'):
+                if not linked(repo, doc, path):
+                    problems.append(f'팀 공유 문서가 목록에 없음: {path} → {doc}에 추가하세요')
+        m = re.fullmatch(r'docs/team/src/([^/]+)\.html', path)
+        if m and f'docs/team/{m.group(1)}.pdf' not in repo.paths:
+            problems.append(f'팀 공유 문서의 PDF가 없음: {path} → node tools/build_team_docs.cjs {m.group(1)}')
+    # Source files are kept as imported (data README G-05); any change must be recorded with its new hash in 1.1.
+    for name, digest in re.findall(r'^\| `([\w.-]+\.jsonl)` \| `([0-9a-f]{16})`', md_section(repo.text('data/README.md'), '1. 파일 목록'), re.M):
+        raw = repo.read('data/' + name)
+        if raw is not None and hashlib.sha256(raw).hexdigest()[:16] != digest:
+            problems.append(f'원본 해시가 다름: data/{name} → 원본은 고치지 않아요(G-05). 허용된 예외라면 data/README.md 1.1절 해시와 9절 변경 기록을 고치세요')
+    run_docs = '\n'.join(repo.text(d) or '' for d in RUN_DOCS)
+    for path in repo.paths:
+        runnable = path.endswith('.cjs') or (path.endswith('.py') and "__name__ == '__main__'" in (repo.text(path) or ''))
+        if re.fullmatch(r'tools/[^/]+\.(py|cjs)', path) and runnable and posixpath.basename(path) not in run_docs:
+            problems.append(f'실행 방법이 문서에 없음: {path} → docs/DEVELOPMENT.md(또는 data/README.md)에 명령을 적으세요')
+    status, devlog = repo.text('docs/STATUS.md') or '', repo.text('docs/DEVLOG.md') or ''
+    base = re.search(r'^- 기준일: (\d{4}-\d{2}-\d{2})', status, re.M)
+    latest = max(re.findall(r'^## (\d{4}-\d{2}-\d{2})', devlog.split('새 항목은 이 줄 아래', 1)[-1], re.M), default=None)
+    if base and latest and base.group(1) < latest:
+        problems.append(f'STATUS 기준일({base.group(1)})이 DEVLOG 최신 항목({latest})보다 이전이에요 → docs/STATUS.md를 지금 상태로 고치세요')
+    tests = sum(len(re.findall(r'^\s+def test_', repo.text(p) or '', re.M)) for p in repo.paths if re.fullmatch(r'tests/test_[^/]+\.py', p))
+    noted = re.search(r'^\| 단위·HTTP 테스트 .*?\| (\d+)건', status, re.M)
+    if noted and int(noted.group(1)) != tests:
+        problems.append(f'STATUS 검증 현황의 단위 테스트 수({noted.group(1)}건)가 실제({tests}건)와 달라요 → 테스트를 실행하고 docs/STATUS.md 검증 현황을 고치세요')
     return problems
 
 
