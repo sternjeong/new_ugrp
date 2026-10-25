@@ -177,7 +177,10 @@ textarea#intro { min-height: 180px; }
 .cmp-row.watch { border-left: 3px solid var(--next); padding-left: 12px; }
 .cmp-label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-900); }
 .cmp-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
-.cmp-opts .choice { min-width: 0; }
+.cmp-opts .choice { min-width: 0; align-content: start; }
+.cmp-custom { grid-column: 2; display: grid; gap: 6px; min-width: 0; }
+.cmp-custom input[type=text], .cmp-custom textarea, .cmp-custom select { width: 100%; }
+.cmp-custom textarea { min-height: 96px; }
 .cmp-val { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--ink-700); overflow-wrap: anywhere; min-width: 0; }
 .cmp-val pre { margin: 6px 0 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font: inherit; max-height: 240px; overflow-y: auto; }
 .cmp-same { font-size: 13px; line-height: 20px; color: var(--ink-500); overflow-wrap: anywhere; }
@@ -836,7 +839,7 @@ const DUPS = /*__DUPS__*/null;
   function openDups() { return DUP_GROUPS.filter(g => byKey.has(g.professor) && reviews.get(g.professor) && g.labs.every(k => reviews.get(k)) && !dupDone(g)); }
   function dupOf(key) { return openDups().find(g => g.professor === key || g.labs.includes(key)) || null; }
   function recName(key) { const e = byKey.get(key); return e.name ? `${e.name} 교수` : e.display_name; }
-  function srcLabel(g, key) { return key === g.professor ? '교수 기록' : g.labs.length > 1 ? `연구실 기록 ${g.labs.indexOf(key) + 1}` : '연구실 기록'; }
+  function srcLabel(g, key) { if (key === 'custom') return '직접 입력'; return key === g.professor ? '교수 기록' : g.labs.length > 1 ? `연구실 기록 ${g.labs.indexOf(key) + 1}` : '연구실 기록'; }
   function dupIssue(g, why) {
     return h('li', {}, h('button', { type: 'button', onclick: () => selectDup(g.id) },
       h('span', { class: 'pill hold', text: '두 기록' }),
@@ -849,7 +852,9 @@ const DUPS = /*__DUPS__*/null;
     current = null; form = null; currentDup = g;
     const s = g.suggest, pick = v => v === 'prof' ? g.professor : v;
     const prof = reviews.get(g.professor) || {};
-    dupForm = { choice: Object.fromEntries(DUP_FIELDS.map(([f]) => [f, pick(s[f] || 'prof')])),
+    const draft = load('curation.dup.' + g.id, null);   // picks survive a reload or a republish of the page
+    if (draft?.choice) { dupForm = { custom: {}, ...draft, separating: false }; renderDetail(); renderList(); window.scrollTo({ top: 0 }); return; }
+    dupForm = { custom: {}, choice: Object.fromEntries(DUP_FIELDS.map(([f]) => [f, pick(s[f] || 'prof')])),
       ids: [...(s.openalex || [])], extra: (s.extra_links || []).join('\n'), status: 'verified',
       note: [(prof.note || '').trim(), `연구실 기록 ${g.labs.map(k => `'${byKey.get(k).display_name}'`).join(', ')}과 같은 연구실이라 합침(${today()})`].filter(Boolean).join('\n'),
       separating: false, reason: '' };
@@ -857,6 +862,52 @@ const DUPS = /*__DUPS__*/null;
     window.scrollTo({ top: 0 });
   }
   const pick3 = (r, fields) => JSON.stringify(fields.map(f => r?.[f] ?? null));
+  function saveDupDraft() { if (currentDup) keep('curation.dup.' + currentDup.id, { ...dupForm, separating: false }); }
+  // the third choice: values typed by the reviewer, kept as form text and turned into review fields on merge
+  function customStart(f, r) {
+    if (f === 'link') return { url: r.lab_url || '', kind: r.link_kind || 'lab_site' };
+    if (f === 'name_ko') return r.lab_name_ko || '';
+    if (f === 'name_en') return r.lab_name_en || '';
+    if (f === 'intro') return { text: r.intro_text || '', src: r.intro_source_url || '', kind: r.intro_source_kind || 'lab_site' };
+    if (f === 'areas') return { text: (r.research_areas || []).join('\n'), none: !!r.research_areas_none };
+    return r.employment || 'active';
+  }
+  function customFields(f, c) {
+    if (f === 'link') { const u = normUrl(c.url); return { lab_url: u || null, lab_url_status: u ? 'corrected' : 'none', link_kind: u ? c.kind : null }; }
+    if (f === 'name_ko') return { lab_name_ko: c.trim() || null };
+    if (f === 'name_en') return { lab_name_en: c.trim() || null };
+    if (f === 'intro') { const t = c.text.trim(); return { intro_text: t || null, intro_source_url: t ? normUrl(c.src) || null : null, intro_source_kind: t ? c.kind : null, intro_is_image: false, image_page_urls: [] }; }
+    if (f === 'areas') { const a = [...new Set(c.text.split('\n').map(x => x.trim()).filter(Boolean))]; return { research_areas: a, research_areas_none: !a.length && c.none }; }
+    return { employment: c };
+  }
+  function customProblems() {
+    const out = [], c = dupForm.custom;
+    if (dupForm.choice.link === 'custom' && c.link?.url.trim() && !/^https?:\/\//.test(c.link.url.trim())) out.push('직접 입력한 링크가 http로 시작하지 않아요.');
+    if (dupForm.choice.intro === 'custom' && c.intro?.text.trim() && !/^https?:\/\//.test((c.intro.src || '').trim())) out.push('직접 입력한 연구소개를 옮긴 페이지 주소(http로 시작)를 넣어 주세요.');
+    if (dupForm.choice.areas === 'custom' && c.areas && c.areas.text.trim() && c.areas.none) out.push('분야 이름을 적었으면 "분야 제목 없음" 체크를 꺼 주세요(사례집 B-11).');
+    return out;
+  }
+  function dupSummary(g, srcs, rs) {
+    return '합치면 교수 기록에 들어갈 값: ' + [
+      ...DUP_FIELDS.filter(([f, , fields]) => dupForm.choice[f] === 'custom' || new Set(srcs.map(k => pick3(rs[k], fields))).size > 1).map(([f, label]) => `${label} ← ${srcLabel(g, dupForm.choice[f])}`),
+      `OpenAlex 저자 ${dupForm.ids.length}명 체크`].join(' · ') + '. 두 기록이 같은 항목은 그대로 들어가요.';
+  }
+  function customEditor(f, label) {
+    const c = dupForm.custom[f], set = v => { dupForm.custom[f] = v; saveDupDraft(); };
+    const id = 'dupC-' + f;
+    if (f === 'link') return [
+      h('input', { type: 'text', id, 'aria-label': label + ' 주소', placeholder: 'https:// (비우면 링크 없음)', value: c.url, oninput: ev => set({ ...dupForm.custom.link, url: ev.target.value }) }),
+      h('select', { id: id + '-kind', 'aria-label': '링크 종류', onchange: ev => set({ ...dupForm.custom.link, kind: ev.target.value }) }, LINK_KIND.map(([v, t]) => h('option', { value: v, selected: c.kind === v, text: t })))];
+    if (f === 'name_ko' || f === 'name_en') return [h('input', { type: 'text', id, 'aria-label': label, value: c, oninput: ev => set(ev.target.value) })];
+    if (f === 'intro') return [
+      h('textarea', { id, 'aria-label': '연구소개 문단', oninput: ev => set({ ...dupForm.custom.intro, text: ev.target.value }) }, c.text),
+      h('input', { type: 'text', id: id + '-src', 'aria-label': '연구소개를 옮긴 페이지 주소', placeholder: '연구소개를 옮긴 페이지 주소', value: c.src, oninput: ev => set({ ...dupForm.custom.intro, src: ev.target.value }) }),
+      h('select', { id: id + '-kind', 'aria-label': '출처 종류', onchange: ev => set({ ...dupForm.custom.intro, kind: ev.target.value }) }, SOURCE_KIND.map(([v, t]) => h('option', { value: v, selected: c.kind === v, text: t })))];
+    if (f === 'areas') return [
+      h('textarea', { id, 'aria-label': '연구 분야(한 줄에 하나)', placeholder: '한 줄에 하나씩', oninput: ev => set({ ...dupForm.custom.areas, text: ev.target.value }) }, c.text),
+      h('label', { class: 'row' }, h('input', { type: 'checkbox', id: id + '-none', checked: c.none, onchange: ev => set({ ...dupForm.custom.areas, none: ev.target.checked }) }), '이 글에는 분야 제목이 없어요')];
+    return [h('select', { id, 'aria-label': label, onchange: ev => set(ev.target.value) }, EMPLOYMENT.map(([v, t]) => h('option', { value: v, selected: c === v, text: t })))];
+  }
   function showValue(f, r) {
     if (f === 'link') return r.lab_url ? [h('a', { href: r.lab_url, target: '_blank', rel: 'noopener', text: r.lab_url + ' ↗' }), ` · ${(LINK_KIND.find(([v]) => v === r.link_kind) || [, '종류 없음'])[1]}`] : ['링크 없음'];
     if (f === 'name_ko') return [r.lab_name_ko || '비어 있음'];
@@ -895,12 +946,19 @@ const DUPS = /*__DUPS__*/null;
       const same = new Set(srcs.map(k => pick3(rs[k], fields))).size === 1;
       const watch = g.watch.includes(f);
       const lab = h('div', { class: 'cmp-label' }, label, watch ? h('span', { class: 'tag watch', text: '살펴볼 점' }) : null, same ? h('span', { class: 'tag', text: '두 기록이 같아요' }) : null);
-      if (same) return h('div', { class: 'cmp-row' }, lab, h('div', { class: 'cmp-same' }, showValue(f, rs[g.professor])));
-      return h('div', { class: 'cmp-row' + (watch ? ' watch' : '') }, lab, h('div', { class: 'cmp-opts', role: 'radiogroup', 'aria-label': label }, srcs.map(k =>
-        h('label', { class: 'choice' + (dupForm.choice[f] === k ? ' on' : '') },
-          h('input', { type: 'radio', name: 'dup-' + f, checked: dupForm.choice[f] === k, onchange: () => { dupForm.choice[f] = k; renderDetail(); } }),
-          h('span', { class: 'cmp-label' }, srcLabel(g, k), sug(g.suggest[f] || 'prof') === k ? h('span', { class: 'tag sug', text: '제안' }) : null),
-          h('div', { class: 'cmp-val' }, showValue(f, rs[k]))))));
+      const opts = same ? [g.professor] : srcs;
+      const picked = k => dupForm.choice[f] === k || (same && k === g.professor && dupForm.choice[f] !== 'custom');
+      const choose = k => { if (k === 'custom' && dupForm.custom[f] === undefined) dupForm.custom[f] = customStart(f, rs[dupForm.choice[f]] || rs[g.professor]); dupForm.choice[f] = k; saveDupDraft(); renderDetail(); };
+      return h('div', { class: 'cmp-row' + (watch && !same ? ' watch' : '') }, lab, h('div', { class: 'cmp-opts', role: 'radiogroup', 'aria-label': label },
+        opts.map(k => h('label', { class: 'choice' + (picked(k) ? ' on' : '') },
+          h('input', { type: 'radio', name: 'dup-' + f, checked: picked(k), onchange: () => choose(k) }),
+          h('span', { class: 'cmp-label' }, same ? '두 기록 값' : srcLabel(g, k), !same && sug(g.suggest[f] || 'prof') === k ? h('span', { class: 'tag sug', text: '제안' }) : null),
+          h('div', { class: 'cmp-val' }, showValue(f, rs[k])))),
+        h('label', { class: 'choice' + (dupForm.choice[f] === 'custom' ? ' on' : '') },
+          h('input', { type: 'radio', name: 'dup-' + f, checked: dupForm.choice[f] === 'custom', onchange: () => choose('custom') }),
+          h('span', { class: 'cmp-label' }, '직접 입력'),
+          dupForm.choice[f] === 'custom' ? h('div', { class: 'cmp-custom' }, customEditor(f, label))
+            : h('div', { class: 'cmp-val', text: '두 기록 모두 맞지 않으면 골라서 값을 적어요. 고른 쪽 값이 미리 채워져요.' }))));
     });
     // OpenAlex: every id either record picked, ticked when it should stay
     const cands = new Map();
@@ -913,19 +971,25 @@ const DUPS = /*__DUPS__*/null;
       allIds.length ? h('div', { class: 'cmp-opts' }, allIds.map(id => {
         const a = cands.get(id), on = dupForm.ids.includes(id);
         return h('label', { class: 'choice' + (on ? ' on' : '') },
-          h('input', { type: 'checkbox', checked: on, onchange: () => { dupForm.ids = on ? dupForm.ids.filter(x => x !== id) : [...dupForm.ids, id]; renderDetail(); } }),
+          h('input', { type: 'checkbox', checked: on, onchange: () => { dupForm.ids = on ? dupForm.ids.filter(x => x !== id) : [...dupForm.ids, id]; saveDupDraft(); renderDetail(); } }),
           h('span', { class: 'cmp-label' }, h('a', { href: `https://openalex.org/${id}`, target: '_blank', rel: 'noopener', class: 'mono', text: id + ' ↗' }), (g.suggest.openalex || []).includes(id) ? h('span', { class: 'tag sug', text: '제안' }) : null),
-          h('div', { class: 'cmp-val', text: [a ? `${a.display_name} · 논문 ${a.works_count}편` : '후보 목록 밖에서 넣은 ID',
-            '고른 기록: ' + (srcs.filter(k => (rs[k].openalex_author_ids || []).includes(id)).map(k => srcLabel(g, k)).join(', ') || '없음(제안)')].join(' · ') }));
-      })) : h('p', { class: 'cmp-same', text: '두 기록 모두 저자를 찾지 못했어요.' }));
+          h('div', { class: 'cmp-val', text: [a ? `${a.display_name} · 논문 ${a.works_count}편` : '후보 목록 밖의 ID',
+            '고른 기록: ' + (srcs.filter(k => (rs[k].openalex_author_ids || []).includes(id)).map(k => srcLabel(g, k)).join(', ') || ((g.suggest.openalex || []).includes(id) ? '없음(제안)' : '없음(직접 넣음)'))].join(' · ') }));
+      })) : h('p', { class: 'cmp-same', text: '두 기록 모두 저자를 찾지 못했어요.' }),
+      (() => {
+        const input = h('input', { type: 'text', id: 'dupAddId', placeholder: 'OpenAlex 저자 ID 또는 주소 (A5045829629)', 'aria-label': 'OpenAlex 저자 ID 직접 넣기' });
+        const add = () => { const id = authorId(input.value); if (!id) { toast('A로 시작하는 OpenAlex 저자 ID를 넣어 주세요.'); return; } if (!dupForm.ids.includes(id)) dupForm.ids.push(id); saveDupDraft(); renderDetail(); };
+        input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } });
+        return h('div', { class: 'row' }, input, h('button', { type: 'button', class: 'btn small', onclick: add, text: '직접 넣기' }));
+      })());
     const extra = h('label', { class: 'field cmp-row' }, h('span', { text: '추가 링크' }),
-      h('textarea', { id: 'dupExtra', rows: 2, oninput: ev => { dupForm.extra = ev.target.value; } }, dupForm.extra),
+      h('textarea', { id: 'dupExtra', rows: 2, oninput: ev => { dupForm.extra = ev.target.value; saveDupDraft(); } }, dupForm.extra),
       h('span', { class: 'hint', text: '고르지 않은 쪽의 다른 사이트 주소를 남겨 두려면 여기에 한 줄에 하나씩 적어요.' }));
     const quick = h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'btn small', onclick: () => selectDup(g.id), text: '제안대로' }),
-      srcs.map(k => h('button', { type: 'button', class: 'btn small', onclick: () => { for (const [f] of DUP_FIELDS) dupForm.choice[f] = k; dupForm.ids = [...(rs[k].openalex_author_ids || [])]; renderDetail(); }, text: `모두 ${srcLabel(g, k)}` })));
+      h('button', { type: 'button', class: 'btn small', onclick: () => { drop('curation.dup.' + g.id); selectDup(g.id); }, text: '제안대로' }),
+      srcs.map(k => h('button', { type: 'button', class: 'btn small', onclick: () => { for (const [f] of DUP_FIELDS) dupForm.choice[f] = k; dupForm.ids = [...(rs[k].openalex_author_ids || [])]; saveDupDraft(); renderDetail(); }, text: `모두 ${srcLabel(g, k)}` })));
     const fieldsCard = h('div', { class: 'card' }, h('span', { class: 'step-label', text: 'STEP 01' }), h('h3', { text: '항목마다 쓸 값 고르기' }),
-      h('p', { class: 'hint', text: '처음에는 "제안" 값이 골라져 있어요. 다른 쪽을 누르면 그 값으로 바뀌고, 아래 "고른 값으로 합치기"가 지금 고른 값대로 합쳐요. "살펴볼 점"이 붙은 항목은 꼭 확인해 주세요. 합친 뒤에도 교수 기록을 열어 고칠 수 있어요.' }),
+      h('p', { class: 'hint', text: '처음에는 "제안" 값이 골라져 있어요. 다른 쪽을 누르면 그 값으로 바뀌고, 두 기록 모두 맞지 않으면 "직접 입력"을 골라 값을 적어요. 아래 "고른 값으로 합치기"가 지금 고른 값대로 합쳐요. 고른 값은 이 브라우저에 남아서 페이지를 새로 열어도 그대로예요. "살펴볼 점"이 붙은 항목은 꼭 확인해 주세요.' }),
       quick, ...rows, oa, extra);
 
     const errs = [];
@@ -935,14 +999,12 @@ const DUPS = /*__DUPS__*/null;
     const blocked = !!errs.length || !ready || !canWrite;
     const resultCard = h('div', { class: 'card' }, h('span', { class: 'step-label', text: 'STEP 02' }), h('h3', { text: '합친 결과' }),
       h('div', { class: 'seg', role: 'group', 'aria-label': '합친 결과' }, [['verified', '확인 완료'], ['hold', '보류']].map(([v, t]) =>
-        h('button', { type: 'button', 'aria-pressed': dupForm.status === v ? 'true' : 'false', onclick: () => { dupForm.status = v; renderDetail(); }, text: t }))),
+        h('button', { type: 'button', 'aria-pressed': dupForm.status === v ? 'true' : 'false', onclick: () => { dupForm.status = v; saveDupDraft(); renderDetail(); }, text: t }))),
       h('label', { class: 'field' }, h('span', { text: '교수 기록 메모' }),
-        h('textarea', { id: 'dupNote', rows: 3, oninput: ev => { dupForm.note = ev.target.value; } }, dupForm.note)),
+        h('textarea', { id: 'dupNote', rows: 3, oninput: ev => { dupForm.note = ev.target.value; saveDupDraft(); } }, dupForm.note)),
       dupForm.separating ? h('label', { class: 'field' }, h('span', { text: '다른 연구실이라고 본 이유' }),
         h('textarea', { id: 'dupReason', rows: 2, placeholder: '예: 주소는 같지만 교수마다 연구실이 따로 있는 공동 사이트', oninput: ev => { dupForm.reason = ev.target.value; } }, dupForm.reason)) : null,
-      dupForm.separating ? null : h('p', { class: 'notice', text: '합치면 교수 기록에 들어갈 값: ' + [
-        ...DUP_FIELDS.filter(([, , fields]) => new Set(srcs.map(k => pick3(rs[k], fields))).size > 1).map(([f, label]) => `${label} ← ${srcLabel(g, dupForm.choice[f])}`),
-        `OpenAlex 저자 ${dupForm.ids.length}명 체크`].join(' · ') + '. 두 기록이 같은 항목은 그대로 들어가요.' }),
+      dupForm.separating ? null : h('p', { class: 'notice', text: dupSummary(g, srcs, rs) }),
       errs.length ? h('ul', { class: 'errors' }, errs.map(t => h('li', { text: t }))) : null,
       !ready ? h('p', { class: 'notice', text: '저장소에 연결하는 중이에요.' }) : null,
       h('div', { class: 'result' }, h('span', { class: 'saved-note', text: `연구실 기록 ${g.labs.length}개는 "추천 제외"로 바뀌어요.` }),
@@ -950,6 +1012,7 @@ const DUPS = /*__DUPS__*/null;
           dupForm.separating
             ? h('button', { type: 'button', class: 'btn', disabled: blocked, onclick: () => separateDup(g), text: '따로 두기로 저장' })
             : h('button', { type: 'button', class: 'btn', onclick: () => { dupForm.separating = true; renderDetail(); }, text: '다른 연구실이에요' }),
+          dupForm.separating ? h('button', { type: 'button', class: 'btn', onclick: () => { dupForm.separating = false; renderDetail(); }, text: '합치기로 돌아가기' }) : null,
           h('button', { type: 'button', class: 'btn primary', disabled: blocked || dupForm.separating, onclick: () => mergeDup(g), text: '고른 값으로 합치기' }))));
     return [head, fieldsCard, resultCard];
   }
@@ -960,9 +1023,10 @@ const DUPS = /*__DUPS__*/null;
   }
   async function mergeDup(g) {
     const prof = reviews.get(g.professor), pe = byKey.get(g.professor), now = new Date().toISOString(), by = db ? (myId || '') : reviewerName();
+    const bad = customProblems(); if (bad.length) { toast(bad[0]); return; }
     const doc = { ...prof, key: g.professor, advisor_id: pe.advisor_id };
     for (const [f, , fields] of DUP_FIELDS) {
-      const src = reviews.get(dupForm.choice[f]);
+      const src = dupForm.choice[f] === 'custom' ? customFields(f, dupForm.custom[f]) : reviews.get(dupForm.choice[f]);
       for (const k of fields) doc[k] = src[k] ?? null;
       if (f === 'intro' && dupForm.choice[f] !== g.professor) doc.intro_blocks = [];   // block ids belong to the other record's crawl
     }
@@ -977,6 +1041,7 @@ const DUPS = /*__DUPS__*/null;
       note: [(r.note || '').trim(), `${dept} ${pe.name} 교수 연구실에 대응. 교수 기록으로 합침(${today()}, 사례집 A-10)`].filter(Boolean).join('\n'),
       duplicate: { of: pe.advisor_id, decision: 'merged', at: now, by } }; });
     if (!await writeReviews([doc, ...labs])) return;
+    drop('curation.dup.' + g.id);
     toast(`${recName(g.professor)} 기록으로 합쳤어요.`);
     renderList(); renderDetail();
   }
@@ -984,6 +1049,7 @@ const DUPS = /*__DUPS__*/null;
     const pe = byKey.get(g.professor), now = new Date().toISOString(), by = db ? (myId || '') : reviewerName();
     const labs = g.labs.map(k => ({ ...reviews.get(k), duplicate: { of: pe.advisor_id, decision: 'separate', reason: dupForm.reason.trim(), at: now, by } }));
     if (!await writeReviews(labs)) return;
+    drop('curation.dup.' + g.id);
     toast('두 기록을 따로 두기로 저장했어요.');
     renderList(); renderDetail();
   }
