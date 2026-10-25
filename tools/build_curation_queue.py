@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LABS = ROOT / 'data/final_labs.jsonl'
 OUT = ROOT / 'data/curation/queue.json'
 TEMPLATE = ROOT / 'tools/curation_review.html'
+DUPS = ROOT / 'data/curation/duplicates.json'
 CACHE = ROOT / '.local/openalex_cache'
 OPENALEX = 'https://api.openalex.org'
 POSTECH_ROR = '04xysgw12'
@@ -328,6 +329,10 @@ def build_page(queue: dict, out: Path, prefill: Path | None = None, reviews: Pat
         seed = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         html = html.replace('/*__SEED__*/null', seed, 1)
         print(f'검토 기록 포함: {reviews} ({len(rows)}명)')
+    if DUPS.exists():   # same lab entered twice; the page compares and merges them (사례집 A-10)
+        groups = json.loads(DUPS.read_text(encoding='utf-8'))
+        html = html.replace('/*__DUPS__*/null', json.dumps(groups, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 1)
+        print(f'같은 연구실 묶음 포함: {len(groups["groups"])}개')
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding='utf-8')
     print(f'검증 페이지 → {out} ({out.stat().st_size // 1024} KB)')

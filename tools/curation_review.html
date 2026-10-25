@@ -165,6 +165,26 @@ textarea#intro { min-height: 180px; }
 .issue-name small { font-size: 12px; font-weight: 400; color: var(--ink-500); margin-left: 6px; }
 .issue-why { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--ink-700); }
 .export-box { display: grid; gap: 8px; }
+/* same-lab comparison (사례집 A-10): one row per field, one column per record */
+.cmp-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.cmp-record { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 13px; line-height: 20px; color: var(--ink-700); min-width: 0; }
+.cmp-record strong { font-size: 14px; color: var(--ink-900); overflow-wrap: anywhere; }
+.cmp-record .who { color: var(--ink-500); }
+.cmp-record .memo { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp-record .btn { justify-self: start; }
+.cmp-row { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); min-width: 0; }
+.cmp-row:first-of-type { border-top: 0; padding-top: 0; }
+.cmp-row.watch { border-left: 3px solid var(--next); padding-left: 12px; }
+.cmp-label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; color: var(--ink-900); }
+.cmp-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.cmp-opts .choice { min-width: 0; }
+.cmp-val { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--ink-700); overflow-wrap: anywhere; min-width: 0; }
+.cmp-val pre { margin: 6px 0 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font: inherit; max-height: 240px; overflow-y: auto; }
+.cmp-same { font-size: 13px; line-height: 20px; color: var(--ink-500); overflow-wrap: anywhere; }
+.tag { font: 600 12px/16px var(--font-sans); padding: 2px 6px; border-radius: var(--r-sm); background: var(--surface-muted); color: var(--ink-500); }
+.tag.sug { background: var(--brand-50); color: var(--brand-ink); }
+.tag.watch { background: var(--next-bg); color: var(--next); }
+.notes { margin: 0; padding: 10px 12px 10px 28px; border-radius: var(--r-sm); background: var(--next-bg); color: var(--next); font-size: 13px; line-height: 20px; display: grid; gap: 4px; }
 .export-box textarea { font: 400 12px/18px var(--font-mono); min-height: 140px; }
 
 @media (max-width: 850px) {
@@ -228,6 +248,8 @@ textarea#intro { min-height: 180px; }
 const QUEUE = /*__QUEUE__*/null;
 // reviews already in data/curation/advisors.jsonl when the page was built; local mode starts from them
 const SEED = /*__SEED__*/null;
+// same lab entered twice (professor record + lab record), with suggested picks: data/curation/duplicates.json
+const DUPS = /*__DUPS__*/null;
 </script>
 <script>
 (() => {
@@ -244,6 +266,7 @@ const SEED = /*__SEED__*/null;
   const inViewer = !!window.claude?.use;
   let ready = !inViewer;
   let current = null, form = null;
+  let currentDup = null, dupForm = null;   // the open same-lab comparison, when one is open instead of a record
   const ui = load('curation.ui', { scope: 'all', status: 'todo', q: '', key: null });
   ui.group ??= 'all'; ui.dept ??= 'all';
   // "working on it" marks so several reviewers do not open the same professor (claims/<key> in the shared db)
@@ -338,13 +361,14 @@ const SEED = /*__SEED__*/null;
   function renderIssues() {
     const box = $('issues');
     const s = scoped();
-    const groups = [['recheck', '다시 확인', []], ['rule', '규칙 검사에 걸림', []], ['hold', '보류', []]];
+    const groups = [['dup', '같은 연구실 두 기록', []], ['recheck', '다시 확인', []], ['rule', '규칙 검사에 걸림', []], ['hold', '보류', []]];
+    for (const g of openDups()) groups[0][2].push([g, g.notes[0] || '']);
     for (const e of s) {
       const r = reviews.get(e.key); if (!r) continue;
       const rules = r.status === 'recheck' ? [] : ruleIssues(r);
-      if (r.status === 'recheck') groups[0][2].push([e, r.recheck_reason || '검토 기준이 바뀌어 다시 확인이 필요해요.']);
-      else if (rules.length) groups[1][2].push([e, rules.join(' ')]);
-      else if (r.status === 'hold') groups[2][2].push([e, (r.note || '').trim()]);
+      if (r.status === 'recheck') groups[1][2].push([e, r.recheck_reason || '검토 기준이 바뀌어 다시 확인이 필요해요.']);
+      else if (rules.length) groups[2][2].push([e, rules.join(' ')]);
+      else if (r.status === 'hold') groups[3][2].push([e, (r.note || '').trim()]);
     }
     const left = s.filter(e => !reviews.get(e.key)).length;
     const total = groups.reduce((n, g) => n + g[2].length, 0);
@@ -358,7 +382,7 @@ const SEED = /*__SEED__*/null;
       h('div', { class: 'issue-body' }, groups.filter(g => g[2].length).map(([, label, items]) =>
         h('div', { class: 'issue-group' },
           h('h4', {}, label, h('span', { class: 'mono', text: String(items.length) })),
-          h('ul', {}, items.map(([e, why]) => h('li', {}, h('button', { type: 'button', onclick: () => select(e.key) },
+          h('ul', {}, items.map(([e, why]) => e.labs ? dupIssue(e, why) : h('li', {}, h('button', { type: 'button', onclick: () => select(e.key) },
             h('span', { class: 'pill ' + reviews.get(e.key).status, text: STATUS_LABEL[reviews.get(e.key).status] }),
             h('span', { class: 'issue-name' }, e.name ? `${e.name} 교수` : e.display_name, h('small', { text: [e.departments[0], claimedByOther(e.key) ? '다른 사람 작업 중' : null].filter(Boolean).join(' · ') })),
             h('span', { class: 'issue-why', text: why || '메모 없음' })))))))));
@@ -417,7 +441,7 @@ const SEED = /*__SEED__*/null;
   }
 
   async function claim(key) {
-    if (!db || !myId || !canWrite || isDone(key)) return;
+    if (!key || !db || !myId || !canWrite || isDone(key)) return;
     const c = claimOf(key);
     if (c && (c.by !== myId || Date.now() - c.at < 5 * 60 * 1000)) return;   // someone else's, or mine and still fresh
     try { await db.doc('claims/' + key).set({ by: myId, at: Date.now() }); } catch { /* marks are a convenience */ }
@@ -427,6 +451,7 @@ const SEED = /*__SEED__*/null;
     try { await db.doc('claims/' + key).delete(); } catch {}
   }
   function select(key) {
+    currentDup = null; dupForm = null;
     if (current && current.key !== key) release(current.key);
     current = byKey.get(key); if (!current) return;
     claim(key);
@@ -449,6 +474,7 @@ const SEED = /*__SEED__*/null;
   // ---------- detail ----------
   function renderDetail() {
     const e = current, root = $('detail');
+    if (currentDup) { root.replaceChildren(...renderDup(currentDup)); return; }
     if (!e) { root.replaceChildren(h('p', { class: 'notice', text: '왼쪽 목록에서 교수를 고르면 검토 양식이 열려요.' })); return; }
     const r = reviews.get(e.key);
     const kindNote = e.kind === 'lab_only' ? '교수를 확인하지 못한 연구실이에요. 아래 "지도교수" 칸에 찾은 교수를 적어 주세요.'
@@ -459,6 +485,8 @@ const SEED = /*__SEED__*/null;
       h('div', { class: 'meta', text: [e.name && `${e.name}${e.name_en ? ' (' + e.name_en + ')' : ''}`, e.position, e.departments.join(', '), `대학 DB 논문 ${e.db_papers}편`].filter(Boolean).join(' · ') }),
       e.flags.length ? h('div', { class: 'flags' }, e.flags.map(f => h('span', { class: 'flag', text: f }))) : null,
       kindNote ? h('p', { class: 'hint warn', text: kindNote }) : null,
+      dupOf(e.key) ? h('div', { class: 'errors row' }, h('span', { text: '같은 연구실이 다른 기록으로 한 번 더 있어요. 두 기록을 나란히 보고 합쳐 주세요(사례집 A-10).' }),
+        h('button', { type: 'button', class: 'btn small', onclick: () => selectDup(dupOf(e.key).id), text: '두 기록 비교하기' })) : null,
       r?.status === 'recheck' ? h('p', { class: 'errors', text: `다시 확인할 점: ${(r.recheck_reason || '검토 기준이 바뀌어 다시 확인이 필요해요').replace(/[.\s]+$/, '')}. 고친 뒤 다시 저장해요.` }) : null,
       claimedByOther(e.key) && !r ? h('p', { class: 'hint warn', id: 'claimNote', text: `다른 사람이 ${Math.max(1, Math.round((Date.now() - claimOf(e.key).at) / 60000))}분 전부터 이 교수를 검토하고 있어요. 다른 교수를 골라 주세요.` }) : null,
       e.intro_excerpt ? h('details', { class: 'old' }, h('summary', { text: '기존 크롤링 본문 앞부분 보기' }), h('p', { text: e.intro_excerpt })) : null,
@@ -762,6 +790,7 @@ const SEED = /*__SEED__*/null;
       reviewed_at: new Date().toISOString(),
       seconds_spent: spent,
       queue_generated_at: QUEUE.generated_at,
+      duplicate: prev?.duplicate ?? null,
     };
     if (!db) {
       reviews.set(e.key, doc);
@@ -784,6 +813,176 @@ const SEED = /*__SEED__*/null;
       if (nxt) { select(nxt.key); return; }
     }
     form = formFromReview(e, doc); renderDetail(); renderList();
+  }
+
+  // ---------- same lab entered twice (사례집 A-10) ----------
+  // A group is a professor record plus the lab record(s) that turned out to be the same lab.
+  // Merging keeps the professor record (it carries the researcher-DB identity) with the values picked
+  // per field, and marks each lab record excluded with duplicate = {of, decision}.
+  const DUP_GROUPS = (DUPS && DUPS.groups) || [];
+  const DUP_FIELDS = [
+    ['link', '링크', ['lab_url', 'lab_url_status', 'link_kind']],
+    ['name_ko', '한글 연구실 이름', ['lab_name_ko']],
+    ['name_en', '영문 연구실 이름', ['lab_name_en']],
+    ['intro', '연구소개', ['intro_text', 'intro_source_url', 'intro_source_kind', 'intro_is_image', 'image_page_urls']],
+    ['areas', '연구 분야', ['research_areas', 'research_areas_none']],
+    ['employment', '재직 상태', ['employment']],
+  ];
+  const today = () => new Date().toISOString().slice(0, 10);
+  function dupDone(g) {
+    const of = byKey.get(g.professor)?.advisor_id;
+    return g.labs.every(k => reviews.get(k)?.duplicate?.of === of);
+  }
+  function openDups() { return DUP_GROUPS.filter(g => byKey.has(g.professor) && reviews.get(g.professor) && g.labs.every(k => reviews.get(k)) && !dupDone(g)); }
+  function dupOf(key) { return openDups().find(g => g.professor === key || g.labs.includes(key)) || null; }
+  function recName(key) { const e = byKey.get(key); return e.name ? `${e.name} 교수` : e.display_name; }
+  function srcLabel(g, key) { return key === g.professor ? '교수 기록' : g.labs.length > 1 ? `연구실 기록 ${g.labs.indexOf(key) + 1}` : '연구실 기록'; }
+  function dupIssue(g, why) {
+    return h('li', {}, h('button', { type: 'button', onclick: () => selectDup(g.id) },
+      h('span', { class: 'pill hold', text: '두 기록' }),
+      h('span', { class: 'issue-name' }, recName(g.professor), h('small', { text: g.labs.map(k => byKey.get(k).display_name).join(', ') })),
+      h('span', { class: 'issue-why', text: why })));
+  }
+  function selectDup(id) {
+    const g = DUP_GROUPS.find(x => x.id === id); if (!g) return;
+    if (current) release(current.key);
+    current = null; form = null; currentDup = g;
+    const s = g.suggest, pick = v => v === 'prof' ? g.professor : v;
+    const prof = reviews.get(g.professor) || {};
+    dupForm = { choice: Object.fromEntries(DUP_FIELDS.map(([f]) => [f, pick(s[f] || 'prof')])),
+      ids: [...(s.openalex || [])], extra: (s.extra_links || []).join('\n'), status: 'verified',
+      note: [(prof.note || '').trim(), `연구실 기록 ${g.labs.map(k => `'${byKey.get(k).display_name}'`).join(', ')}과 같은 연구실이라 합침(${today()})`].filter(Boolean).join('\n'),
+      separating: false, reason: '' };
+    renderDetail(); renderList();
+    window.scrollTo({ top: 0 });
+  }
+  const pick3 = (r, fields) => JSON.stringify(fields.map(f => r?.[f] ?? null));
+  function showValue(f, r) {
+    if (f === 'link') return r.lab_url ? [h('a', { href: r.lab_url, target: '_blank', rel: 'noopener', text: r.lab_url + ' ↗' }), ` · ${(LINK_KIND.find(([v]) => v === r.link_kind) || [, '종류 없음'])[1]}`] : ['링크 없음'];
+    if (f === 'name_ko') return [r.lab_name_ko || '비어 있음'];
+    if (f === 'name_en') return [r.lab_name_en || '비어 있음'];
+    if (f === 'employment') return [(EMPLOYMENT.find(([v]) => v === r.employment) || [, '모름'])[1]];
+    if (f === 'areas') return [r.research_areas?.length ? r.research_areas.join(' · ') : r.research_areas_none ? '분야 제목 없음' : '비어 있음'];
+    const t = (r.intro_text || '').trim();
+    return [
+      h('span', { text: [t ? `${t.length.toLocaleString()}자` : '글 없음', r.intro_is_image ? `그림 페이지 ${(r.image_page_urls || []).length}개` : null].filter(Boolean).join(' · ') }),
+      r.intro_source_url ? h('div', {}, '출처 ', h('a', { href: r.intro_source_url, target: '_blank', rel: 'noopener', text: r.intro_source_url + ' ↗' })) : null,
+      t ? h('details', {}, h('summary', { text: t.slice(0, 80).replace(/\s+/g, ' ') + (t.length > 80 ? '…' : '') }), h('pre', { text: t })) : null,
+    ];
+  }
+  function renderDup(g) {
+    const srcs = [g.professor, ...g.labs], rs = Object.fromEntries(srcs.map(k => [k, reviews.get(k)]));
+    if (dupDone(g)) return [h('div', { class: 'card' }, h('h3', { text: '이 묶음은 처리했어요' }),
+      h('p', { class: 'hint', text: '교수 기록을 열어 합친 결과를 확인할 수 있어요.' }),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: () => select(g.professor), text: '교수 기록 열기' })))];
+    const sug = v => (v === 'prof' ? g.professor : v);
+    const records = h('div', { class: 'cmp-records' }, srcs.map(k => {
+      const r = rs[k], who = h('span', { class: 'who', text: `${srcLabel(g, k)} · ${STATUS_LABEL[r.status]} · ${new Date(r.reviewed_at).toLocaleDateString('ko-KR')}` });
+      if (db && user) user.profiles([r.reviewed_by]).then(ps => { who.textContent += ` · ${ps[r.reviewed_by]?.name || '검토자'}`; });
+      else if (r.reviewed_by && !String(r.reviewed_by).startsWith('u_')) who.textContent += ` · ${r.reviewed_by}`;
+      return h('div', { class: 'cmp-record' }, h('strong', { text: byKey.get(k).display_name }), who,
+        r.note ? h('span', { class: 'memo', text: '메모: ' + r.note }) : null,
+        h('button', { type: 'button', class: 'btn small', onclick: () => select(k), text: '이 기록 열기' }));
+    }));
+    const head = h('div', { class: 'card head' },
+      h('h2', { text: `${recName(g.professor)} · 같은 연구실 두 기록` }),
+      h('div', { class: 'meta', text: byKey.get(g.professor).departments.join(', ') }),
+      h('p', { class: 'hint', text: '같은 연구실이 교수 기록과 연구실 기록으로 두 번 들어가 있어요. 항목마다 더 맞는 쪽을 고르면 교수 기록으로 합치고, 연구실 기록은 추천 제외로 바꿔요. 교수 기록에 대학 연구자 DB의 학과·직위가 붙어 있어서 교수 기록을 남겨요.' }),
+      records,
+      g.notes.length ? h('ul', { class: 'notes' }, g.notes.map(t => h('li', { text: t }))) : null);
+
+    const rows = DUP_FIELDS.map(([f, label, fields]) => {
+      const same = new Set(srcs.map(k => pick3(rs[k], fields))).size === 1;
+      const watch = g.watch.includes(f);
+      const lab = h('div', { class: 'cmp-label' }, label, watch ? h('span', { class: 'tag watch', text: '살펴볼 점' }) : null, same ? h('span', { class: 'tag', text: '두 기록이 같아요' }) : null);
+      if (same) return h('div', { class: 'cmp-row' }, lab, h('div', { class: 'cmp-same' }, showValue(f, rs[g.professor])));
+      return h('div', { class: 'cmp-row' + (watch ? ' watch' : '') }, lab, h('div', { class: 'cmp-opts', role: 'radiogroup', 'aria-label': label }, srcs.map(k =>
+        h('label', { class: 'choice' + (dupForm.choice[f] === k ? ' on' : '') },
+          h('input', { type: 'radio', name: 'dup-' + f, checked: dupForm.choice[f] === k, onchange: () => { dupForm.choice[f] = k; renderDetail(); } }),
+          h('span', { class: 'cmp-label' }, srcLabel(g, k), sug(g.suggest[f] || 'prof') === k ? h('span', { class: 'tag sug', text: '제안' }) : null),
+          h('div', { class: 'cmp-val' }, showValue(f, rs[k]))))));
+    });
+    // OpenAlex: every id either record picked, ticked when it should stay
+    const cands = new Map();
+    for (const k of srcs) for (const a of byKey.get(k).openalex || []) cands.set(a.id, a);
+    const allIds = [...new Set([...srcs.flatMap(k => rs[k].openalex_author_ids || []), ...dupForm.ids])];
+    const sameIds = new Set(srcs.map(k => JSON.stringify([...(rs[k].openalex_author_ids || [])].sort()))).size === 1;
+    const oaWatch = g.watch.includes('openalex');
+    const oa = h('div', { class: 'cmp-row' + (oaWatch && !sameIds ? ' watch' : '') },
+      h('div', { class: 'cmp-label' }, 'OpenAlex 저자', oaWatch ? h('span', { class: 'tag watch', text: '살펴볼 점' }) : null, sameIds ? h('span', { class: 'tag', text: '두 기록이 같아요' }) : null),
+      allIds.length ? h('div', { class: 'cmp-opts' }, allIds.map(id => {
+        const a = cands.get(id), on = dupForm.ids.includes(id);
+        return h('label', { class: 'choice' + (on ? ' on' : '') },
+          h('input', { type: 'checkbox', checked: on, onchange: () => { dupForm.ids = on ? dupForm.ids.filter(x => x !== id) : [...dupForm.ids, id]; renderDetail(); } }),
+          h('span', { class: 'cmp-label' }, h('a', { href: `https://openalex.org/${id}`, target: '_blank', rel: 'noopener', class: 'mono', text: id + ' ↗' }), (g.suggest.openalex || []).includes(id) ? h('span', { class: 'tag sug', text: '제안' }) : null),
+          h('div', { class: 'cmp-val', text: [a ? `${a.display_name} · 논문 ${a.works_count}편` : '후보 목록 밖에서 넣은 ID',
+            '고른 기록: ' + (srcs.filter(k => (rs[k].openalex_author_ids || []).includes(id)).map(k => srcLabel(g, k)).join(', ') || '없음(제안)')].join(' · ') }));
+      })) : h('p', { class: 'cmp-same', text: '두 기록 모두 저자를 찾지 못했어요.' }));
+    const extra = h('label', { class: 'field cmp-row' }, h('span', { text: '추가 링크' }),
+      h('textarea', { id: 'dupExtra', rows: 2, oninput: ev => { dupForm.extra = ev.target.value; } }, dupForm.extra),
+      h('span', { class: 'hint', text: '고르지 않은 쪽의 다른 사이트 주소를 남겨 두려면 여기에 한 줄에 하나씩 적어요.' }));
+    const quick = h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn small', onclick: () => selectDup(g.id), text: '제안대로' }),
+      srcs.map(k => h('button', { type: 'button', class: 'btn small', onclick: () => { for (const [f] of DUP_FIELDS) dupForm.choice[f] = k; dupForm.ids = [...(rs[k].openalex_author_ids || [])]; renderDetail(); }, text: `모두 ${srcLabel(g, k)}` })));
+    const fieldsCard = h('div', { class: 'card' }, h('span', { class: 'step-label', text: 'STEP 01' }), h('h3', { text: '항목마다 쓸 값 고르기' }),
+      h('p', { class: 'hint', text: '"제안"은 Claude가 두 기록을 비교해 고른 값이에요. "살펴볼 점"이 붙은 항목은 꼭 확인해 주세요. 합친 뒤에도 교수 기록을 열어 고칠 수 있어요.' }),
+      quick, ...rows, oa, extra);
+
+    const errs = [];
+    if (!db && !reviewerName()) errs.push('위쪽 "검토자 이름"을 넣어 주세요.');
+    if (dupForm.status === 'hold' && !dupForm.note.trim()) errs.push('"보류"로 합치려면 메모에 이유를 적어 주세요.');
+    if (dupForm.separating && !dupForm.reason.trim()) errs.push('다른 연구실이라고 본 이유를 적어 주세요.');
+    const blocked = !!errs.length || !ready || !canWrite;
+    const resultCard = h('div', { class: 'card' }, h('span', { class: 'step-label', text: 'STEP 02' }), h('h3', { text: '합친 결과' }),
+      h('div', { class: 'seg', role: 'group', 'aria-label': '합친 결과' }, [['verified', '확인 완료'], ['hold', '보류']].map(([v, t]) =>
+        h('button', { type: 'button', 'aria-pressed': dupForm.status === v ? 'true' : 'false', onclick: () => { dupForm.status = v; renderDetail(); }, text: t }))),
+      h('label', { class: 'field' }, h('span', { text: '교수 기록 메모' }),
+        h('textarea', { id: 'dupNote', rows: 3, oninput: ev => { dupForm.note = ev.target.value; } }, dupForm.note)),
+      dupForm.separating ? h('label', { class: 'field' }, h('span', { text: '다른 연구실이라고 본 이유' }),
+        h('textarea', { id: 'dupReason', rows: 2, placeholder: '예: 주소는 같지만 교수마다 연구실이 따로 있는 공동 사이트', oninput: ev => { dupForm.reason = ev.target.value; } }, dupForm.reason)) : null,
+      errs.length ? h('ul', { class: 'errors' }, errs.map(t => h('li', { text: t }))) : null,
+      !ready ? h('p', { class: 'notice', text: '저장소에 연결하는 중이에요.' }) : null,
+      h('div', { class: 'result' }, h('span', { class: 'saved-note', text: `연구실 기록 ${g.labs.length}개는 "추천 제외"로 바뀌어요.` }),
+        h('div', { class: 'row' },
+          dupForm.separating
+            ? h('button', { type: 'button', class: 'btn', disabled: blocked, onclick: () => separateDup(g), text: '따로 두기로 저장' })
+            : h('button', { type: 'button', class: 'btn', onclick: () => { dupForm.separating = true; renderDetail(); }, text: '다른 연구실이에요' }),
+          h('button', { type: 'button', class: 'btn primary', disabled: blocked || dupForm.separating, onclick: () => mergeDup(g), text: '교수 기록으로 합치기' }))));
+    return [head, fieldsCard, resultCard];
+  }
+  async function writeReviews(docs) {   // professor record first, so a failure never leaves only the lab side excluded
+    if (!db) { for (const d of docs) reviews.set(d.key, d); return persistLocal(); }
+    try { for (const d of docs) { await db.doc('reviews/' + d.key).set(d); reviews.set(d.key, d); } return true; }
+    catch (err) { toast(err?.code === 'invalid_argument' ? '이 페이지에 저장할 권한이 없어요.' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return false; }
+  }
+  async function mergeDup(g) {
+    const prof = reviews.get(g.professor), pe = byKey.get(g.professor), now = new Date().toISOString(), by = db ? (myId || '') : reviewerName();
+    const doc = { ...prof, key: g.professor, advisor_id: pe.advisor_id };
+    for (const [f, , fields] of DUP_FIELDS) {
+      const src = reviews.get(dupForm.choice[f]);
+      for (const k of fields) doc[k] = src[k] ?? null;
+      if (f === 'intro' && dupForm.choice[f] !== g.professor) doc.intro_blocks = [];   // block ids belong to the other record's crawl
+    }
+    doc.lab_name = [doc.lab_name_ko, doc.lab_name_en].filter(Boolean).map((t, i) => i ? `(${t})` : t).join(' ') || null;
+    doc.openalex_author_ids = [...dupForm.ids];
+    doc.openalex_status = dupForm.ids.length ? 'confirmed' : 'not_found';
+    doc.scholar_url = doc.scholar_url || g.labs.map(k => reviews.get(k).scholar_url).find(Boolean) || null;
+    doc.extra_links = [...new Set(dupForm.extra.split('\n').map(normUrl).filter(Boolean))];
+    Object.assign(doc, { status: dupForm.status, note: dupForm.note.trim(), recheck_reason: null, reviewed_by: by, reviewed_at: now, duplicate: null });
+    const dept = pe.departments[0];
+    const labs = g.labs.map(k => { const r = reviews.get(k); return { ...r, status: 'excluded', recheck_reason: null, reviewed_by: by, reviewed_at: now,
+      note: [(r.note || '').trim(), `${dept} ${pe.name} 교수 연구실에 대응. 교수 기록으로 합침(${today()}, 사례집 A-10)`].filter(Boolean).join('\n'),
+      duplicate: { of: pe.advisor_id, decision: 'merged', at: now, by } }; });
+    if (!await writeReviews([doc, ...labs])) return;
+    toast(`${recName(g.professor)} 기록으로 합쳤어요.`);
+    renderList(); renderDetail();
+  }
+  async function separateDup(g) {
+    const pe = byKey.get(g.professor), now = new Date().toISOString(), by = db ? (myId || '') : reviewerName();
+    const labs = g.labs.map(k => ({ ...reviews.get(k), duplicate: { of: pe.advisor_id, decision: 'separate', reason: dupForm.reason.trim(), at: now, by } }));
+    if (!await writeReviews(labs)) return;
+    toast('두 기록을 따로 두기로 저장했어요.');
+    renderList(); renderDetail();
   }
 
   // ---------- local mode ----------
@@ -811,7 +1010,7 @@ const SEED = /*__SEED__*/null;
     if (current && reviews.get(current.key) && !load('curation.draft.' + current.key, null)) form = formFromReview(current, reviews.get(current.key));
     renderList(); renderDetail();
   }
-  $('reviewer').addEventListener('input', ev => { keep('curation.reviewer', ev.target.value); if (current) renderDetail(); });
+  $('reviewer').addEventListener('input', ev => { keep('curation.reviewer', ev.target.value); if (current || currentDup) renderDetail(); });
 
   async function importJsonl(file) {
     let rows = [];
@@ -839,7 +1038,7 @@ const SEED = /*__SEED__*/null;
 
   // ---------- export ----------
   const EXPORT_FIELDS = ['advisor_id', 'status', 'lab_url', 'lab_url_status', 'link_kind', 'lab_name', 'lab_name_ko', 'lab_name_en', 'intro_text', 'research_areas', 'research_areas_none', 'intro_is_image', 'image_page_urls', 'intro_source_url', 'intro_source_kind',
-    'openalex_author_ids', 'openalex_status', 'scholar_url', 'extra_links', 'employment', 'intro_blocks', 'pi_name_ko', 'pi_name_en', 'pi_department', 'pi_source_url', 'pi_not_found', 'recheck_reason', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at'];
+    'openalex_author_ids', 'openalex_status', 'scholar_url', 'extra_links', 'employment', 'intro_blocks', 'pi_name_ko', 'pi_name_en', 'pi_department', 'pi_source_url', 'pi_not_found', 'recheck_reason', 'note', 'reviewed_by', 'reviewed_at', 'seconds_spent', 'queue_generated_at', 'duplicate'];
   async function exportJsonl() {
     const rows = [...reviews.values()].sort((a, b) => a.advisor_id.localeCompare(b.advisor_id))
       .map(r => JSON.stringify(Object.fromEntries(EXPORT_FIELDS.map(k => [k, r[k] ?? null]))));

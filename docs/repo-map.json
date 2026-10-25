@@ -230,6 +230,11 @@
       "kind": "generated",
       "layer": "data"
     },
+    "data/curation/duplicates.json": {
+      "desc": "같은 연구실이 교수 기록과 연구실 기록으로 두 번 들어간 묶음 20개와 항목별 제안 값·살펴볼 점(사례집 A-10). 검증 페이지가 읽어 비교 화면을 만들어요",
+      "kind": "data",
+      "layer": "data"
+    },
     "data/curation/advisors.jsonl": {
       "desc": "사람이 검증한 교수별 결과(링크·연구소개 원문·OpenAlex 저자). 검증 페이지의 JSONL 내보내기 파일로 통째로 교체해요",
       "kind": "data",
