@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-10-25T07:02:02+00:00",
- "source": "data/curation/advisors.jsonl (status verified)",
+ "generated_at": "2026-10-26T11:36:29+00:00",
+ "source": "data/curation/advisors.jsonl (status verified) + lab_overrides.json",
  "thresholds": {
   "max_countries_in_year": 4,
   "max_institutions": 30,
   "merged_share": 0.05,
   "merged_works": 100
  },
- "checked_profiles": 351,
+ "checked_profiles": 338,
  "missing_profiles": [],
  "flagged": [
   {
@@ -43,41 +43,6 @@
     "논문 293편 중 POSTECH 소속 11편",
     "2025년 한 해에 4개 나라 소속",
     "소속 기관 49곳"
-   ]
-  },
-  {
-   "id": "A5028265103",
-   "display_name": "Jin Kon Kim",
-   "works_count": 523,
-   "postech_works": 300,
-   "postech_share": 0.57,
-   "institutions": 39,
-   "max_institutions_in_year": 8,
-   "max_countries_in_year": 4,
-   "busiest_year": 1997,
-   "busiest_year_countries": [
-    "CA",
-    "JP",
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Block Copolymer Self-Assembly",
-    "Polymer crystallization and properties",
-    "Advanced Polymer Synthesis and Characterization"
-   ],
-   "advisor_id": "209a80e9e8e4205c5add535212b0a0ba",
-   "name": "신원동",
-   "departments": [
-    "기계공학과"
-   ],
-   "lab_name": "BIRD Lab",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Jin Kon Kim\"이 교수 이름과 다름",
-    "1997년 한 해에 4개 나라 소속",
-    "소속 기관 39곳"
    ]
   },
   {
@@ -348,181 +313,6 @@
    ]
   },
   {
-   "id": "A5060994300",
-   "display_name": "Y. T. Kim",
-   "works_count": 4,
-   "postech_works": 1,
-   "postech_share": 0.25,
-   "institutions": 4,
-   "max_institutions_in_year": 3,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Organic Electronics and Photovoltaics",
-    "Magnetic properties of thin films",
-    "ZnO doping and properties"
-   ],
-   "advisor_id": "2f3366b15c7c160f55ef87fca51bf8c8",
-   "name": "김영진",
-   "departments": [
-    "전자전기공학과"
-   ],
-   "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Y. T. Kim\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5103383244",
-   "display_name": "Y. S. Kim",
-   "works_count": 8,
-   "postech_works": 6,
-   "postech_share": 0.75,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2011,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Electromagnetic Compatibility and Noise Suppression",
-    "Quantum Information and Cryptography",
-    "Semiconductor Quantum Structures and Devices"
-   ],
-   "advisor_id": "2f3366b15c7c160f55ef87fca51bf8c8",
-   "name": "김영진",
-   "departments": [
-    "전자전기공학과"
-   ],
-   "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Y. S. Kim\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5033548621",
-   "display_name": "J Kim",
-   "works_count": 8,
-   "postech_works": 5,
-   "postech_share": 0.62,
-   "institutions": 2,
-   "max_institutions_in_year": 2,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Cancer Cells and Metastasis",
-    "Wnt/β-catenin signaling in development and cancer",
-    "Developmental Biology and Gene Regulation"
-   ],
-   "advisor_id": "86b6cc6dac0b7793853eff49fe69c0ee",
-   "name": "김종경",
-   "departments": [
-    "생명과학과"
-   ],
-   "lab_name": "계산생물학 연구실 (Lab of Computational Biology)",
-   "profiles_on_record": 3,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J Kim\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5125916960",
-   "display_name": "Heechan Kim",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "4523ab01bf3bacfe42c50778873495b7",
-   "name": "김희찬",
-   "departments": [
-    "화학과"
-   ],
-   "lab_name": "Kim Laboratory",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5091790362",
-   "display_name": "J. M. S. Park",
-   "works_count": 2,
-   "postech_works": 1,
-   "postech_share": 0.5,
-   "institutions": 4,
-   "max_institutions_in_year": 4,
-   "max_countries_in_year": 2,
-   "busiest_year": 2008,
-   "busiest_year_countries": [
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Multiferroics and related materials",
-    "Physics of Superconductivity and Magnetism",
-    "Ferroelectric and Piezoelectric Materials"
-   ],
-   "advisor_id": "adf0ab4b14195342b91f258f17a6c087",
-   "name": "박재훈",
-   "departments": [
-    "물리학과"
-   ],
-   "lab_name": "박재훈 교수 연구실",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J. M. S. Park\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5049535263",
-   "display_name": "J. H. Seo",
-   "works_count": 3,
-   "postech_works": 1,
-   "postech_share": 0.33,
-   "institutions": 2,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Quantum Dots Synthesis And Properties",
-    "Supramolecular Chemistry and Complexes",
-    "Mass Spectrometry Techniques and Applications"
-   ],
-   "advisor_id": "0a808026bdf92ba0c4cc4c5bd2456eb6",
-   "name": "서종철",
-   "departments": [
-    "화학과"
-   ],
-   "lab_name": "Molecular Cluster Structural Chemistry Laboratory (Seo Research Group)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J. H. Seo\"이 교수 이름과 다름"
-   ]
-  },
-  {
    "id": "A5112688924",
    "display_name": "Jeany Son",
    "works_count": 43,
@@ -550,301 +340,6 @@
    "level": "strong",
    "reasons": [
     "프로필 이름 \"Jeany Son\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5085510614",
-   "display_name": "Jinhee Song",
-   "works_count": 7,
-   "postech_works": 7,
-   "postech_share": 1.0,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Cellular transport and secretion",
-    "3D Printing in Biomedical Research",
-    "Lipid metabolism and biosynthesis"
-   ],
-   "advisor_id": "f4492b80c937a00d16f88950a62351c0",
-   "name": "송재용",
-   "departments": [
-    "반도체공학과",
-    "반도체대학원"
-   ],
-   "lab_name": "이종집적 나노기술 연구실 (Heterogeneous Integration NanoTechnology Lab)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Jinhee Song\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5123543117",
-   "display_name": "Dongil Shin",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "c174028db6bfa33551de1ecbf77feb6e",
-   "name": "신동일",
-   "departments": [
-    "기계공학과"
-   ],
-   "lab_name": "DataSolid Lab",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5121322001",
-   "display_name": "Seungsoo Oh",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "7e21ea71de8805264e1b2355ef104dee",
-   "name": "오승수",
-   "departments": [
-    "신소재공학과",
-    "합성생물학전공"
-   ],
-   "lab_name": "기능성 생체분자재료 연구실 (Bio-molecular materials LAB)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5048461457",
-   "display_name": "Joo‐Yeon Yoo",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "9791d5d87862c58a75052a9509f1c56d",
-   "name": "유주연",
-   "departments": [
-    "생명과학과"
-   ],
-   "lab_name": "세포면역유전체학 연구실 (Lab. of Organelle Network)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5036365152",
-   "display_name": "K. Lee",
-   "works_count": 2,
-   "postech_works": 1,
-   "postech_share": 0.5,
-   "institutions": 2,
-   "max_institutions_in_year": 2,
-   "max_countries_in_year": 1,
-   "busiest_year": 2024,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Marine and coastal ecosystems",
-    "Marine and coastal plant biology",
-    "Coastal wetland ecosystem dynamics"
-   ],
-   "advisor_id": "cc1d600a3f6a859f24fb5b91d04320d3",
-   "name": "이기택",
-   "departments": [
-    "환경공학부"
-   ],
-   "lab_name": "지구환경연구실 (CORE LAB FOR INNOVATIVE MARINE &  ATMOSPHERIC TECHNOLOGY)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"K. Lee\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5128627577",
-   "display_name": "Minah Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "3cf13955f9df42105905a333b6204179",
-   "name": "이민아",
-   "departments": [
-    "친환경소재대학원 배터리공학과"
-   ],
-   "lab_name": "Sustainable Energy Chemistry Laboratory (SECL)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5026999837",
-   "display_name": "Byung Ju Lee",
-   "works_count": 152,
-   "postech_works": 4,
-   "postech_share": 0.03,
-   "institutions": 15,
-   "max_institutions_in_year": 4,
-   "max_countries_in_year": 2,
-   "busiest_year": 2001,
-   "busiest_year_countries": [
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Hypothalamic control of reproductive hormones",
-    "Regulation of Appetite and Obesity",
-    "Neuropeptides and Animal Physiology"
-   ],
-   "advisor_id": "57060a1ca8292869afb633bb00ce7204",
-   "name": "이병주",
-   "departments": [
-    "신소재공학과"
-   ],
-   "lab_name": "전산재료과학 연구실",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문 152편 중 POSTECH 소속 4편"
-   ]
-  },
-  {
-   "id": "A5021015218",
-   "display_name": "B. Y. Lee",
-   "works_count": 3,
-   "postech_works": 2,
-   "postech_share": 0.67,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "ZnO doping and properties",
-    "Magnetic and transport properties of perovskites and related materials",
-    "Physics of Superconductivity and Magnetism"
-   ],
-   "advisor_id": "953898cd997f22be7dced291ed7c848e",
-   "name": "이병훈",
-   "departments": [
-    "전자전기공학과",
-    "반도체대학원"
-   ],
-   "lab_name": "나노전자시스템 연구실 (Exploratory Electronic System Laboratory)",
-   "profiles_on_record": 3,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"B. Y. Lee\"이 교수 이름과 다름"
-   ]
-  },
-  {
-   "id": "A5136565038",
-   "display_name": "Sangmin Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "8296556464bdebca77b25830678fd37b",
-   "name": "이상민",
-   "departments": [
-    "화학공학과",
-    "합성생물학전공"
-   ],
-   "lab_name": "단백질 설계 연구실 (Protein Design Lab)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5000548729",
-   "display_name": "Yoontae Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "884a9749b730dbd52a38156208defe69",
-   "name": "이윤태",
-   "departments": [
-    "생명과학과",
-    "의과학전공"
-   ],
-   "lab_name": "암 및 면역 세포 조절 연구실 (Lab of Cancer and Immune Regulation)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5122532448",
-   "display_name": "Yoontae Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "884a9749b730dbd52a38156208defe69",
-   "name": "이윤태",
-   "departments": [
-    "생명과학과",
-    "의과학전공"
-   ],
-   "lab_name": "암 및 면역 세포 조절 연구실 (Lab of Cancer and Immune Regulation)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
    ]
   },
   {
@@ -970,7 +465,7 @@
     "생명과학과"
    ],
    "lab_name": "계산생물학 연구실 (Lab of Computational Biology)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": "weak",
    "reasons": [
     "2017년 한 해에 5개 나라 소속",
@@ -1039,7 +534,7 @@
     "의과학전공"
    ],
    "lab_name": "분자기반 노화 연구실 (Chemical-Based Aging Research Lab)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": "weak",
    "reasons": [
     "2023년 한 해에 4개 나라 소속",
@@ -1280,6 +775,38 @@
    ]
   },
   {
+   "id": "A5100324409",
+   "display_name": "Sungwoo Park",
+   "works_count": 306,
+   "postech_works": 37,
+   "postech_share": 0.12,
+   "institutions": 62,
+   "max_institutions_in_year": 18,
+   "max_countries_in_year": 3,
+   "busiest_year": 2023,
+   "busiest_year_countries": [
+    "CH",
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Particle physics theoretical and experimental studies",
+    "Quantum Chromodynamics and Particle Interactions",
+    "High-Energy Particle Collisions Research"
+   ],
+   "advisor_id": "0a6ff7bc33b7ed4911d691f6ab0c5136",
+   "name": "박성우",
+   "departments": [
+    "컴퓨터공학과"
+   ],
+   "lab_name": "프로그래밍언어 연구실 (Programming Languages (PL) Lab)",
+   "profiles_on_record": 1,
+   "level": "weak",
+   "reasons": [
+    "소속 기관 62곳"
+   ]
+  },
+  {
    "id": "A5086448529",
    "display_name": "Donghwa Lee",
    "works_count": 253,
@@ -1469,34 +996,9 @@
     "기계공학과"
    ],
    "lab_name": "BIRD Lab",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5000548729",
-   "display_name": "Yoontae Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "884a9749b730dbd52a38156208defe69",
-   "name": "이윤태",
-   "departments": [
-    "생명과학과",
-    "의과학전공"
-   ],
-   "lab_name": "암 및 면역 세포 조절 연구실 (Lab of Cancer and Immune Regulation)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
   },
   {
    "id": "A5000550975",
@@ -1556,7 +1058,7 @@
     "의과학전공"
    ],
    "lab_name": "분자기반 노화 연구실 (Chemical-Based Aging Research Lab)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": "weak",
    "reasons": [
     "2023년 한 해에 4개 나라 소속",
@@ -1764,6 +1266,35 @@
    "reasons": []
   },
   {
+   "id": "A5003695234",
+   "display_name": "Gi‐Ra Yi",
+   "works_count": 312,
+   "postech_works": 48,
+   "postech_share": 0.15,
+   "institutions": 14,
+   "max_institutions_in_year": 6,
+   "max_countries_in_year": 2,
+   "busiest_year": 2019,
+   "busiest_year_countries": [
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Photonic Crystals and Applications",
+    "Pickering emulsions and particle stabilization",
+    "Advanced Polymer Synthesis and Characterization"
+   ],
+   "advisor_id": "cc1629b654bce21536b3c021d12dfddf",
+   "name": "이기라",
+   "departments": [
+    "화학공학과"
+   ],
+   "lab_name": "콜로이드 시스템 집적 연구실 (Colloidal Systems & Integrations Lab)",
+   "profiles_on_record": 2,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5003733262",
    "display_name": "Hyung Ju Hwang",
    "works_count": 136,
@@ -1887,6 +1418,35 @@
    ]
   },
   {
+   "id": "A5004216860",
+   "display_name": "Seok Kim",
+   "works_count": 32,
+   "postech_works": 14,
+   "postech_share": 0.44,
+   "institutions": 5,
+   "max_institutions_in_year": 3,
+   "max_countries_in_year": 2,
+   "busiest_year": 2023,
+   "busiest_year_countries": [
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Advanced Materials and Mechanics",
+    "Nanofabrication and Lithography Techniques",
+    "Advanced MEMS and NEMS Technologies"
+   ],
+   "advisor_id": "5830da08c1f40c9cff0b8804c57bef29",
+   "name": "김석",
+   "departments": [
+    "기계공학과"
+   ],
+   "lab_name": "3MNS Lab(Multifunctional Materials & Micro/Nano Systems Laboratory)",
+   "profiles_on_record": 2,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5004413201",
    "display_name": "Seung Soo Oh",
    "works_count": 86,
@@ -1912,7 +1472,7 @@
     "합성생물학전공"
    ],
    "lab_name": "기능성 생체분자재료 연구실 (Bio-molecular materials LAB)",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -2207,7 +1767,7 @@
     "화학과"
    ],
    "lab_name": "Kim Laboratory",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -2479,6 +2039,34 @@
    "reasons": []
   },
   {
+   "id": "A5013766529",
+   "display_name": "Myunghoon Kang",
+   "works_count": 11,
+   "postech_works": 3,
+   "postech_share": 0.27,
+   "institutions": 4,
+   "max_institutions_in_year": 1,
+   "max_countries_in_year": 1,
+   "busiest_year": 2025,
+   "busiest_year_countries": [
+    "KR"
+   ],
+   "topics": [
+    "Electoral Systems and Political Participation",
+    "Social Media and Politics",
+    "Misinformation and Its Impacts"
+   ],
+   "advisor_id": "2ee4c28811b498945b87f5d3a4aaadf0",
+   "name": "강명훈",
+   "departments": [
+    "인문사회학부"
+   ],
+   "lab_name": "강명훈 교수 연구실",
+   "profiles_on_record": 2,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5014076559",
    "display_name": "Namyoon Lee",
    "works_count": 244,
@@ -2533,7 +2121,7 @@
     "인공지능대학원"
    ],
    "lab_name": "ML Lab",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -2983,37 +2571,6 @@
    "reasons": []
   },
   {
-   "id": "A5021015218",
-   "display_name": "B. Y. Lee",
-   "works_count": 3,
-   "postech_works": 2,
-   "postech_share": 0.67,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "ZnO doping and properties",
-    "Magnetic and transport properties of perovskites and related materials",
-    "Physics of Superconductivity and Magnetism"
-   ],
-   "advisor_id": "953898cd997f22be7dced291ed7c848e",
-   "name": "이병훈",
-   "departments": [
-    "전자전기공학과",
-    "반도체대학원"
-   ],
-   "lab_name": "나노전자시스템 연구실 (Exploratory Electronic System Laboratory)",
-   "profiles_on_record": 3,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"B. Y. Lee\"이 교수 이름과 다름"
-   ]
-  },
-  {
    "id": "A5021364059",
    "display_name": "Seulbae Kim",
    "works_count": 17,
@@ -3278,6 +2835,35 @@
    "reasons": []
   },
   {
+   "id": "A5024062439",
+   "display_name": "Kitack Lee",
+   "works_count": 260,
+   "postech_works": 156,
+   "postech_share": 0.6,
+   "institutions": 20,
+   "max_institutions_in_year": 9,
+   "max_countries_in_year": 2,
+   "busiest_year": 2019,
+   "busiest_year_countries": [
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Marine and coastal ecosystems",
+    "Ocean Acidification Effects and Responses",
+    "Oceanographic and Atmospheric Processes"
+   ],
+   "advisor_id": "cc1d600a3f6a859f24fb5b91d04320d3",
+   "name": "이기택",
+   "departments": [
+    "환경공학부"
+   ],
+   "lab_name": "지구환경연구실 (CORE LAB FOR INNOVATIVE MARINE &  ATMOSPHERIC TECHNOLOGY)",
+   "profiles_on_record": 1,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5024120710",
    "display_name": "Woochul Song",
    "works_count": 53,
@@ -3484,37 +3070,6 @@
    ]
   },
   {
-   "id": "A5026999837",
-   "display_name": "Byung Ju Lee",
-   "works_count": 152,
-   "postech_works": 4,
-   "postech_share": 0.03,
-   "institutions": 15,
-   "max_institutions_in_year": 4,
-   "max_countries_in_year": 2,
-   "busiest_year": 2001,
-   "busiest_year_countries": [
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Hypothalamic control of reproductive hormones",
-    "Regulation of Appetite and Obesity",
-    "Neuropeptides and Animal Physiology"
-   ],
-   "advisor_id": "57060a1ca8292869afb633bb00ce7204",
-   "name": "이병주",
-   "departments": [
-    "신소재공학과"
-   ],
-   "lab_name": "전산재료과학 연구실",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문 152편 중 POSTECH 소속 4편"
-   ]
-  },
-  {
    "id": "A5027730105",
    "display_name": "Cheol‐Joo Kim",
    "works_count": 96,
@@ -3545,41 +3100,6 @@
    "level": "weak",
    "reasons": [
     "2014년 한 해에 4개 나라 소속"
-   ]
-  },
-  {
-   "id": "A5028265103",
-   "display_name": "Jin Kon Kim",
-   "works_count": 523,
-   "postech_works": 300,
-   "postech_share": 0.57,
-   "institutions": 39,
-   "max_institutions_in_year": 8,
-   "max_countries_in_year": 4,
-   "busiest_year": 1997,
-   "busiest_year_countries": [
-    "CA",
-    "JP",
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Block Copolymer Self-Assembly",
-    "Polymer crystallization and properties",
-    "Advanced Polymer Synthesis and Characterization"
-   ],
-   "advisor_id": "209a80e9e8e4205c5add535212b0a0ba",
-   "name": "신원동",
-   "departments": [
-    "기계공학과"
-   ],
-   "lab_name": "BIRD Lab",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Jin Kon Kim\"이 교수 이름과 다름",
-    "1997년 한 해에 4개 나라 소속",
-    "소속 기관 39곳"
    ]
   },
   {
@@ -3944,36 +3464,6 @@
    "reasons": []
   },
   {
-   "id": "A5033548621",
-   "display_name": "J Kim",
-   "works_count": 8,
-   "postech_works": 5,
-   "postech_share": 0.62,
-   "institutions": 2,
-   "max_institutions_in_year": 2,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Cancer Cells and Metastasis",
-    "Wnt/β-catenin signaling in development and cancer",
-    "Developmental Biology and Gene Regulation"
-   ],
-   "advisor_id": "86b6cc6dac0b7793853eff49fe69c0ee",
-   "name": "김종경",
-   "departments": [
-    "생명과학과"
-   ],
-   "lab_name": "계산생물학 연구실 (Lab of Computational Biology)",
-   "profiles_on_record": 3,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J Kim\"이 교수 이름과 다름"
-   ]
-  },
-  {
    "id": "A5033596181",
    "display_name": "Kangwoo Cho",
    "works_count": 137,
@@ -4066,6 +3556,36 @@
    ]
   },
   {
+   "id": "A5034657214",
+   "display_name": "Yoontae Lee",
+   "works_count": 76,
+   "postech_works": 43,
+   "postech_share": 0.57,
+   "institutions": 10,
+   "max_institutions_in_year": 6,
+   "max_countries_in_year": 2,
+   "busiest_year": 2020,
+   "busiest_year_countries": [
+    "JP",
+    "KR"
+   ],
+   "topics": [
+    "MicroRNA in disease regulation",
+    "T-cell and B-cell Immunology",
+    "Plant Molecular Biology Research"
+   ],
+   "advisor_id": "884a9749b730dbd52a38156208defe69",
+   "name": "이윤태",
+   "departments": [
+    "생명과학과",
+    "의과학전공"
+   ],
+   "lab_name": "암 및 면역 세포 조절 연구실 (Lab of Cancer and Immune Regulation)",
+   "profiles_on_record": 1,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5035744252",
    "display_name": "Wook-Shin Han",
    "works_count": 155,
@@ -4094,36 +3614,6 @@
    "profiles_on_record": 1,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5036365152",
-   "display_name": "K. Lee",
-   "works_count": 2,
-   "postech_works": 1,
-   "postech_share": 0.5,
-   "institutions": 2,
-   "max_institutions_in_year": 2,
-   "max_countries_in_year": 1,
-   "busiest_year": 2024,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Marine and coastal ecosystems",
-    "Marine and coastal plant biology",
-    "Coastal wetland ecosystem dynamics"
-   ],
-   "advisor_id": "cc1d600a3f6a859f24fb5b91d04320d3",
-   "name": "이기택",
-   "departments": [
-    "환경공학부"
-   ],
-   "lab_name": "지구환경연구실 (CORE LAB FOR INNOVATIVE MARINE &  ATMOSPHERIC TECHNOLOGY)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"K. Lee\"이 교수 이름과 다름"
-   ]
   },
   {
    "id": "A5036395536",
@@ -4836,28 +4326,34 @@
    ]
   },
   {
-   "id": "A5048461457",
-   "display_name": "Joo‐Yeon Yoo",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "9791d5d87862c58a75052a9509f1c56d",
-   "name": "유주연",
-   "departments": [
-    "생명과학과"
+   "id": "A5048224465",
+   "display_name": "Jae‐Hoon Park",
+   "works_count": 264,
+   "postech_works": 125,
+   "postech_share": 0.47,
+   "institutions": 23,
+   "max_institutions_in_year": 9,
+   "max_countries_in_year": 3,
+   "busiest_year": 2025,
+   "busiest_year_countries": [
+    "DE",
+    "JP",
+    "KR"
    ],
-   "lab_name": "세포면역유전체학 연구실 (Lab. of Organelle Network)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
+   "topics": [
+    "Organic Electronics and Photovoltaics",
+    "Magnetic and transport properties of perovskites and related materials",
+    "Advanced Condensed Matter Physics"
+   ],
+   "advisor_id": "adf0ab4b14195342b91f258f17a6c087",
+   "name": "박재훈",
+   "departments": [
+    "물리학과"
+   ],
+   "lab_name": "박재훈 교수 연구실",
+   "profiles_on_record": 2,
+   "level": null,
+   "reasons": []
   },
   {
    "id": "A5048785540",
@@ -4918,36 +4414,6 @@
    "profiles_on_record": 1,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5049535263",
-   "display_name": "J. H. Seo",
-   "works_count": 3,
-   "postech_works": 1,
-   "postech_share": 0.33,
-   "institutions": 2,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Quantum Dots Synthesis And Properties",
-    "Supramolecular Chemistry and Complexes",
-    "Mass Spectrometry Techniques and Applications"
-   ],
-   "advisor_id": "0a808026bdf92ba0c4cc4c5bd2456eb6",
-   "name": "서종철",
-   "departments": [
-    "화학과"
-   ],
-   "lab_name": "Molecular Cluster Structural Chemistry Laboratory (Seo Research Group)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J. H. Seo\"이 교수 이름과 다름"
-   ]
   },
   {
    "id": "A5049925551",
@@ -5416,32 +4882,6 @@
    "reasons": []
   },
   {
-   "id": "A5055588350",
-   "display_name": "Young-Jin Kim",
-   "works_count": 1,
-   "postech_works": 0,
-   "postech_share": 0.0,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [
-    "earthquake and tectonic studies",
-    "Synthetic Aperture Radar (SAR) Applications and Techniques",
-    "Geological and Tectonic Studies in Latin America"
-   ],
-   "advisor_id": "2f3366b15c7c160f55ef87fca51bf8c8",
-   "name": "김영진",
-   "departments": [
-    "전자전기공학과"
-   ],
-   "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
-   "level": null,
-   "reasons": []
-  },
-  {
    "id": "A5055591070",
    "display_name": "Jaemo Park",
    "works_count": 70,
@@ -5617,7 +5057,7 @@
     "화학공학과"
    ],
    "lab_name": "연성물질및기능성계면연구실 (Soft Matter and Functional Interfaces Lab)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -5911,7 +5351,7 @@
     "화학과"
    ],
    "lab_name": "Molecular Cluster Structural Chemistry Laboratory (Seo Research Group)",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -5944,36 +5384,6 @@
    "profiles_on_record": 1,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5060994300",
-   "display_name": "Y. T. Kim",
-   "works_count": 4,
-   "postech_works": 1,
-   "postech_share": 0.25,
-   "institutions": 4,
-   "max_institutions_in_year": 3,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Organic Electronics and Photovoltaics",
-    "Magnetic properties of thin films",
-    "ZnO doping and properties"
-   ],
-   "advisor_id": "2f3366b15c7c160f55ef87fca51bf8c8",
-   "name": "김영진",
-   "departments": [
-    "전자전기공학과"
-   ],
-   "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Y. T. Kim\"이 교수 이름과 다름"
-   ]
   },
   {
    "id": "A5060994553",
@@ -6622,6 +6032,36 @@
    "reasons": []
   },
   {
+   "id": "A5068961376",
+   "display_name": "Jae Yong Song",
+   "works_count": 160,
+   "postech_works": 16,
+   "postech_share": 0.1,
+   "institutions": 13,
+   "max_institutions_in_year": 5,
+   "max_countries_in_year": 2,
+   "busiest_year": 2017,
+   "busiest_year_countries": [
+    "KR",
+    "SG"
+   ],
+   "topics": [
+    "Advanced Thermoelectric Materials and Devices",
+    "Thermal properties of materials",
+    "Nanowire Synthesis and Applications"
+   ],
+   "advisor_id": "f4492b80c937a00d16f88950a62351c0",
+   "name": "송재용",
+   "departments": [
+    "반도체공학과",
+    "반도체대학원"
+   ],
+   "lab_name": "이종집적 나노기술 연구실 (Heterogeneous Integration NanoTechnology Lab)",
+   "profiles_on_record": 1,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5069176618",
    "display_name": "Sang Ki Park",
    "works_count": 121,
@@ -7089,7 +6529,7 @@
     "신소재공학과"
    ],
    "lab_name": "전산재료과학 연구실",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -7664,37 +7104,6 @@
    "profiles_on_record": 1,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5085510614",
-   "display_name": "Jinhee Song",
-   "works_count": 7,
-   "postech_works": 7,
-   "postech_share": 1.0,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Cellular transport and secretion",
-    "3D Printing in Biomedical Research",
-    "Lipid metabolism and biosynthesis"
-   ],
-   "advisor_id": "f4492b80c937a00d16f88950a62351c0",
-   "name": "송재용",
-   "departments": [
-    "반도체공학과",
-    "반도체대학원"
-   ],
-   "lab_name": "이종집적 나노기술 연구실 (Heterogeneous Integration NanoTechnology Lab)",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Jinhee Song\"이 교수 이름과 다름"
-   ]
   },
   {
    "id": "A5085748879",
@@ -8343,37 +7752,6 @@
    ]
   },
   {
-   "id": "A5091790362",
-   "display_name": "J. M. S. Park",
-   "works_count": 2,
-   "postech_works": 1,
-   "postech_share": 0.5,
-   "institutions": 4,
-   "max_institutions_in_year": 4,
-   "max_countries_in_year": 2,
-   "busiest_year": 2008,
-   "busiest_year_countries": [
-    "KR",
-    "US"
-   ],
-   "topics": [
-    "Multiferroics and related materials",
-    "Physics of Superconductivity and Magnetism",
-    "Ferroelectric and Piezoelectric Materials"
-   ],
-   "advisor_id": "adf0ab4b14195342b91f258f17a6c087",
-   "name": "박재훈",
-   "departments": [
-    "물리학과"
-   ],
-   "lab_name": "박재훈 교수 연구실",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"J. M. S. Park\"이 교수 이름과 다름"
-   ]
-  },
-  {
    "id": "A5091803046",
    "display_name": "Yun Ha Hur",
    "works_count": 9,
@@ -8457,6 +7835,38 @@
    "profiles_on_record": 2,
    "level": null,
    "reasons": []
+  },
+  {
+   "id": "A5100324409",
+   "display_name": "Sungwoo Park",
+   "works_count": 306,
+   "postech_works": 37,
+   "postech_share": 0.12,
+   "institutions": 62,
+   "max_institutions_in_year": 18,
+   "max_countries_in_year": 3,
+   "busiest_year": 2023,
+   "busiest_year_countries": [
+    "CH",
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Particle physics theoretical and experimental studies",
+    "Quantum Chromodynamics and Particle Interactions",
+    "High-Energy Particle Collisions Research"
+   ],
+   "advisor_id": "0a6ff7bc33b7ed4911d691f6ab0c5136",
+   "name": "박성우",
+   "departments": [
+    "컴퓨터공학과"
+   ],
+   "lab_name": "프로그래밍언어 연구실 (Programming Languages (PL) Lab)",
+   "profiles_on_record": 1,
+   "level": "weak",
+   "reasons": [
+    "소속 기관 62곳"
+   ]
   },
   {
    "id": "A5100331196",
@@ -8605,7 +8015,7 @@
     "합성생물학전공"
    ],
    "lab_name": "단백질 설계 연구실 (Protein Design Lab)",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -8975,7 +8385,7 @@
     "전자전기공학과"
    ],
    "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -9161,7 +8571,7 @@
     "생명과학과"
    ],
    "lab_name": "계산생물학 연구실 (Lab of Computational Biology)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": "weak",
    "reasons": [
     "2017년 한 해에 5개 나라 소속",
@@ -9523,6 +8933,35 @@
    "reasons": []
   },
   {
+   "id": "A5100767722",
+   "display_name": "Jonghwan Kim",
+   "works_count": 36,
+   "postech_works": 25,
+   "postech_share": 0.69,
+   "institutions": 9,
+   "max_institutions_in_year": 5,
+   "max_countries_in_year": 2,
+   "busiest_year": 2026,
+   "busiest_year_countries": [
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "2D Materials and Applications",
+    "Graphene research and applications",
+    "Semiconductor Quantum Structures and Devices"
+   ],
+   "advisor_id": "c36bdd99f8ce66c4a4ab7258d257c8a8",
+   "name": "김종환",
+   "departments": [
+    "신소재공학과"
+   ],
+   "lab_name": "초고속 나노광소자 연구실 (KIM GROUP at POSTECH)",
+   "profiles_on_record": 1,
+   "level": null,
+   "reasons": []
+  },
+  {
    "id": "A5100775389",
    "display_name": "Hwangjun Song",
    "works_count": 166,
@@ -9722,7 +9161,7 @@
     "친환경소재대학원 배터리공학과"
    ],
    "lab_name": "Sustainable Energy Chemistry Laboratory (SECL)",
-   "profiles_on_record": 2,
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },
@@ -10260,36 +9699,6 @@
    "reasons": []
   },
   {
-   "id": "A5103383244",
-   "display_name": "Y. S. Kim",
-   "works_count": 8,
-   "postech_works": 6,
-   "postech_share": 0.75,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2011,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Electromagnetic Compatibility and Noise Suppression",
-    "Quantum Information and Cryptography",
-    "Semiconductor Quantum Structures and Devices"
-   ],
-   "advisor_id": "2f3366b15c7c160f55ef87fca51bf8c8",
-   "name": "김영진",
-   "departments": [
-    "전자전기공학과"
-   ],
-   "lab_name": "Energy Systems Lab",
-   "profiles_on_record": 4,
-   "level": "strong",
-   "reasons": [
-    "프로필 이름 \"Y. S. Kim\"이 교수 이름과 다름"
-   ]
-  },
-  {
    "id": "A5103433512",
    "display_name": "Jae Sung Son",
    "works_count": 11,
@@ -10344,7 +9753,7 @@
     "반도체대학원"
    ],
    "lab_name": "나노전자시스템 연구실 (Exploratory Electronic System Laboratory)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -10373,6 +9782,34 @@
     "생명과학과"
    ],
    "lab_name": "생체막 다이나믹스 연구실 (Lab of Membrane & Organelle Biology)",
+   "profiles_on_record": 1,
+   "level": null,
+   "reasons": []
+  },
+  {
+   "id": "A5109091214",
+   "display_name": "Joo-Yeon Yoo",
+   "works_count": 75,
+   "postech_works": 54,
+   "postech_share": 0.72,
+   "institutions": 7,
+   "max_institutions_in_year": 3,
+   "max_countries_in_year": 1,
+   "busiest_year": 2025,
+   "busiest_year_countries": [
+    "KR"
+   ],
+   "topics": [
+    "Immune Response and Inflammation",
+    "interferon and immune responses",
+    "Cytokine Signaling Pathways and Interactions"
+   ],
+   "advisor_id": "9791d5d87862c58a75052a9509f1c56d",
+   "name": "유주연",
+   "departments": [
+    "생명과학과"
+   ],
+   "lab_name": "세포면역유전체학 연구실 (Lab. of Organelle Network)",
    "profiles_on_record": 1,
    "level": null,
    "reasons": []
@@ -10631,7 +10068,7 @@
     "인문사회학부"
    ],
    "lab_name": "강명훈 교수 연구실",
-   "profiles_on_record": 1,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -10695,35 +10132,6 @@
    "reasons": []
   },
   {
-   "id": "A5113847058",
-   "display_name": "Jun-Ho Kim",
-   "works_count": 36,
-   "postech_works": 2,
-   "postech_share": 0.06,
-   "institutions": 16,
-   "max_institutions_in_year": 4,
-   "max_countries_in_year": 2,
-   "busiest_year": 2006,
-   "busiest_year_countries": [
-    "JP",
-    "US"
-   ],
-   "topics": [
-    "Chalcogenide Semiconductor Thin Films",
-    "Advanced Thermoelectric Materials and Devices",
-    "Thin-Film Transistor Technologies"
-   ],
-   "advisor_id": "c36bdd99f8ce66c4a4ab7258d257c8a8",
-   "name": "김종환",
-   "departments": [
-    "신소재공학과"
-   ],
-   "lab_name": "초고속 나노광소자 연구실 (KIM GROUP at POSTECH)",
-   "profiles_on_record": 1,
-   "level": null,
-   "reasons": []
-  },
-  {
    "id": "A5114664014",
    "display_name": "Gunsu Yun",
    "works_count": 2,
@@ -10754,31 +10162,6 @@
    "reasons": []
   },
   {
-   "id": "A5121322001",
-   "display_name": "Seungsoo Oh",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "7e21ea71de8805264e1b2355ef104dee",
-   "name": "오승수",
-   "departments": [
-    "신소재공학과",
-    "합성생물학전공"
-   ],
-   "lab_name": "기능성 생체분자재료 연구실 (Bio-molecular materials LAB)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
    "id": "A5121839584",
    "display_name": "Hyomin Lee",
    "works_count": 1,
@@ -10802,7 +10185,7 @@
     "화학공학과"
    ],
    "lab_name": "연성물질및기능성계면연구실 (Soft Matter and Functional Interfaces Lab)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -10830,7 +10213,7 @@
     "화학공학과"
    ],
    "lab_name": "콜로이드 시스템 집적 연구실 (Colloidal Systems & Integrations Lab)",
-   "profiles_on_record": 1,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -10915,7 +10298,7 @@
     "의과학전공"
    ],
    "lab_name": "분자기반 노화 연구실 (Chemical-Based Aging Research Lab)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -10944,57 +10327,6 @@
    ],
    "lab_name": "만능줄기세포 연구실 (Lab of Pluripotent Stem Cell Biology)",
    "profiles_on_record": 2,
-   "level": null,
-   "reasons": []
-  },
-  {
-   "id": "A5122532448",
-   "display_name": "Yoontae Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "884a9749b730dbd52a38156208defe69",
-   "name": "이윤태",
-   "departments": [
-    "생명과학과",
-    "의과학전공"
-   ],
-   "lab_name": "암 및 면역 세포 조절 연구실 (Lab of Cancer and Immune Regulation)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5122919789",
-   "display_name": "Hyomin Lee",
-   "works_count": 4,
-   "postech_works": 0,
-   "postech_share": 0.0,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [
-    "Surface Modification and Superhydrophobicity",
-    "Icing and De-icing Technologies",
-    "Additive Manufacturing and 3D Printing Technologies"
-   ],
-   "advisor_id": "0ee287568e5625227fa66d9143fd1a89",
-   "name": "이효민",
-   "departments": [
-    "화학공학과"
-   ],
-   "lab_name": "연성물질및기능성계면연구실 (Soft Matter and Functional Interfaces Lab)",
-   "profiles_on_record": 3,
    "level": null,
    "reasons": []
   },
@@ -11057,59 +10389,6 @@
    "reasons": []
   },
   {
-   "id": "A5123543117",
-   "display_name": "Dongil Shin",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "c174028db6bfa33551de1ecbf77feb6e",
-   "name": "신동일",
-   "departments": [
-    "기계공학과"
-   ],
-   "lab_name": "DataSolid Lab",
-   "profiles_on_record": 1,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
-   "id": "A5124065464",
-   "display_name": "Young Tae Chang",
-   "works_count": 32,
-   "postech_works": 1,
-   "postech_share": 0.03,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Molecular Sensors and Ion Detection",
-    "Advanced Fluorescence Microscopy Techniques",
-    "Luminescence and Fluorescent Materials"
-   ],
-   "advisor_id": "092088c19c65bcacefd6d9713f954a06",
-   "name": "장영태",
-   "departments": [
-    "화학과",
-    "의과학전공"
-   ],
-   "lab_name": "분자기반 노화 연구실 (Chemical-Based Aging Research Lab)",
-   "profiles_on_record": 3,
-   "level": null,
-   "reasons": []
-  },
-  {
    "id": "A5124351755",
    "display_name": "Sekyu Choi",
    "works_count": 2,
@@ -11163,7 +10442,7 @@
     "반도체대학원"
    ],
    "lab_name": "나노전자시스템 연구실 (Exploratory Electronic System Laboratory)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -11222,30 +10501,6 @@
    "profiles_on_record": 2,
    "level": null,
    "reasons": []
-  },
-  {
-   "id": "A5125916960",
-   "display_name": "Heechan Kim",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "4523ab01bf3bacfe42c50778873495b7",
-   "name": "김희찬",
-   "departments": [
-    "화학과"
-   ],
-   "lab_name": "Kim Laboratory",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
   },
   {
    "id": "A5127336411",
@@ -11334,30 +10589,6 @@
    "reasons": []
   },
   {
-   "id": "A5128627577",
-   "display_name": "Minah Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "3cf13955f9df42105905a333b6204179",
-   "name": "이민아",
-   "departments": [
-    "친환경소재대학원 배터리공학과"
-   ],
-   "lab_name": "Sustainable Energy Chemistry Laboratory (SECL)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
    "id": "A5128902394",
    "display_name": "Minsung Kim",
    "works_count": 1,
@@ -11409,7 +10640,7 @@
     "기계공학과"
    ],
    "lab_name": "3MNS Lab(Multifunctional Materials & Micro/Nano Systems Laboratory)",
-   "profiles_on_record": 1,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -11473,36 +10704,6 @@
    "reasons": []
   },
   {
-   "id": "A5135134030",
-   "display_name": "Jongshin Kim",
-   "works_count": 1,
-   "postech_works": 1,
-   "postech_share": 1.0,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Optical Imaging and Spectroscopy Techniques",
-    "Thermography and Photoacoustic Techniques",
-    "Photoacoustic and Ultrasonic Imaging"
-   ],
-   "advisor_id": "ca582d6a0b812ba87c27f95338ba11dd",
-   "name": "김종신",
-   "departments": [
-    "생명과학과",
-    "의공학과",
-    "의과학전공"
-   ],
-   "lab_name": "신경면역학 및 뇌신경장벽 연구실 (Lab of Neuroimmunology and CNS barriers (NICB))",
-   "profiles_on_record": 3,
-   "level": null,
-   "reasons": []
-  },
-  {
    "id": "A5135250550",
    "display_name": "Jaesung Park",
    "works_count": 1,
@@ -11560,31 +10761,6 @@
    "reasons": []
   },
   {
-   "id": "A5136565038",
-   "display_name": "Sangmin Lee",
-   "works_count": 0,
-   "postech_works": 0,
-   "postech_share": null,
-   "institutions": 0,
-   "max_institutions_in_year": 0,
-   "max_countries_in_year": 0,
-   "busiest_year": null,
-   "busiest_year_countries": [],
-   "topics": [],
-   "advisor_id": "8296556464bdebca77b25830678fd37b",
-   "name": "이상민",
-   "departments": [
-    "화학공학과",
-    "합성생물학전공"
-   ],
-   "lab_name": "단백질 설계 연구실 (Protein Design Lab)",
-   "profiles_on_record": 2,
-   "level": "strong",
-   "reasons": [
-    "논문이 0편인 빈 프로필(OpenAlex에서 다른 프로필로 옮겨졌을 수 있음)"
-   ]
-  },
-  {
    "id": "A5136683565",
    "display_name": "Jongshin Kim",
    "works_count": 1,
@@ -11610,7 +10786,7 @@
     "의과학전공"
    ],
    "lab_name": "신경면역학 및 뇌신경장벽 연구실 (Lab of Neuroimmunology and CNS barriers (NICB))",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
    "level": null,
    "reasons": []
   },
@@ -11668,34 +10844,6 @@
     "의과학전공"
    ],
    "lab_name": "신경면역학 및 뇌신경장벽 연구실 (Lab of Neuroimmunology and CNS barriers (NICB))",
-   "profiles_on_record": 3,
-   "level": null,
-   "reasons": []
-  },
-  {
-   "id": "A5140657858",
-   "display_name": "Sangdon Park",
-   "works_count": 3,
-   "postech_works": 3,
-   "postech_share": 1.0,
-   "institutions": 1,
-   "max_institutions_in_year": 1,
-   "max_countries_in_year": 1,
-   "busiest_year": 2026,
-   "busiest_year_countries": [
-    "KR"
-   ],
-   "topics": [
-    "Privacy-Preserving Technologies in Data",
-    "Adversarial Robustness in Machine Learning",
-    "Statistical Methods and Inference"
-   ],
-   "advisor_id": "9c2741540c4286d26221b8f2701304f2",
-   "name": "박상돈",
-   "departments": [
-    "인공지능대학원"
-   ],
-   "lab_name": "ML Lab",
    "profiles_on_record": 2,
    "level": null,
    "reasons": []
@@ -11724,7 +10872,36 @@
     "생명과학과"
    ],
    "lab_name": "계산생물학 연구실 (Lab of Computational Biology)",
-   "profiles_on_record": 3,
+   "profiles_on_record": 2,
+   "level": null,
+   "reasons": []
+  },
+  {
+   "id": "A5144188893",
+   "display_name": "Dongil Shin",
+   "works_count": 39,
+   "postech_works": 7,
+   "postech_share": 0.18,
+   "institutions": 5,
+   "max_institutions_in_year": 3,
+   "max_countries_in_year": 2,
+   "busiest_year": 2026,
+   "busiest_year_countries": [
+    "KR",
+    "US"
+   ],
+   "topics": [
+    "Machine Learning in Materials Science",
+    "Model Reduction and Neural Networks",
+    "Mechanical and Optical Resonators"
+   ],
+   "advisor_id": "c174028db6bfa33551de1ecbf77feb6e",
+   "name": "신동일",
+   "departments": [
+    "기계공학과"
+   ],
+   "lab_name": "DataSolid Lab",
+   "profiles_on_record": 1,
    "level": null,
    "reasons": []
   },

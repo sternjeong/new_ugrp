@@ -2,8 +2,8 @@
 
 포스텍 전체 교과목·연구실을 크롤링해 만든 **기준 데이터**의 계약서다. 각 파일의 단위, 필드의 의미·타입·허용값, 파일 사이의 연결, 지켜야 할 무결성 규칙을 정의한다. 데이터 검증은 이 문서를 기준으로 한다.
 
-- 기준일: 2026-10-25
-- 상태: **연구실은 사람 검증과 정제본까지 끝났고(`labs.jsonl`, 4.11), 교과목·연구센터는 검증 전이다.** 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다(2026-10-13). 원본은 9절에 적은 예외 말고는 고치지 않는다(G-05).
+- 기준일: 2026-10-26
+- 상태: **연구실은 사람 검증과 정제본까지 끝났고(`labs.jsonl`, 4.11), 교과목은 `필수` 규칙을 지키며 `확인` 항목을 정해 정제본을 만들었다(`courses.jsonl`, 3.6). 연구실 대표 논문은 `papers.jsonl`(4.12)이다. 연구센터는 검증 전이다.** 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다(2026-10-13). 원본은 9절에 적은 예외 말고는 고치지 않는다(G-05).
 - 현재 앱(`python3 -m curri`)은 아직 이 데이터를 읽지 않는다. 4개 학과 MVP 데이터인 [`legacy/mvp-4dept/`](legacy/mvp-4dept/README.md)를 읽는다. 검증과 정제가 끝나면 앱을 이 데이터로 옮긴다.
 
 ### 이 문서를 읽는 법
@@ -21,6 +21,8 @@
 | `final_courses.jsonl` | 학수번호 1개 | 1,316 | 3.9 MB | 교과목과 강의계획서 |
 | `final_labs.jsonl` | 지도교수 1명 + 소속 연구실 (교수 미확인 연구실 포함) | 365 | 16.3 MB | 연구실·교수·논문 |
 | `research_centers.jsonl` | 연구센터·연구단·연구소 1곳 | 29 | 48 KB | 지도교수 레코드가 아닌 연구 조직 |
+| `courses.jsonl` | 학수번호 1개(정제본) | 1,316 | 3.4 MB | `final_courses.jsonl`에 2026-10-26 결정(C-09·C-11·C-13·X-03·X-04)을 적용한 결과. 과목 데이터를 쓸 때는 이 파일을 읽는다(3.6) |
+| `papers.jsonl` | 연구실 1곳(추천 가능 307곳) | 307 | 5.3 MB | 연구실마다 본인 논문 최대 10편과 선정 이유·초록(4.12). 원본 `representative_papers`를 대신한다 |
 | `labs.jsonl` | 교수·연구실 기록 1건(정제본) | 365 | 2.7 MB | `final_labs.jsonl`과 사람 검증(`curation/advisors.jsonl`)을 합쳐 형식을 통일한 결과. 연구실 데이터를 쓸 때는 이 파일을 읽는다(4.11) |
 | `legacy/mvp-4dept/` | — | — | — | 4개 학과 MVP 데이터. 현재 앱이 읽는다([레거시 안내](legacy/mvp-4dept/README.md)) |
 
@@ -37,7 +39,7 @@
 
 ### 1.2 수집 과정 요약
 - **교과목**: POVIS 강의계획서를 2025-1, 2025-2, 2026-1, 2026-2 네 학기에 걸쳐 학과별로 크롤링했다. 같은 학수번호가 여러 학기에 있으면 **가장 최근 학기 1건만** 남겼다. 여름·겨울학기는 수집하지 않았다.
-- **연구실·교수**: 수집 출처는 학과 소개 페이지의 연구실 목록, 대학 연구자 검색(교수 302명), 연구실 사이트 390곳이다. 연구실 사이트에서 연구소개·논문·지원안내를 추출했다. 로컬 LLM으로 연구실 이름·교수·키워드를 보충하고, OpenAlex·PubMed·arXiv·Crossref로 대표 논문과 초록을 모았다. 그다음 교수 단위로 합쳤다.
+- **연구실·교수**: 수집 출처는 학과 소개 페이지의 연구실 목록, 대학 연구자 검색(교수 302명), 연구실 사이트 390곳이다. **대학 연구자 검색**은 POSTECH 공식 홈페이지의 "연구·산학 > 연구자 검색" 페이지(`https://postech.ac.kr/kor/research-industry-academia/researcher-search.do`)다. 교수마다 이름·직위·학과·이메일·홈페이지·학력·경력과 학술지·학술회의 논문 전체 목록(제목·학술지·연도)이 있다. `feat/vectorRAG`의 `preprocessing/crawl_researchers.py`가 2026-10-09에 302명을 모두 받았고, 이 문서와 사례집에서 "연구자 검색"·"연구자 DB"·"학교 목록"은 모두 이 페이지를 말한다. 페이지에 논문을 채우는 학내 시스템이 무엇인지는 확인하지 않았다. 연구실 사이트에서 연구소개·논문·지원안내를 추출했다. 로컬 LLM으로 연구실 이름·교수·키워드를 보충하고, OpenAlex·PubMed·arXiv·Crossref로 대표 논문과 초록을 모았다. 그다음 교수 단위로 합쳤다.
 - **수집 시각**: 레코드별 수집 시각 필드는 없다. 교과목은 위 네 학기 기준이다. 연구실 쪽 생성 스크립트에는 2026-10-09 ~ 10-10의 결정 기록이 있고, 스냅샷 커밋은 2026-10-12다. 연구실 사이트를 크롤링한 날짜는 기록되지 않았다.
 
 ---
@@ -113,12 +115,28 @@
 | C-06 | 권장 | 각 레코드 안에서 `description`과 `Lesson Objectives`가 같은 값이므로 하나로 합친다. 과목 사이에는 값이 다르다 | 1,316건 모두 레코드 안에서 같음 (`description` 값은 950종류) |
 | C-07 | 권장 | 강의목표(`description`)가 의미 있는 내용이다. 30자 미만이나 `.` 같은 자리표시 값은 결측으로 본다 | 30자 미만 23건(`.` 포함), 빈 값 35건 |
 | C-08 | 권장 | 추천 근거로 쓸 과목은 `description`·`Lecture progress plan` 중 하나 이상에 내용이 있다 | 둘 다 빈 과목 32건 |
-| C-09 | 확인 | 학점 `0-0-0` 과목(19건)과 연구과목(146건)을 추천 대상에 넣을지 정한다 | — |
+| C-09 | 확인 | 학점 `0-0-0` 과목(19건)과 연구과목(146건)을 추천 대상에 넣을지 정한다 | **결정(2026-10-26): 추천에서 뺀다.** 정제본에 남기고 `recommendable=false`, `exclusion`에 `zero_credit`·`research_course` |
 | C-10 | 확인 | 과목명이 같은데 학수번호가 다른 경우를 같은 과목으로 볼지 정한다 | 같은 과목명이 2건 이상인 이름 140개(연구과목·분반 다수) |
-| C-11 | 확인 | `professor`가 빈 과목(161건)을 어떻게 표시할지 정한다 | — |
+| C-11 | 확인 | `professor`가 빈 과목(161건)을 어떻게 표시할지 정한다 | **결정(2026-10-26): "담당교수 미정"으로 표시한다**(정제본 `professor_display`) |
 | C-12 | 권장 | `prerequisites`에서 학수번호를 뽑아 선수관계로 쓸 경우, 뽑은 학수번호가 C-01의 키 집합에 있는지 확인한다 | 미실시 |
-| C-13 | 확인 | `course_operation`·`other_info`에 있는 조교 이메일·전화번호를 화면에서 가린다(G-06) | 이메일 34건, 전화번호 29건 |
+| C-13 | 확인 | `course_operation`·`other_info`에 있는 조교 이메일·전화번호를 화면에서 가린다(G-06) | **결정(2026-10-26): 가린다.** 정제본은 강의계획서 모든 칸에서 이메일(41개 과목)·전화번호(32개 과목)와 온라인 수업 접속 정보(Zoom 링크·회의 ID·암호, 21개 과목)를 `[이메일 가림]` 등으로 바꾼다. 원본은 그대로 |
 
+
+### 3.6 정제본 `courses.jsonl`
+
+`tools/build_courses.py`가 `final_courses.jsonl`(원본), `curation/departments.json`(학과 대응표, X-04), `labs.jsonl`(연구실 정제본)을 읽어 만든다. `python3 tools/build_courses.py --check`로 최신인지 확인한다. 1줄 = 학수번호 1개, 1,316개 모두 담는다. 모든 레코드가 같은 키를 같은 순서로 가진다(G-02).
+
+| 필드 | 타입 | 의미 |
+|---|---|---|
+| `code`, `title`, `credit`, `category`, `semester` | string | 원본의 `course_code`, `course_title`, `credit`, `category`, `_semester` |
+| `department` | object | `name`(원본 `_dept`), `unit`(대응표의 이름: 연구실 데이터의 학과 이름과 같다), `kind`(`department` · `program`) |
+| `recommendable` | bool | 추천에 써도 되는지. 학점 `0-0-0`과 연구과목은 false(C-09, 1,151개가 true) |
+| `exclusion` | array | `zero_credit` · `research_course` |
+| `professor_display` | string | 화면에 보일 담당교수. 비어 있으면 `담당교수 미정`(C-11, 161개) |
+| `professors` | array | 담당교수마다 `{name, lab_id, basis}`. `lab_id`는 `labs.jsonl`의 `id`. `basis`: `name_and_department` · `name_only_unique`(겸임·다른 학과 과목, 같은 이름의 교수가 한 명뿐) · `namesake_unresolved` · `not_in_lab_data`(X-03). 엄격하게 쓰려면 `name_and_department`만 쓴다 |
+| `description` | string\|null | 강의목표. 원본의 같은 두 칸(`description`·`Lesson Objectives`)을 하나로(C-06). 글자 없는 자리표시 값은 null(C-07, 36개) |
+| `prerequisites`, `lecture_plan`, `grading`, `textbooks`, `references`, `course_operation`, `other_info` | string\|null | 강의계획서 본문. 줄바꿈 `\n`(G-04). 이메일·전화번호·온라인 수업 접속 정보는 가린다(C-13) |
+| `masked` | object | 이 과목에서 가린 개수 `{email, phone, access}` |
 ---
 
 ## 4. `final_labs.jsonl` — 지도교수·연구실
@@ -271,13 +289,13 @@
 
 ### 4.11 정제본 `labs.jsonl`
 
-`tools/build_labs.py`가 `final_labs.jsonl`(원본, 고치지 않음), `curation/advisors.jsonl`(사람 검증), `curation/openalex_profile_check.json`(OpenAlex 프로필 검사)을 합쳐 만든다. 계획과 형식 규칙은 [정제본 계획](../docs/plans/2026-10-25-lab-data-normalization.md), 규칙 코드는 `tools/normalize.py`다. 입력이 바뀌면 다시 만들고, `python3 tools/build_labs.py --check`로 최신인지 확인한다.
+`tools/build_labs.py`가 `final_labs.jsonl`(원본), `curation/advisors.jsonl`(사람 검증), `curation/lab_overrides.json`(검토 뒤 사람이 정한 이름·링크·OpenAlex 프로필), `curation/openalex_paper_match.json`(학교 연구자 검색 논문 목록과 OpenAlex 프로필 대조, 사례집 D-11), `curation/openalex_profile_check.json`(OpenAlex 프로필 소속 검사, D-10)을 합쳐 만든다. 계획과 형식 규칙은 [정제본 계획](../docs/plans/2026-10-25-lab-data-normalization.md), 규칙 코드는 `tools/normalize.py`다. 입력이 바뀌면 다시 만들고, `python3 tools/build_labs.py --check`로 최신인지 확인한다.
 
 - **1줄 = 교수·연구실 기록 1건, 365건 모두.** 추천 제외 기록도 이유와 함께 남긴다. 추천에 쓸 기록은 `recommendable == true`(307건)로 거른다.
 - 모든 레코드가 같은 키를 같은 순서로 가진다(G-02). 결측은 문자열·객체 `null`, 목록 `[]`, 참거짓 `false`다(G-03). 본문 줄바꿈은 `\n`이다(G-04).
 - 형식을 바꾼 값은 원래 값을 함께 둔다: 연구실 이름은 `lab.raw`, 연구 분야는 항목마다 `raw`(바뀐 경우만). 지운 것은 URL의 세션·로그인 매개변수, 줄 끝 공백, 3줄 이상 빈 줄, 폭 없는 문자뿐이다.
 - 교수 이메일은 넣지 않는다(G-06). 필요하면 원본에서 `id`로 찾는다.
-- 사람이 정한 연구실 이름과 바로잡은 링크는 `curation/lab_overrides.json`(`{id: {name_ko, name_en, acronym, alias, url, source, why, decided}}`)에 두면 규칙보다 먼저 쓴다. `source`는 이름을 확인한 사이트, `why`는 이유다(사례집 A-15·A-16). 규칙이 바꾼 이름과 아직 사람이 정하지 않은 이름 목록은 `curation/normalize_report.json`에 있다(2026-10-25 기준 0곳).
+- 사람이 정한 연구실 이름과 바로잡은 링크·OpenAlex 프로필은 `curation/lab_overrides.json`(`{id: {name_ko, name_en, acronym, alias, url, source, why, openalex_author_ids, openalex_why, openalex_source, decided}}`)에 두면 검토 기록보다 먼저 쓴다. OpenAlex 프로필은 `tools/match_openalex_papers.py --apply`가 근거 숫자와 함께 적는다(2026-10-26: 25곳). `source`는 이름을 확인한 사이트, `why`는 이유다(사례집 A-15·A-16). 규칙이 바꾼 이름과 아직 사람이 정하지 않은 이름 목록은 `curation/normalize_report.json`에 있다(2026-10-25 기준 0곳).
 
 | 필드 | 타입 | 의미 |
 |---|---|---|
@@ -297,10 +315,32 @@
 | `research_areas` | array | `{name, name_en, name_ko, kind, raw}`. `kind`: `area` · `heading`(끝이 `:`인 소제목) · `sentence`(분야 이름이 아니라 설명 문장). 두 언어로 쓴 이름은 `name_en`·`name_ko`로도 나눈다 |
 | `research_areas_none` | bool | 글에 분야 제목이 없음 |
 | `employment` | string | `active` · `left` · `unknown` |
-| `openalex` | object | `status`, `author_ids`, `profiles`(프로필마다 `works_count`, `postech_works`, `flag`(`strong`·`weak`·null), `reasons`. 사례집 D-10) |
+| `openalex` | object | `status`(`confirmed` · `not_found` · `corrected`: 검토 뒤 사람이 `lab_overrides.json`으로 고침), `author_ids`(쓸 프로필), `raw_author_ids`(검토 기록의 원래 값), `profiles`(프로필마다 `works_count`, `postech_works`, `flag`(`strong`·`weak`·null), `reasons`(사례집 D-10), `listed_hits`(학교 연구자 검색 논문 목록 중 이 프로필에 있는 편수), `verdict`(`confirmed` · `weak` · `no_match` · `unverifiable` · `empty`, 사례집 D-11)) |
 | `scholar_url`, `note` | string\|null | 구글 스칼라 링크, 검토 메모 |
 | `review` | object | `by`, `at`, `seconds_spent`, `queue_generated_at`, `intro_blocks`, `duplicate`, `pi_source_url`, `pi_not_found` |
 
+
+### 4.12 연구실 대표 논문 `papers.jsonl`
+
+`tools/select_papers.py`가 `labs.jsonl`의 추천 가능 307곳마다, 확정한 OpenAlex 프로필의 논문 중 본인 논문을 골라 최대 10편을 뽑는다. 원본의 `representative_papers`(4.7)를 대신한다. 규칙과 평가는 [논문 선정 v2](../docs/plans/2026-10-26-paper-selection-v2.md)에 있다. `python3 tools/select_papers.py --check`로 최신인지(캐시로), `--compare`로 이전 선정과의 비교를 본다.
+
+- 1줄 = 연구실 1곳(`id`는 `labs.jsonl`과 같다), 307줄. 논문이 있는 곳 300곳, 논문 2,768편. 0편 7곳은 OpenAlex 프로필이 없는 6곳과 김성웅(사례집 D-15)이다.
+- 본인 논문: 학교 연구자 검색 목록에 있거나(`in_list`), POSTECH 소속으로 썼거나(`postech_affiliation`), 목록 대조로 확인됐거나 확인할 수 없는 깨끗한 프로필의 논문(D-10·D-11·D-15).
+
+| 필드 | 타입 | 의미 |
+|---|---|---|
+| `id`, `professor`, `author_ids` | | 연구실 기록 id, 교수 이름, 쓴 OpenAlex 프로필 |
+| `basis` | string | `lab_led`(연구실 주도 논문으로 고름) · `all_authors`(연구실 주도 논문이 5편 미만이라 모든 논문으로, 저자 알파벳순 분야 등) · `no_openalex` |
+| `core_topics`, `areas_matched` | array | 핵심 분야로 본 OpenAlex 주제, 선정 논문에서 찾은 연구 분야 이름(D-12) |
+| `counts` | object | `works_since_2018`, `own`, `own_by`(본인 논문 판정 근거별 수), `window`, `lab_led` |
+| `papers[]` | array | 고른 논문(최신순). 아래 필드 |
+| `openalex_id`, `doi`, `title`, `year`, `date`, `venue`, `type`, `source_type`, `publisher` | | 서지 정보. `type`: `article` · `conference-paper` · `preprint` · `review` · `book-chapter` |
+| `topic`, `subfield`, `fwci`, `cited_by_count`, `authors_count` | | OpenAlex 주요 주제·분야, 분야 가중 인용 지수, 인용 수, 저자 수 |
+| `author_position`, `is_corresponding`, `lab_led` | | 교수의 저자 위치, 교신저자 여부, 연구실 주도(마지막 저자 또는 교신저자) |
+| `in_list`, `postech_affiliation`, `cited_on_site` | bool | 학교 목록에 있음, POSTECH 소속으로 씀, 연구소개에 제목이 나옴(D-14) |
+| `abstract`, `abstract_source` | string\|null | 초록과 출처: `openalex` · `openalex_other_version` · `crossref` · `pubmed` · `semantic_scholar`. 2,768편 중 198편은 null(D-03) |
+| `versions` | array | 같은 논문의 다른 OpenAlex 기록(프리프린트·다른 판·저장소 사본, D-13) |
+| `reasons` | array | 선정 이유: `cited` · `core` · `area` · `recent` · `emerging` · `review` · `fill` |
 ---
 
 ## 5. `research_centers.jsonl` — 연구센터
@@ -342,8 +382,8 @@ final_labs.lab_mates[]  (이름) ──────▶ final_labs.professor.name
 |---|---|---|---|
 | X-01 | 필수 | `final_labs.centers[]`의 모든 값이 `research_centers.name`에 있다 | 13/13 |
 | X-02 | 필수 | `research_centers.professors[]`의 null이 아닌 이름이 `final_labs.professor.name`에 있다 | 13/13 |
-| X-03 | 확인 | 과목 담당교수와 지도교수를 연결할 방법을 정한다. 이름만으로 연결하면 동명이인 5쌍이 섞인다 | 담당교수가 있는 1,155건 중 978건이 이름 일치, 그중 33건은 동명이인 이름 |
-| X-04 | 확인 | 학과명 대응표를 만든다. 과목에만 있는 이름: IT융합공학과, 융합대학원, 배터리공학과, 친환경소재학과, 시스템생명공학부, 교육혁신센터, 무은재학부, 포스텍-삼성전자 반도체 교육프로그램, 스포츠 AIX 융복합 대학원 프로그램. 연구실에만 있는 이름: 친환경소재대학원 친환경소재학과, 친환경소재대학원 배터리공학과, 의과학전공, 합성생물학전공 | 미작성 |
+| X-03 | 확인 | 과목 담당교수와 지도교수를 연결할 방법을 정한다. 이름만으로 연결하면 동명이인 5쌍이 섞인다 | **결정(2026-10-26): 이름과 학과가 맞을 때 잇는다.** 학과는 대응표(X-04)로 맞추고 교수의 겸임 학과도 본다. 교수 소속이 따로 없는 과정(융합대학원 등)이나 다른 학과 과목을 가르치는 경우는 같은 이름의 교수가 한 명뿐일 때만 이름으로 잇는다. 연결마다 근거(`basis`)를 남긴다: 담당교수 이름 1,155개 중 이름+학과 785, 이름만(유일) 194, 동명이인이라 못 정함 4, 연구실 데이터에 없음(강사 등) 172 |
+| X-04 | 확인 | 학과명 대응표를 만든다. 과목에만 있는 이름: IT융합공학과, 융합대학원, 배터리공학과, 친환경소재학과, 시스템생명공학부, 교육혁신센터, 무은재학부, 포스텍-삼성전자 반도체 교육프로그램, 스포츠 AIX 융복합 대학원 프로그램. 연구실에만 있는 이름: 친환경소재대학원 친환경소재학과, 친환경소재대학원 배터리공학과, 의과학전공, 합성생물학전공 | **결정(2026-10-26): 대응표 `curation/departments.json`을 만들었다.** IT융합공학과 → 의공학과(2026년 이름 변경, 학수번호 앞 글자 CITE가 같음), 친환경소재학과·배터리공학과 → 친환경소재대학원의 두 학과. 융합대학원·시스템생명공학부·교육혁신센터·무은재학부·교육 프로그램은 교수 소속이 따로 없이 여러 학과 교수가 겸임으로 가르치는 과정(`program`), 의과학전공·합성생물학전공은 교수의 겸임 소속(`major`)으로 둔다 |
 | X-05 | 확인 | 과목–연구실 연결(어떤 과목이 어떤 연구에 도움이 되는지)은 이 데이터에 없다. 추천에 필요하면 별도로 만든다 | — |
 
 ### 6.1 레거시 데이터와의 대응
@@ -369,7 +409,7 @@ final_labs.lab_mates[]  (이름) ──────▶ final_labs.professor.name
 | 1 | `필수` 규칙을 자동 검사로 확인 | 대기 |
 | 2 | `권장` 규칙 위반의 정제 방안 결정 | 대기 |
 | 3 | `확인` 항목 결정(사람 판단) | 대기 |
-| 4 | 정제본 생성과 앱 이전 | 연구실 정제본 완료(`labs.jsonl`, 4.11). 논문 선정·앱 이전 남음 |
+| 4 | 정제본 생성과 앱 이전 | 연구실 정제본(`labs.jsonl`, 4.11), 과목 정제본(`courses.jsonl`, 3.6), 대표 논문(`papers.jsonl`, 4.12) 완료. 앱 이전은 추천 엔진 설계와 함께 |
 
 ## 9. 변경 기록
 
@@ -378,3 +418,6 @@ final_labs.lab_mates[]  (이름) ──────▶ final_labs.professor.name
 | 2026-10-13 | `feat/vectorRAG`(`d358143`)에서 `final_courses.jsonl`, `final_labs.jsonl`, `research_centers.jsonl`을 가져왔다. 기존 4개 학과 MVP 데이터 8개는 `legacy/mvp-4dept/`로 옮겼다. 이 문서를 새 데이터 기준으로 다시 썼다 |
 | 2026-10-25 | 연구실 정제본 `labs.jsonl`을 추가했다(`tools/build_labs.py`, 4.11). 원본 세 파일은 그대로다. 학과 이름 `인문사회과학부`는 정제본과 검증 대기열에서 공식 명칭 `인문사회학부`로 쓴다(사례집 A-14) |
 | 2026-10-25 | **원본 수정(G-05 예외, 사용자 허용):** `final_labs.jsonl`의 `professor.department`·`departments[]` 값 `"인문사회과학부"` 24곳(12건)과 `final_courses.jsonl`의 `_dept` 값 123곳을 POSTECH 공식 명칭 `"인문사회학부"`로 바꿨다. 원본에 잘못 들어간 값이 확실해서 바로잡는 목적이다. 값 전체가 정확히 `인문사회과학부`인 칸만 바꿨고, 강의계획서 본문 속 표기(1곳)와 과목 구분 `인문사회과학선택`, 수집 기록(`curation/crawl/`)은 그대로다. 새 해시는 1.1절. 사람이 정한 연구실 이름 14곳과 링크 2곳은 `curation/lab_overrides.json`에 두고 정제본에 반영했다(4.11) |
+| 2026-10-26 | 정제본의 OpenAlex 프로필을 학교 연구자 검색 논문 목록(`professor_papers`)과 제목으로 대조해 고쳤다(`tools/match_openalex_papers.py`, 사례집 D-11). 25곳: 프로필 24개를 빼고 11개를 더해 338개 중 290개가 목록으로 본인 확인됐다. 정제본 `openalex`에 `raw_author_ids`, 프로필마다 `listed_hits`·`verdict`를 더했고, `status`에 `corrected`가 생겼다. 원본·검토 기록은 그대로다 |
+| 2026-10-26 | 과목 정제본 `courses.jsonl`과 학과 대응표 `curation/departments.json`을 추가했다(`tools/build_courses.py`, 3.6). 사용자 결정: 학점 0·연구과목은 추천에서 뺌(C-09), 담당교수가 없으면 "담당교수 미정"(C-11), 연락처·접속 정보 가림(C-13), 담당교수–지도교수는 이름+학과로 잇고 겸임 과정은 유일한 이름으로만(X-03), IT융합공학과 → 의공학과 등 대응표(X-04). 원본은 그대로다 |
+| 2026-10-26 | 연구실 대표 논문 `papers.jsonl`을 추가했다(`tools/select_papers.py`, 4.12). 원본 `representative_papers`와 비교해 연구실 주도 비율 0.72 → 0.91, 2024년 이후 비율 0.31 → 0.47, 초록 비율 0.86 → 0.93, 논문이 있는 연구실 276 → 300곳 |

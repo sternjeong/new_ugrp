@@ -46,6 +46,7 @@ review{by, at, seconds_spent, queue_generated_at, intro_blocks[], duplicate}
 - [x] 3. 보고서의 사람 확인 목록(약자만 있는 이름, 애매한 대문자 이름, 규칙에 맞지 않는 괄호)을 정하고 `lab_overrides.json`에 반영(2026-10-25, 14곳). 사용자 기준: ① 사이트에 풀네임이 있으면 그대로 병기 ② 못 찾으면 약자 그대로 ③ 그 밖에는 정보를 잃지 않게 모두 남김(사례집 A-15). 사이트를 확인하다 잘못된 링크 2곳(모상우: 다른 학교 연구실, 서영주: `http` 404)도 같은 파일의 `url`로 바로잡았다(A-16)
 - [x] 4. 데이터 README에 정제본 절과 변경 기록 추가, 사례집에 새 사례 추가
 
-## 5. 남은 일
+## 5. 이어서 한 일
 
-- OpenAlex 다시 확인 후보 31개: 대학 연구자 DB 논문 목록(`final_labs.professor_papers`)과 제목 대조로 프로필마다 본인 논문을 가린다(사례집 D-10). 논문 선정 v2의 입력이 된다
+- [x] OpenAlex 프로필 검증(2026-10-26): 다시 확인 후보 31개만이 아니라 확인 완료 프로필 351개 전부를 학교 연구자 검색 논문 목록(`final_labs.professor_papers`)과 제목으로 대조했다(`tools/match_openalex_papers.py`, 사례집 D-11). 25곳을 `lab_overrides.json`으로 고쳐 프로필 338개 중 290개가 본인 확인됐다. 규칙으로 못 정한 5곳은 결과 파일의 `review`에 있다
+- [x] 논문 선정 v2(2026-10-26): [논문 선정 v2](2026-10-26-paper-selection-v2.md) → `data/papers.jsonl`

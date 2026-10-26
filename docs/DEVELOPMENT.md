@@ -186,14 +186,40 @@ python3 tools/build_curation_queue.py --page .local/curation_review.html
 사람 검증이 끝난 기록(`advisors.jsonl`)을 원본과 합쳐 쓰기 좋은 한 파일로 만든다. 형식 규칙과 스키마는 [정제본 계획](plans/2026-10-25-lab-data-normalization.md)과 [데이터 README 4.11](../data/README.md#411-정제본-labsjsonl)에 있다.
 
 ```bash
-python3 tools/check_openalex_profiles.py   # 확인 완료 기록의 OpenAlex 프로필 검사 → data/curation/openalex_profile_check.json
+python3 tools/match_openalex_papers.py     # OpenAlex 프로필을 학교 연구자 검색 논문 목록과 대조 → data/curation/openalex_paper_match.json
+python3 tools/match_openalex_papers.py --apply  # 고칠 제안(빼고 더할 프로필)을 data/curation/lab_overrides.json에 적기
+python3 tools/check_openalex_profiles.py   # 확인 완료 기록의 OpenAlex 프로필 소속 검사 → data/curation/openalex_profile_check.json
 python3 tools/build_labs.py                # 정제본 → data/labs.jsonl, 변경 보고서 → data/curation/normalize_report.json
 python3 tools/build_labs.py --check        # 정제본이 입력과 맞는지만 확인
 ```
 
-- 순서: `advisors.jsonl`이 바뀌면 프로필 검사를 먼저 돌리고(정제본이 결과를 읽는다) 정제본을 만든다. 프로필 검사는 `--offline`이면 캐시(`.local/openalex_cache/`)만 쓴다.
+- 순서: `advisors.jsonl`이 바뀌면 목록 대조(`--apply`) → 소속 검사 → 정제본 순서로 돌린다. 두 검사 모두 `lab_overrides.json`으로 고친 프로필을 검사하고, 정제본이 두 결과를 읽는다. `--offline`이면 캐시(`.local/openalex_cache/`)만 쓴다. 목록 대조는 처음 실행에 프로필 논문 약 450쪽을 받아 6개씩 병렬로 몇 분 걸린다.
+- 목록 대조 결과의 `review`는 규칙으로 정하지 못한 기록이다(사례집 D-11). 사람이 보고 `lab_overrides.json`의 `openalex_author_ids`를 직접 고친다.
 - 사람이 정한 연구실 이름과 바로잡은 링크는 `data/curation/lab_overrides.json`에 적는다(값마다 `source`·`why`, 사례집 A-15·A-16). 보고서의 `lab_names_to_review`가 사람이 아직 정하지 않은 이름이다.
 - 형식 규칙은 `tools/normalize.py`, 단위 테스트는 `tests/test_normalize.py`다.
+
+### 연구실 대표 논문
+
+```bash
+python3 tools/select_papers.py            # 연구실마다 대표 논문 최대 10편 → data/papers.jsonl
+python3 tools/select_papers.py --check    # 캐시로 다시 만들어 최신인지 확인
+python3 tools/select_papers.py --compare  # 이전 대표 논문(final_labs.representative_papers)과 지표 비교
+```
+
+- 입력: `data/labs.jsonl`(추천 가능 연구실, 확정한 OpenAlex 프로필, 연구소개, 연구 분야), `data/final_labs.jsonl`(학교 연구자 검색 논문 목록). 연구실 정제본을 다시 만들면 이것도 다시 만든다.
+- 처음 실행은 2018년 이후 논문(초록 포함)을 받느라 몇 분 걸린다. 응답은 `.local/openalex_cache/`, `.local/crossref_cache/`, `.local/pubmed_cache/`, `.local/s2_cache/`에 남는다. Semantic Scholar 초록은 환경변수 `S2_API_KEY`가 있을 때만 쓴다(키 없이는 클라우드 주소를 막는다).
+- 규칙과 결과는 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md), 필드는 [데이터 README 4.12](../data/README.md#412-연구실-대표-논문-papersjsonl), 단위 테스트는 `tests/test_select_papers.py`다.
+
+### 과목 정제본
+
+```bash
+python3 tools/build_courses.py           # 과목 정제본 → data/courses.jsonl
+python3 tools/build_courses.py --check   # 정제본이 입력과 맞는지만 확인
+```
+
+- 입력: `data/final_courses.jsonl`, 학과 대응표 `data/curation/departments.json`, 연구실 정제본 `data/labs.jsonl`(담당교수 연결에 쓴다). 연구실 정제본을 다시 만들면 과목 정제본도 다시 만든다.
+- 과목 데이터에 대응표에 없는 학과 이름이 나오면 멈춘다. `departments.json`에 그 이름을 단위로 추가하거나, 기존 단위의 `course_names`·`former_names`에 넣는다.
+- 규칙과 필드는 [데이터 README 3.6](../data/README.md#36-정제본-coursesjsonl), 단위 테스트는 `tests/test_courses.py`다.
 
 ### 연구 페이지 크롤러
 

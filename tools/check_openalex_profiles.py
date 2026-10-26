@@ -2,7 +2,7 @@
 
 OpenAlex groups works into author profiles automatically. For common names (Jinhee Kim) one profile can hold
 works of many people, so a profile confirmed for a professor may carry mostly other people's papers. For every
-OpenAlex id on a verified record in data/curation/advisors.jsonl this reads the profile's affiliation history
+OpenAlex id on a verified record in data/curation/advisors.jsonl (or its correction in lab_overrides.json, D-11) this reads the profile's affiliation history
 and counts the works with a POSTECH affiliation, then flags profiles where
 
   - one year has affiliations in several countries (a person rarely works in 3 countries in the same year), or
@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_curation_queue as q  # noqa: E402
+import normalize as n  # noqa: E402
 from romanize import match_score  # noqa: E402
 
 ROOT = q.ROOT
@@ -115,12 +116,14 @@ def main() -> None:
 
     queue = {e['advisor_id']: e for e in json.loads((ROOT / 'data/curation/queue.json').read_text())['entries']}
     rows = [json.loads(line) for line in REVIEWS.open()]
+    overrides = n.load_overrides()
     checked, flagged, missing = [], [], []
     for r in rows:
         if r['status'] != 'verified':
             continue
         e = queue.get(r['advisor_id'], {})
-        for aid in r['openalex_author_ids'] or []:
+        ids = n.openalex_ids(r, overrides.get(r['advisor_id'], {}))
+        for aid in ids:
             s = profile_stats(aid)
             if s is None:
                 missing.append(aid)
@@ -128,7 +131,7 @@ def main() -> None:
             name_ko = e.get('name') or r.get('pi_name_ko') or ''
             s.update(advisor_id=r['advisor_id'], name=name_ko,
                      departments=e.get('departments') or [], lab_name=r.get('lab_name') or '',
-                     profiles_on_record=len(r['openalex_author_ids']))
+                     profiles_on_record=len(ids))
             s['level'], s['reasons'] = reasons_for(s, name_ko, e.get('name_en') or r.get('pi_name_en') or '')
             checked.append(s)
             if s['level']:
@@ -136,7 +139,7 @@ def main() -> None:
     flagged.sort(key=lambda s: (s['level'] != 'strong', -len(s['reasons']), s['name']))
     out = {
         'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-        'source': 'data/curation/advisors.jsonl (status verified)',
+        'source': 'data/curation/advisors.jsonl (status verified) + lab_overrides.json',
         'thresholds': {'max_countries_in_year': MAX_COUNTRIES_IN_YEAR, 'max_institutions': MAX_INSTITUTIONS,
                        'merged_share': MERGED_SHARE, 'merged_works': MERGED_WORKS},
         'checked_profiles': len(checked),

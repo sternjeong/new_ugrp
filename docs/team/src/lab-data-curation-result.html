@@ -84,7 +84,7 @@ tr{break-inside:avoid}
     <div class="fact"><b>365</b><span>검토한 교수·연구실 기록</span></div>
     <div class="fact good"><b>307</b><span>확인 완료(추천에 씀)</span></div>
     <div class="fact"><b>58</b><span>추천 제외(이유 기록)</span></div>
-    <div class="fact"><b>76</b><span>사례집에 남긴 선례</span></div>
+    <div class="fact"><b>82</b><span>사례집에 남긴 선례</span></div>
   </div>
 </header>
 
@@ -154,8 +154,10 @@ tr{break-inside:avoid}
   <ul class="list">
     <li><code>data/labs.jsonl</code> <b>쓸 때는 이 파일</b>: 원본과 검증 결과를 합쳐 형식을 통일한 정제본 365건(추천 가능 307). 연구실 이름 "풀네임 (약자)", 학과 공식 명칭, 추천 제외 이유 종류</li>
     <li><code>data/curation/advisors.jsonl</code> 검증 결과 365건(교수별 링크·연구소개·분야·OpenAlex·상태·메모)</li>
-    <li><code>data/curation/CASES.md</code> 사례집 76건과 크롤러 요구사항 15개</li>
-    <li><code>data/curation/lab_overrides.json</code> 사람이 정한 연구실 이름 14곳과 바로잡은 링크 2곳(사이트에서 찾은 출처와 이유)</li>
+    <li><code>data/curation/CASES.md</code> 사례집 82건, 크롤러 요구사항 16개, 자동 판정 신호 5개</li>
+    <li><code>data/papers.jsonl</code> 연구실 대표 논문: 300곳 2,768편, 논문마다 선정 이유와 초록</li>
+    <li><code>data/courses.jsonl</code> 과목 정제본 1,316개(추천 가능 1,151, 학과 대응표 <code>data/curation/departments.json</code>)</li>
+    <li><code>data/curation/lab_overrides.json</code> 사람이 정한 연구실 이름 14곳, 바로잡은 링크 2곳, 고친 OpenAlex 프로필 25곳(출처와 근거 숫자)</li>
     <li><code>data/curation/duplicates.json</code> 같은 연구실 20묶음과 비교 기록</li>
     <li><code>data/curation/queue.json</code> 검증 대기열(링크 후보, OpenAlex 후보)</li>
     <li>검증 페이지: claude.ai 아티팩트 "연구실 데이터 검증"(링크는 <code>docs/README.md</code>의 외부 페이지 목록)</li>
@@ -165,8 +167,8 @@ tr{break-inside:avoid}
 <section class="next">
   <span class="eyebrow">남은 일</span>
   <ul class="list">
-    <li>OpenAlex 프로필 다시 확인 후보 31개는 대학 연구자 DB의 논문 목록과 대조해, 본인 논문만 골라 써요(사례집 D-10).</li>
-    <li>연구소개가 짧은 18곳과 "논문으로 보완" 메모 11곳은 OpenAlex 논문으로 연구 주제를 채워요(논문 선정 v2).</li>
+    <li>OpenAlex 프로필은 학교 연구자 검색의 논문 목록과 대조해 25곳을 고쳤어요(338개 중 290개 본인 확인, 사례집 D-11). 목록 논문이 대부분 OpenAlex에 없는 5곳은 사람이 한 번 더 봐요.</li>
+    <li>대표 논문은 새 기준으로 다시 골랐어요(연구실 주도 72% → 91%, 2024년 이후 31% → 47%). 사람이 두 기준을 눈가림으로 비교하는 일이 남았어요.</li>
     <li>소속 연구단을 메모 글이 아니라 연구단 목록(<code>data/research_centers.jsonl</code>)과 잇는 칸으로 옮겨요.</li>
     <li>크롤러는 시작 목록 만들기와 사이트 주인 확인(요구사항 R-01·R-02)부터 고쳐요.</li>
   </ul>

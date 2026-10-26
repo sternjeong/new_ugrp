@@ -1,15 +1,15 @@
 """Build data/labs.jsonl, the clean copy of the lab data (docs/plans/2026-10-25-lab-data-normalization.md).
 
-Joins the source records (data/final_labs.jsonl, not changed: data README G-05) with the human review
-(data/curation/advisors.jsonl) and the OpenAlex profile check (data/curation/openalex_profile_check.json),
+Joins the source records (data/final_labs.jsonl) with the human review (data/curation/advisors.jsonl), the
+OpenAlex profile checks (data/curation/openalex_profile_check.json, openalex_paper_match.json),
 and applies the format rules in tools/normalize.py. One line per record, all 365 records, the same keys in
 the same order on every line (G-02). Values whose format changed keep their original next to them.
 
     python3 tools/build_labs.py           # writes data/labs.jsonl and data/curation/normalize_report.json
     python3 tools/build_labs.py --check   # fails if data/labs.jsonl is not what the inputs give
 
-Lab names and links a person decided by hand go in data/curation/lab_overrides.json
-({advisor_id: {field: value, "source": url, "why": …}}; CASES A-15, A-16).
+Lab names, links and OpenAlex ids a person decided after the review go in data/curation/lab_overrides.json
+({advisor_id: {field: value, "source": url, "why": …}}; CASES A-15, A-16, D-11).
 """
 import argparse
 import json
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LABS = ROOT / 'data/final_labs.jsonl'
 REVIEWS = ROOT / 'data/curation/advisors.jsonl'
 PROFILES = ROOT / 'data/curation/openalex_profile_check.json'
-OVERRIDES = ROOT / 'data/curation/lab_overrides.json'
+PAPER_MATCH = ROOT / 'data/curation/openalex_paper_match.json'
 OUT = ROOT / 'data/labs.jsonl'
 REPORT = ROOT / 'data/curation/normalize_report.json'
 
@@ -106,7 +106,12 @@ def lab(src: dict, r: dict, override: dict) -> tuple[dict, dict]:
 def build() -> tuple[list[dict], dict]:
     src = {json.loads(line)['advisor_id']: json.loads(line) for line in LABS.open()}
     reviews = [json.loads(line) for line in REVIEWS.open()]
-    overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
+    overrides = n.load_overrides()
+    matched = {}
+    if PAPER_MATCH.exists():
+        for x in json.loads(PAPER_MATCH.read_text())['records']:
+            for p in x['profiles']:
+                matched[(x['advisor_id'], p['id'])] = p
     flagged = {}
     profiles = {}
     if PROFILES.exists():
@@ -132,13 +137,15 @@ def build() -> tuple[list[dict], dict]:
         excl = exclusion(r, professors)
         intro_text = n.text(r.get('intro_text'))
         area_list = n.areas(r.get('research_areas'))
-        oa_ids = r.get('openalex_author_ids') or []
+        oa_ids = n.openalex_ids(r, overrides.get(aid, {}))
         oa_profiles = []
         for i in oa_ids:
-            p = profiles.get((aid, i))
-            oa_profiles.append({'id': i, 'works_count': p['works_count'] if p else None,
+            p, m = profiles.get((aid, i)), matched.get((aid, i))
+            oa_profiles.append({'id': i, 'works_count': p['works_count'] if p else m['works_count'] if m else None,
                                 'postech_works': p['postech_works'] if p else None,
-                                'flag': p['level'] if p else None, 'reasons': p['reasons'] if p else []})
+                                'flag': p['level'] if p else None, 'reasons': p['reasons'] if p else [],
+                                'listed_hits': m['hits'] if m else None,  # D-11: papers also in the school's list
+                                'verdict': m['verdict'] if m else None})
         rec = {
             'id': aid,
             'kind': 'lab_only' if aid.startswith('lab:') else 'professor',
@@ -159,7 +166,9 @@ def build() -> tuple[list[dict], dict]:
             'research_areas': area_list,
             'research_areas_none': bool(r.get('research_areas_none')),
             'employment': r.get('employment'),
-            'openalex': {'status': r.get('openalex_status'), 'author_ids': oa_ids, 'profiles': oa_profiles},
+            'openalex': {'status': ('corrected' if 'openalex_author_ids' in overrides.get(aid, {}) else r.get('openalex_status')),
+                         'author_ids': oa_ids, 'profiles': oa_profiles,
+                         'raw_author_ids': r.get('openalex_author_ids') or []},
             'scholar_url': n.url(r.get('scholar_url')),
             'note': n.text(r.get('note')),
             'review': {'by': r.get('reviewed_by'), 'at': r.get('reviewed_at'), 'seconds_spent': r.get('seconds_spent'),

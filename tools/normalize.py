@@ -3,9 +3,11 @@
 Rule-based and deterministic, no LLM (CASES R-12). Each function returns the cleaned value; callers keep the
 original next to it, so nothing meaningful is lost. Case numbers refer to data/curation/CASES.md.
 """
+import json
 import re
 import unicodedata
 import urllib.parse
+from pathlib import Path
 
 from romanize import SURNAME_VARIANTS
 
@@ -318,3 +320,21 @@ def areas(raws: list[str] | None) -> list[dict]:
             seen.add(key)
             out.append(a)
     return out
+
+
+# ---------- human overrides ----------
+
+OVERRIDES = Path(__file__).resolve().parent.parent / 'data/curation/lab_overrides.json'
+
+
+def load_overrides() -> dict:
+    """Decisions a person made after the review: {advisor_id: {field: value, "source", "why", "decided"}}.
+    The review records (advisors.jsonl) stay as they were saved (CASES A-15, A-16, D-11)."""
+    return json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
+
+
+def openalex_ids(review: dict, override: dict) -> list[str]:
+    """The OpenAlex author ids to use: the override's list when a person corrected them (D-11), else the review's."""
+    if 'openalex_author_ids' in override:
+        return list(override['openalex_author_ids'])
+    return list(review.get('openalex_author_ids') or [])
