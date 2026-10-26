@@ -63,6 +63,23 @@
 | G | 임베딩 층 도입 | 대기 | 관심 해석과 후보 검색에 bge-m3를 쓰고, 평가 세트에서 어휘 일치만 쓸 때보다 나은 것을 확인한다 | 2026-10-13 방향 결정으로 '실패 사례 20건' 조건을 대체했다. `feat/vectorRAG`에 벡터 5,636개와 결과(상위 5 적중률 0.93)가 있다 |
 | H | 범위 확대 | 보류 | 앱이 새 데이터 모델로 포스텍 전체 범위를 추천한다 | 전체 데이터 수집은 끝났다(V). 앱 적용은 V·M 이후 |
 
+### 데이터 작업의 남은 것 (바로 이어서 할 수 있게)
+
+2026-10-26 데이터 수집·정제를 마치며 남긴 것이다. 하나를 끝내면 이 표에서 지우고 DEVLOG에 적는다. 연구실 데이터를 고친 뒤에는 `python3 tools/match_openalex_papers.py --apply` → `python3 tools/check_openalex_profiles.py` → `python3 tools/build_labs.py` → `python3 tools/build_courses.py` → `python3 tools/select_papers.py` 순서로 다시 만든다([DEVELOPMENT.md](DEVELOPMENT.md#연구실-정제본과-openalex-프로필-검사)).
+
+| 할 일 | 누가 | 대상 | 시작 방법 | 끝난 기준 |
+|---|---|---|---|---|
+| 논문 선정 눈가림 비교 | 사람(검토자) | 시험 20명 | 연구실마다 이전 대표 논문(`final_labs.jsonl`의 `representative_papers`)과 새 논문(`data/papers.jsonl`)을 순서를 섞어 보여 주고 "전문 분야를 더 잘 보여 주는 쪽", "최근 방향을 더 잘 보여 주는 쪽", 관련 없는 논문을 고른다. 비교 화면은 아직 없다(만들 것) | [정제 계획 3.3](plans/2026-10-15-data-curation.md#33-기준-검증)의 채택 조건(두 질문 모두 14/20 이상)을 판정하고 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md) 5절에 기록 |
+| OpenAlex 프로필 사람 확인 | 사람 | 5곳: 김동우(`00f52d32…`), 배영(`123c1d7a…`), 김진태(`1c6b2613…`), 손영환(`9cc5de83…`), 이동현(`a32ceefa…`) | `data/curation/openalex_paper_match.json`의 `records[].review`에 이유가 있다. 앞 4곳은 학교 목록 논문 대부분이 OpenAlex에 없어 판정이 안 됐고, 이동현은 목록 논문 5편이 있는 프로필(A5100429200)이 기록에 없다. 맞는 프로필을 정하면 `data/curation/lab_overrides.json`의 `openalex_author_ids`(와 `openalex_why`)에 적는다 | 5곳 모두 `review`가 비고, 위 순서로 다시 만들어도 고칠 제안 0 |
+| 논문 0편인 7곳 | 사람 | OpenAlex 프로필 없음 6곳: LEE LUKE PYUNG SE(의공학과), 박영욱(화학과), 감종훈(환경공학부), 임치현(산업경영공학과), 박상준(인문사회학부), 박태호(화학공학과). 김성웅(신소재공학과): 프로필이 합쳐진 것으로 걸려 2018년 이후 본인 논문 0편 | 프로필 없는 곳은 OpenAlex에서 이름·학교 목록 논문 제목으로 찾아 `lab_overrides.json`의 `openalex_author_ids`에 넣는다(`match_openalex_papers.py`의 후보 찾기는 학교 목록이 있어야 돈다). 김성웅은 프로필 A5034619474의 논문을 보고 본인 논문이 맞는지 정한다(사례집 D-15) | 7곳이 `papers.jsonl`에 논문을 갖거나, 논문이 없는 이유가 STATUS에 적혀 있다 |
+| 초록 없는 논문 198편 | 도구 | `data/papers.jsonl`에서 `abstract`가 null인 논문(Elsevier 104, Springer Nature 57) | Semantic Scholar API 키를 받아 환경변수 `S2_API_KEY`로 두고 `python3 tools/select_papers.py`를 다시 돌린다(코드는 이미 있다). 그래도 없으면 Scopus API(기관 구독)나 연구 페이지의 과제 설명을 검토한다(사례집 D-03) | 남은 수를 데이터 README 4.12와 사례집 D-03에 기록 |
+| 동명이인 과목 연결 4건 | 사람 | `data/courses.jsonl`의 `basis = namesake_unresolved`: IBIO801P·PMSE714(김정훈), PMSE726(김민성), QIST647(이승우) | 강의계획서나 학과 페이지로 담당교수를 확인한다. 고칠 곳은 아직 없다: `tools/build_courses.py`에 과목별 덮어쓰기(예: `data/curation/course_overrides.json`)를 추가해야 한다 | 4건의 `lab_id`가 정해짐 |
+| 시스템생명공학부의 성격 | 사람 | `data/curation/departments.json`의 `시스템생명공학부`(지금 `program`, "확인 필요") | 학교 홈페이지에서 학부·과정 중 무엇인지 확인하고 `kind`·`note`를 고친다. `department`로 바꾸면 담당교수 연결 규칙이 달라지므로 `build_courses.py`를 다시 돌린다 | `note`의 "확인 필요"가 없어짐 |
+| 연구센터 검증 | 도구·사람 | `data/research_centers.jsonl`(29곳) | [데이터 README 5절](../data/README.md#5-research_centersjsonl--연구센터)의 R 규칙과 6절 X-01·X-02를 검사한다 | `필수` 위반 0, `권장`·`확인` 처리 방안 결정 |
+| 소속 연구단을 칸으로 | 도구 | 검토 메모에 글로 적힌 연구단 소속(사례집 A-04·A-12) | 메모에서 연구단 이름을 찾아 `research_centers.jsonl`의 `name`과 잇는 칸을 정제본에 더한다 | `labs.jsonl`에 연구단 id 칸 |
+
+이 표가 끝나지 않아도 추천 엔진 설계(M)는 시작할 수 있다. 엔진 설계는 사용자가 주도하고 미리 진행하지 않는다([결정 기록](PRODUCT_PLAN.md#결정-기록) 2026-10-26).
+
 ## 알려진 문제·제약
 
 - 앱이 쓰는 데이터 범위는 아직 4개 학과(컴퓨터공학·전자전기·IT융합·반도체공학), 연구실 60곳뿐이다. 기준 데이터는 검증 전이다.
