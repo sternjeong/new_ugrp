@@ -3,13 +3,13 @@
 > 지금 이 저장소가 어디까지 왔는지 보여주는 **현재 시점 문서**이다. 지난 상태는 지우고 최신 상태로 덮어쓴다. 지난 기록은 [DEVLOG.md](DEVLOG.md)에 남긴다.
 > 갱신 시점: 기능·구조·데이터·검증 결과가 바뀌는 커밋 전. 절차는 [문서 지도](README.md#커밋-전-갱신-절차)를 따른다.
 
-- 기준일: 2026-10-26
+- 기준일: 2026-10-27
 - 브랜치: `sunwoo`
-- 마지막 반영 작업: 논문 선정 v2 → `data/papers.jsonl`(연구실 300곳 2,768편, 연구실 주도 0.91·2024년 이후 0.47·초록 0.93), 사례집 D-12~D-15·E-15. 그 전: 과목 정제본과 학과 대응표, OpenAlex 프로필을 학교 연구자 검색 목록으로 검증·수정(D-11)
+- 마지막 반영 작업: 논문별 저자 검증 구현과 재판정(2026-10-27, `tools/paper_identity.py`). 교수–논문 쌍 19,955개 = 확인 13,314·보류 6,610·제외 31, 대표 논문은 확인된 논문만 281곳 2,520편. 그 전: 같은 날 정책 확정·문서 정리
 
 ## 요약
 
-- **데이터 작업(수집·정제)을 마쳤다.** 연구실: 사람 검증·정제본·OpenAlex 저자 확정·대표 논문(365건: 확인 완료 307, 추천 제외 58 → `data/labs.jsonl`, `data/papers.jsonl`). 과목: `확인` 항목을 정한 정제본(`data/courses.jsonl`, 1,316개 중 추천 가능 1,151). 다음 단계는 추천 엔진을 새로 설계·구현하는 것이고, 사용자가 원리를 이해하며 주도한다(필요하면 논문 방법론 활용). 사람이 할 일로 남은 것: 논문 선정 눈가림 비교, OpenAlex 5곳 확인, 연구센터 검증. 기준 데이터와 규칙은 [데이터 README](../data/README.md)에 있다.
+- **데이터 수집·정제와 논문별 저자 확인을 마쳤다.** 연구실 검토 365건(확인 완료 307·추천 제외 58), 과목 정제본, 교수–논문 쌍 판정(`data/curation/paper_identity.jsonl`)과 확인된 논문만 담은 대표 논문(`data/papers.jsonl`, 281곳 2,520편)이 있다. 프로필·소속만으로 들어온 논문은 없다(이전 862편). 확인된 연결만 추천·주제 집계·임베딩·LLM 근거에 쓴다. 0편 26곳 중 21곳은 학교 연구자 검색 목록이 없어 근거가 없다. 상세는 [교수–논문 연결](guides/paper-matching.md), [논문별 저자 검증](plans/2026-10-27-paper-identity.md). 다음은 사용자가 주도하는 추천 엔진 설계다.
 - 연구실 데이터는 크롤러가 페이지를 잘못 고르고 정리하지 못해 오류가 크다(원인 진단은 [정제 계획](plans/2026-10-15-data-curation.md) 1절). 그래서 사람이 링크·연구소개·OpenAlex 저자를 확정하는 검증을 시작했다. 검증 페이지는 claude.ai 아티팩트나 HTML 파일(로컬 모드)로 열고, 결과는 JSONL로 내보내 `data/curation/`에 넣는다.
 - 관심 입력부터 연구실 추천, 과목 선택, 연구 가이드, 저장까지 이어지는 로컬 MVP가 동작한다. 앱은 아직 4개 학과 MVP 데이터(`data/legacy/mvp-4dept/`)를 읽는다.
 - 지금 앱의 추천은 사람이 검토하는 연구실·과목 프로필을 개념 어휘로 잇는 규칙 기반이다. 외부 AI 호출은 없다.
@@ -23,7 +23,7 @@
 | 영역 | 상태 | 내용 | 위치 |
 |---|---|---|---|
 | 추천 데이터 모델 | 설계 검토 중 | 엔티티 15개·관계 29개의 ERD와 관계 의미, 개념 체계 정의 기준, 임베딩·개념 역할 분담, 관심 입력 해석, LLM 연구주제 제안, 기존 추천과의 비교 | `docs/guides/data-model.html` |
-| 연구실 데이터 정제 | 완료 | 검증 페이지로 365건을 사람이 검증했다(확인 완료 307, 추천 제외 58). 정제본 `data/labs.jsonl`은 원본·검증 결과·사람이 정한 이름·링크·OpenAlex 프로필(`lab_overrides.json`)·두 가지 프로필 검사를 합친다. OpenAlex 프로필은 학교 연구자 검색 논문 목록 대조로 확정했고(D-11), 대표 논문은 `data/papers.jsonl`(논문 선정 v2)이다 | `tools/build_curation_queue.py`, `tools/curation_review.html`, `tools/build_labs.py`, `tools/normalize.py`, `tools/match_openalex_papers.py`, `tools/check_openalex_profiles.py`, `tools/select_papers.py`, `data/curation/`, `data/labs.jsonl`, `data/papers.jsonl` |
+| 연구실 데이터 정제 | 완료 | 연구실 검토 365건과 정제본. OpenAlex 프로필은 후보 수집에만 쓰고, 논문은 교수–논문 쌍마다 근거(학교 목록·확인된 ORCID·사람 판정)로 확인한다. 19,955쌍 = 확인 13,314·보류 6,610·제외 31. `papers.jsonl` 281곳 2,520편(학교 목록 2,206, ORCID만 314), 0편 26곳 | `tools/paper_identity.py`, `tools/select_papers.py`, `data/curation/paper_identity.jsonl`, `data/papers.jsonl`, `docs/guides/paper-matching.md` |
 | 기준 데이터 | 진행 중 | 포스텍 전체 교과목·연구실·연구센터. 스키마와 무결성 규칙(C·L·R·X)을 정의했다. 연구실은 사람 검증으로 대체했고, 교과목은 `필수` 규칙을 지키며 `확인` 항목을 정해 정제본(`data/courses.jsonl`)을 만들었다. 연구센터 검증은 아직이다. 원본은 고치지 않되, 잘못 들어간 값이 확실하면 사용자 허용으로 바로잡는다(G-05 예외 1건: 학과 이름) | `data/final_*.jsonl`, `data/courses.jsonl`, `data/curation/departments.json`, `tools/build_courses.py`, `data/README.md` |
 | MVP 사용자 흐름 | 완료 | 입력 → 목록 → 단일 상세 → 과목 → 가이드 → 저장·메모 | `curri/server.py`, `curri/static/app.js` |
 | 추천 엔진 | 1차 완료 | 프로필 기반 엔진. 이전 원문 매칭 엔진은 `--engine rules`로 유지 | `curri/profile_catalog.py`, `curri/catalog.py` |
@@ -51,7 +51,7 @@
 
 | 순서 | 할 일 | 상태 | 완료 기준 | 메모 |
 |---|---|---|---|---|
-| P | 연구실 데이터 정제(사람 검증) | 완료(눈가림 비교만 남음) | 365건 모두 `verified`·`excluded`·`hold`, 정제본의 연구소개·논문(초록) 확보 | [정제 계획](plans/2026-10-15-data-curation.md) 4절 1~5단계 완료. 검토 365/365명(2026-10-25, 검토자 3명): 확인 완료 307, 추천 제외 58(같은 연구실 41·퇴임 10·연구실 아님 3·교수 못 찾음 2·기타 2). 정제본 `data/labs.jsonl`([정제본 계획](plans/2026-10-25-lab-data-normalization.md)): 영문 이름 121개·분야 70개 형식 통일, 사람이 정한 이름 14곳과 링크 2곳(사례집 A-15·A-16). OpenAlex(2026-10-26, D-11): 확인 완료 프로필 351개를 학교 연구자 검색 논문 목록과 제목 대조 → 25곳 고침(뺌 24: 빈 프로필 8·다른 사람·동명 프로필, 더함 11: 빠진 본인 프로필) → 338개 중 본인 확인 290, 본인 확인 프로필이 있는 연구실 278곳. 사람이 볼 5곳(김동우·배영·김진태·손영환·이동현)과 목록이 없는 교수는 POSTECH 소속 논문으로 거른다. 확인 완료 307곳 중 연구소개 300자 미만 18곳, OpenAlex 없음 6곳. 대표 논문(2026-10-26, [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md)): 300곳 2,768편, 이전 선정 대비 연구실 주도 0.72 → 0.91, 2024년 이후 0.31 → 0.47, 2024년 이후 논문 없는 곳 16 → 6, 초록 0.86 → 0.93, 연구 분야 포괄 0.66 → 0.75. 결과 요약은 [정제 결과](team/lab-data-curation-result.pdf). 사례집 82건 → 크롤러 요구사항 16개(R-01~R-16), 자동 판정 신호 5개(G절). **다음:** 추천 엔진 설계(M, 사용자 주도). 사람이 할 일: 논문 선정 눈가림 비교(정제 계획 3.3), OpenAlex 5곳, 크롤러 시작 목록·신원 확인(R-01·R-02, 신호 S-03) |
+| P | 논문별 저자 확인 | 완료·확정(2026-10-27 사용자 결정: 지금은 근거로 확인된 논문만 쓴다). 사람 확인·평가 세트는 나중에 | 알려진 오매칭 승인 0, 확인 연결 근거 누락 0, 추천·파생 입력에 보류/제외 0 | [논문별 저자 검증](plans/2026-10-27-paper-identity.md) 1~5단계 완료. 이동현 10편 중 8편·박성우 10편 전부였던 다른 사람 논문이 빠지고, 목록 제목 검색으로 본인 논문이 들어왔다(이동현 6편, 손영환 5편). 비용: Crossref 1,528건·제목 검색 240건·약 7분, LLM 0. 남은 것: 학교 목록 없는 21곳의 근거, 보류 후보 사람 확인(`paper_identity_reviews.jsonl`), 독립 근거 평가 세트, 그 뒤 눈가림 비교 |
 | V | 기준 데이터 검증 | 연구실·과목 완료, 연구센터 남음 | 데이터 README의 `필수` 규칙 위반 0, `권장`·`확인` 항목마다 처리 방안 결정 | [데이터 README 8절](../data/README.md#8-검증-진행)의 단계를 따른다. 과목 `확인` 항목 결정(2026-10-26): 학점 0·연구과목 추천 제외, 담당교수 미정 표시, 연락처·접속 정보 가림, 담당교수–지도교수는 이름+학과(겸임 과정은 유일한 이름), 학과 대응표. 결과는 `data/courses.jsonl`(3.6) |
 | M | 데이터 모델 확정 | 진행 중 | [데이터 모델 제안](guides/data-model.html)의 열린 질문에 답하고, 확정한 엔티티·관계를 데이터 README에 스키마로 옮긴다 | 개념 체계 기준값, 3단계 실험(연구실 10–20곳의 필요한 과목 정답), 임베딩 서비스 위치, LLM API·비용 한도가 남았다. 2단계 연구실 집계 규칙(합산 대신 최고 주제 점수 + 관심 포괄도 + 상위 3개 감쇠 가중)을 페이지에 반영해야 한다 2026-10-26 결정: 사용자 흐름은 유지하고 데이터 구조·추천 엔진은 사용자가 주도해 새로 설계한다(필요하면 논문 방법론). 데이터 작업 전에 미리 진행하지 않는다. 이 제안은 그때 검토할 후보다 |
 | A | 팀 공유 | 진행 중 | 팀원이 로컬에서 실행해 첫 탐색을 끝내고, 추천 근거 구조를 설명할 수 있다 | Codespaces 공개 링크로 시연했다(2026-10-01). 설명 자료 초안은 `docs/guides/system-guide.html`이다. 팀 공유 문서는 `docs/team/`에 PDF로 둔다(첫 문서: 연구실 데이터 수집 과정, 2026-10-17) |
@@ -65,20 +65,21 @@
 
 ### 데이터 작업의 남은 것 (바로 이어서 할 수 있게)
 
-2026-10-26 데이터 수집·정제를 마치며 남긴 것이다. 하나를 끝내면 이 표에서 지우고 DEVLOG에 적는다. 연구실 데이터를 고친 뒤에는 `python3 tools/match_openalex_papers.py --apply` → `python3 tools/check_openalex_profiles.py` → `python3 tools/build_labs.py` → `python3 tools/build_courses.py` → `python3 tools/select_papers.py` 순서로 다시 만든다([DEVELOPMENT.md](DEVELOPMENT.md#연구실-정제본과-openalex-프로필-검사)).
+2026-10-27 논문별 저자 확인을 마치며 남긴 것이다. 하나를 끝내면 이 표에서 지우고 DEVLOG에 적는다. 연구실 데이터를 고친 뒤에는 `python3 tools/match_openalex_papers.py --apply` → `python3 tools/check_openalex_profiles.py` → `python3 tools/build_labs.py` → `python3 tools/build_courses.py` → `python3 tools/paper_identity.py` → `python3 tools/select_papers.py` 순서로 다시 만든다([DEVELOPMENT.md](DEVELOPMENT.md#연구실-대표-논문)).
 
 | 할 일 | 누가 | 대상 | 시작 방법 | 끝난 기준 |
 |---|---|---|---|---|
-| 논문 선정 눈가림 비교 | 사람(검토자) | 시험 20명 | 연구실마다 이전 대표 논문(`final_labs.jsonl`의 `representative_papers`)과 새 논문(`data/papers.jsonl`)을 순서를 섞어 보여 주고 "전문 분야를 더 잘 보여 주는 쪽", "최근 방향을 더 잘 보여 주는 쪽", 관련 없는 논문을 고른다. 비교 화면은 아직 없다(만들 것) | [정제 계획 3.3](plans/2026-10-15-data-curation.md#33-기준-검증)의 채택 조건(두 질문 모두 14/20 이상)을 판정하고 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md) 5절에 기록 |
-| OpenAlex 프로필 사람 확인 | 사람 | 5곳: 김동우(`00f52d32…`), 배영(`123c1d7a…`), 김진태(`1c6b2613…`), 손영환(`9cc5de83…`), 이동현(`a32ceefa…`) | `data/curation/openalex_paper_match.json`의 `records[].review`에 이유가 있다. 앞 4곳은 학교 목록 논문 대부분이 OpenAlex에 없어 판정이 안 됐고, 이동현은 목록 논문 5편이 있는 프로필(A5100429200)이 기록에 없다. 맞는 프로필을 정하면 `data/curation/lab_overrides.json`의 `openalex_author_ids`(와 `openalex_why`)에 적는다 | 5곳 모두 `review`가 비고, 위 순서로 다시 만들어도 고칠 제안 0 |
-| 논문 0편인 7곳 | 사람 | OpenAlex 프로필 없음 6곳: LEE LUKE PYUNG SE(의공학과), 박영욱(화학과), 감종훈(환경공학부), 임치현(산업경영공학과), 박상준(인문사회학부), 박태호(화학공학과). 김성웅(신소재공학과): 프로필이 합쳐진 것으로 걸려 2018년 이후 본인 논문 0편 | 프로필 없는 곳은 OpenAlex에서 이름·학교 목록 논문 제목으로 찾아 `lab_overrides.json`의 `openalex_author_ids`에 넣는다(`match_openalex_papers.py`의 후보 찾기는 학교 목록이 있어야 돈다). 김성웅은 프로필 A5034619474의 논문을 보고 본인 논문이 맞는지 정한다(사례집 D-15) | 7곳이 `papers.jsonl`에 논문을 갖거나, 논문이 없는 이유가 STATUS에 적혀 있다 |
-| 초록 없는 논문 198편 | 도구 | `data/papers.jsonl`에서 `abstract`가 null인 논문(Elsevier 104, Springer Nature 57) | Semantic Scholar API 키를 받아 환경변수 `S2_API_KEY`로 두고 `python3 tools/select_papers.py`를 다시 돌린다(코드는 이미 있다). 그래도 없으면 Scopus API(기관 구독)나 연구 페이지의 과제 설명을 검토한다(사례집 D-03) | 남은 수를 데이터 README 4.12와 사례집 D-03에 기록 |
+| 학교 목록 없는 연구실의 논문 근거 | 사람·도구 | 0편 21곳(김성웅·LEE LUKE PYUNG SE·박영욱·임치현·박태호·김승기·김희찬·조철현 등, `papers.jsonl`의 `basis`가 `no_confirmed`·`no_openalex`이고 학교 목록이 비었음) | 교수 공식 페이지에 연결된 ORCID를 찾아 ORCID 확인 근거로 쓰거나(도구 확장 필요), 사람이 출판사 저자 정보로 확인해 `data/curation/paper_identity_reviews.jsonl`에 근거 URL과 함께 적는다. 후보는 `paper_identity.jsonl`의 보류 쌍(`hints`) | 21곳이 확인 근거가 있는 논문을 갖거나, 근거를 찾지 못한 이유가 기록됨 |
+| 논문 선정 눈가림 비교 | 사람(검토자), 저자 확인 후 | 시험 20명(대표성 평가, 신원 정확성 대체 불가) | 연구실마다 이전 대표 논문(`final_labs.jsonl`의 `representative_papers`)과 새 논문(`data/papers.jsonl`)을 순서를 섞어 보여 주고 "전문 분야를 더 잘 보여 주는 쪽", "최근 방향을 더 잘 보여 주는 쪽", 관련 없는 논문을 고른다. 비교 화면은 아직 없다(만들 것) | [정제 계획 3.3](plans/2026-10-15-data-curation.md#33-기준-검증)의 채택 조건(두 질문 모두 14/20 이상)을 판정하고 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md) 5절에 기록 |
+| 보류 후보 사람 확인 | 사람 | 보류 6,610쌍 중 추천에 쓸 가치가 있는 것(0~9편인 연구실 97곳 우선). 근거 부족 5곳: 박상준(국내 학술지만), LIQIRUI·모상우(영문 목록 1편), 권수옥("Soo-Ok Kweon")·손진희("Jeany Son", 목록 일치 2편) | `paper_identity.jsonl`의 `reasons`(`author_not_found`·`version_mismatch` 등)와 `hints`를 보고 출판사 페이지로 확인해 `paper_identity_reviews.jsonl`에 한 줄씩 적는다(형식: 데이터 README 4.13). 확인 화면은 아직 없다 | 우선 대상의 판정이 기록되고 `paper_identity.py`·`select_papers.py`를 다시 돌림 |
+| 저자 판정 평가 세트 | 사람 | 무작위 쌍(확인·보류·제외 섞어 100쌍 정도) | 출판사 페이지·교수 CV처럼 판정에 쓰지 않은 근거로 정답을 단다. 그다음 자동 판정과 비교해 승인 오류와 보류를 따로 센다 | 승인 오류율·보류율을 계획 문서에 기록. 표본 0건이 전체 0%라는 뜻은 아님 |
+| 초록 없는 논문 233편 | 도구 | `data/papers.jsonl`에서 `abstract`가 null인 논문(Elsevier 144, Springer Nature 66). 다른 판의 초록은 옮기지 않는다(D-19) | Semantic Scholar API 키를 받아 환경변수 `S2_API_KEY`로 두고 `python3 tools/select_papers.py`를 다시 돌린다(코드는 이미 있다). 그래도 없으면 Scopus API(기관 구독)나 연구 페이지의 과제 설명을 검토한다(사례집 D-03) | 남은 수를 데이터 README 4.12와 사례집 D-03에 기록 |
 | 동명이인 과목 연결 4건 | 사람 | `data/courses.jsonl`의 `basis = namesake_unresolved`: IBIO801P·PMSE714(김정훈), PMSE726(김민성), QIST647(이승우) | 강의계획서나 학과 페이지로 담당교수를 확인한다. 고칠 곳은 아직 없다: `tools/build_courses.py`에 과목별 덮어쓰기(예: `data/curation/course_overrides.json`)를 추가해야 한다 | 4건의 `lab_id`가 정해짐 |
 | 시스템생명공학부의 성격 | 사람 | `data/curation/departments.json`의 `시스템생명공학부`(지금 `program`, "확인 필요") | 학교 홈페이지에서 학부·과정 중 무엇인지 확인하고 `kind`·`note`를 고친다. `department`로 바꾸면 담당교수 연결 규칙이 달라지므로 `build_courses.py`를 다시 돌린다 | `note`의 "확인 필요"가 없어짐 |
 | 연구센터 검증 | 도구·사람 | `data/research_centers.jsonl`(29곳) | [데이터 README 5절](../data/README.md#5-research_centersjsonl--연구센터)의 R 규칙과 6절 X-01·X-02를 검사한다 | `필수` 위반 0, `권장`·`확인` 처리 방안 결정 |
 | 소속 연구단을 칸으로 | 도구 | 검토 메모에 글로 적힌 연구단 소속(사례집 A-04·A-12) | 메모에서 연구단 이름을 찾아 `research_centers.jsonl`의 `name`과 잇는 칸을 정제본에 더한다 | `labs.jsonl`에 연구단 id 칸 |
 
-이 표가 끝나지 않아도 추천 엔진 설계(M)는 시작할 수 있다. 엔진 설계는 사용자가 주도하고 미리 진행하지 않는다([결정 기록](PRODUCT_PLAN.md#결정-기록) 2026-10-26).
+이 표가 끝나지 않아도 추천 엔진 설계(M)는 시작할 수 있다. 새 엔진은 확인된 연결(`papers.jsonl`, `paper_identity.jsonl`의 `confirmed`)만 입력으로 쓴다. 엔진 설계는 사용자가 주도하고 미리 진행하지 않는다([결정 기록](PRODUCT_PLAN.md#결정-기록) 2026-10-26).
 
 ## 알려진 문제·제약
 
@@ -87,8 +88,8 @@
 - 커뮤니티의 선배·후기·대화는 모두 더미이다. 화면에는 구분 표시가 없고, 파일과 DB에만 `dummy` 표시가 있다.
 - OpenAlex는 API 키 없이는 같은 IP 대역이 함께 쓰는 작은 일일 한도만 있다. 무료 키를 환경변수 `OPENALEX_API_KEY`로 둔다(설정 방법은 [DEVELOPMENT.md](DEVELOPMENT.md#openalex-api-키)).
 - 이메일 인증, 계정 복구, 운영용 배포 구성은 없다. 로컬 프로토타입 전용이다.
-- OpenAlex 저자 프로필은 이름이 같은 여러 사람의 논문을 합쳐 놓기도 한다(사례집 D-10). 프로필을 나눌 수 없으니 논문을 쓸 때 본인 논문만 가려야 한다. 학교 연구자 검색 목록과 겹치는 논문을 먼저 쓰고, 목록이 없는 교수만 POSTECH 소속 표시로 거른다. 소속 표시만으로 거르면 소속 정보가 빠진 맞는 논문도 버린다(고제성 58편, D-11).
-- OpenAlex에는 Elsevier·Springer Nature 학술지 논문의 초록이 없는 경우가 많다. 대표 논문 2,768편 중 Crossref·PubMed·같은 논문의 다른 판으로 68편을 보충했고 198편(7%)은 초록이 없다(사례집 D-03). Scopus API나 연구 페이지 과제 설명으로 메울 수 있고, Semantic Scholar는 `S2_API_KEY`가 있어야 쓸 수 있다.
+- 논문 저자는 학교 연구자 검색 목록과 그로부터 확인한 ORCID에 기대므로, 목록이 없는 교수(21곳)는 근거가 없어 0편이다. 목록 자체의 오류는 서지정보·저자 이름 대조로만 거른다. 자동 판정의 승인 오류율은 독립 평가 세트로 아직 재지 않았다.
+- OpenAlex에는 Elsevier·Springer Nature 학술지 논문의 초록이 없는 경우가 많다. 대표 논문 2,520편 중 PubMed·Crossref로 58편을 보충했고 233편(9%)은 초록이 없다(사례집 D-03). 같은 제목의 다른 판 초록은 더 이상 옮기지 않는다(D-19). Scopus API나 연구 페이지 과제 설명으로 메울 수 있고, Semantic Scholar는 `S2_API_KEY`가 있어야 쓸 수 있다.
 - 연구 자료가 대부분 영어라서, 단어 일치 검색으로는 한국어 질문이 영어 자료를 찾지 못한다. 다국어 임베딩이나 개념 체계가 필요하다(G, M).
 - 한국어 키워드를 부분 문자열로 매칭해서 오탐이 생길 수 있다(예: '분자'가 '고분자'에 걸림).
 
@@ -96,13 +97,16 @@
 
 | 검사 | 결과 | 실행일 |
 |---|---|---|
-| 단위·HTTP 테스트 `python3 -m unittest discover -s tests` | 79건 통과 | 2026-10-26 |
-| JS 문법 `node --check curri/static/app.js` | 통과 | 2026-10-26 |
+| 단위·HTTP 테스트 `python3 -m unittest discover -s tests` | 103건 통과 | 2026-10-27 |
+| JS 문법 `node --check curri/static/app.js` | 통과 | 2026-10-27 |
 | 정제본 최신 여부 `python3 tools/build_labs.py --check` | 최신(365건, 사람이 정할 이름 0) | 2026-10-26 |
-| 대표 논문 `python3 tools/select_papers.py --check`·`--compare` | 최신. 300곳 2,768편, 초록 없음 198편 | 2026-10-26 |
+| 대표 논문 `python3 tools/select_papers.py --check`·`--compare` | 최신. 281곳 2,520편(확인된 논문만), 초록 없음 233편, 연구실 주도 0.908, 2024년 이후 0.457 | 2026-10-27 |
+| 저자 판정 `python3 tools/paper_identity.py --check` | 최신. 19,955쌍 = 확인 13,314·보류 6,610·제외 31, 확인된 ORCID 235곳, 배운 표기 6곳. 회귀 테스트 `tests/test_paper_identity.py` 23건 | 2026-10-27 |
 | 과목 정제본 `python3 tools/build_courses.py --check` | 최신(1,316개, 추천 가능 1,151, 남은 연락처 0) | 2026-10-26 |
 | OpenAlex 목록 대조 `python3 tools/match_openalex_papers.py --offline` | 프로필 338개: 본인 확인 290, 약함 27(같은 이름 작은 조각 포함), 확인 불가 21(목록 없음), 고칠 제안 0, 사람 확인 5곳 | 2026-10-26 |
-| 문서·구조도 검사 `python3 tools/build_repo_map.py --check` | 통과(계획·팀 문서 목록, 원본 해시, 실행 방법, STATUS 기준일·테스트 수 검사 포함) | 2026-10-26 |
+| 문서·구조도 검사 `python3 tools/build_repo_map.py --check` | 통과(계획·팀 문서 목록, 원본 해시·실행 방법·상태 날짜 포함) | 2026-10-27 |
+| 문서 검사 단위 테스트 `python3 -m unittest discover -s tests -p test_repo_map.py` | 8건 통과 | 2026-10-27 |
+| 팀 공유 PDF 생성 | `node tools/build_team_docs.cjs lab-data-curation-result` 완료(저자 확인 결과 반영) | 2026-10-27 |
 | 브라우저 테스트 `tests/browser.cjs` (데스크톱·모바일) | 통과 | 2026-10-13 |
 | 검증 페이지 렌더링(데스크톱 1440·모바일 390, 스크립트 오류·가로 스크롤) | 통과 | 2026-10-15 |
 | 골드셋 `python3 tools/eval_goldset.py` | 상위 5 적중률 0.81, 재현율 0.91 | 2026-09-16 |

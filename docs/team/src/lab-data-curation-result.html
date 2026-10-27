@@ -78,13 +78,13 @@ tr{break-inside:avoid}
 <header class="cover">
   <span class="eyebrow">3분커리 · 연구실 데이터</span>
   <h1>연구실 데이터 정제 결과</h1>
-  <div class="meta"><span>기준일 2026-10-25</span><span>기간 2026-10-15 ~ 10-25</span><span>검토자 3명</span></div>
-  <p class="lead">POSTECH 지도교수·연구실 목록 <b>365건</b>을 사람이 하나씩 검증했어요. 크롤링한 링크와 본문을 그대로 믿지 않고, 링크·연구소개·논문 저자(OpenAlex)를 직접 확정했어요. 그 결과 <b>추천에 쓸 연구실 307곳</b>이 남았고, 보류나 다시 확인으로 남은 기록은 없어요.</p>
+  <div class="meta"><span>갱신일 2026-10-27</span><span>기간 2026-10-15 ~ 10-25</span><span>검토자 3명</span></div>
+  <p class="lead">POSTECH 지도교수·연구실 목록 <b>365건</b>을 사람이 하나씩 검증했어요. 크롤링한 링크와 본문을 그대로 믿지 않고, 링크·연구소개·OpenAlex 프로필 후보를 검토했어요. 그 결과 <b>추천에 쓸 연구실 307곳</b>이 남았고, 당시 연구실 검토의 보류 기록은 없었어요. 이후 논문 오매칭을 확인해 <b>논문마다 저자를 다시 확인했어요</b>(2026-10-27).</p>
   <div class="facts">
     <div class="fact"><b>365</b><span>검토한 교수·연구실 기록</span></div>
-    <div class="fact good"><b>307</b><span>확인 완료(추천에 씀)</span></div>
+    <div class="fact good"><b>307</b><span>연구실 확인(논문 별도 검증)</span></div>
     <div class="fact"><b>58</b><span>추천 제외(이유 기록)</span></div>
-    <div class="fact"><b>82</b><span>사례집에 남긴 선례</span></div>
+    <div class="fact"><b>86</b><span>사례집에 남긴 선례</span></div>
   </div>
 </header>
 
@@ -154,8 +154,8 @@ tr{break-inside:avoid}
   <ul class="list">
     <li><code>data/labs.jsonl</code> <b>쓸 때는 이 파일</b>: 원본과 검증 결과를 합쳐 형식을 통일한 정제본 365건(추천 가능 307). 연구실 이름 "풀네임 (약자)", 학과 공식 명칭, 추천 제외 이유 종류</li>
     <li><code>data/curation/advisors.jsonl</code> 검증 결과 365건(교수별 링크·연구소개·분야·OpenAlex·상태·메모)</li>
-    <li><code>data/curation/CASES.md</code> 사례집 82건, 크롤러 요구사항 16개, 자동 판정 신호 5개</li>
-    <li><code>data/papers.jsonl</code> 연구실 대표 논문: 300곳 2,768편, 논문마다 선정 이유와 초록</li>
+    <li><code>data/curation/CASES.md</code> 사례집 87건, 크롤러 요구사항 16개, 자동 판정 신호 5개</li>
+    <li><code>data/papers.jsonl</code> 연구실 대표 논문: 저자가 확인된 논문만 281곳 2,520편(0편 26곳). 판정 근거는 <code>data/curation/paper_identity.jsonl</code>(교수–논문 쌍 19,955개)</li>
     <li><code>data/courses.jsonl</code> 과목 정제본 1,316개(추천 가능 1,151, 학과 대응표 <code>data/curation/departments.json</code>)</li>
     <li><code>data/curation/lab_overrides.json</code> 사람이 정한 연구실 이름 14곳, 바로잡은 링크 2곳, 고친 OpenAlex 프로필 25곳(출처와 근거 숫자)</li>
     <li><code>data/curation/duplicates.json</code> 같은 연구실 20묶음과 비교 기록</li>
@@ -164,11 +164,23 @@ tr{break-inside:avoid}
   </ul>
 </section>
 
+<section>
+  <span class="eyebrow">2026-10-27 확정 정책 · 적용</span>
+  <h2>정확성을 먼저, 부족하면 보류해요</h2>
+  <ul class="list">
+    <li>교수–논문 쌍마다 같은 논문인지와 실제 저자 참여를 확인하고, 확인·보류·제외를 근거와 함께 기록해요. 프로필·소속·연구소개 인용만으로 승인하지 않아요.</li>
+    <li>확인된 연결만 추천·주제 집계·임베딩·LLM 근거로 써요. 부족하면 10편 미만이나 0편도 허용해요. ORCID는 교수 본인과 논문 저자별 출처를 각각 확인해요.</li>
+    <li>캐시 재검증 → 부족 연구실 추가 조회 → 중요한 보류 후보 사람 확인 순서예요. 초록 보충은 확인·선정 이후에 해요.</li>
+    <li>같은 날 적용했어요. 쌍 19,955개 중 확인 13,314, 보류 6,610, 제외 31이에요. 대표 논문은 300곳 2,768편에서 281곳 2,520편이 됐어요. 프로필만으로 들어왔던 다른 사람 논문(이동현·박성우 등)은 빠졌어요.</li>
+    <li>학교 연구자 검색 목록이 없는 21곳은 확인할 근거가 없어 0편이에요. 기준은 <code>docs/guides/paper-matching.md</code>, 실행 순서는 <code>docs/plans/2026-10-27-paper-identity.md</code>예요.</li>
+  </ul>
+</section>
+
 <section class="next">
   <span class="eyebrow">남은 일</span>
   <ul class="list">
-    <li>OpenAlex 프로필은 학교 연구자 검색의 논문 목록과 대조해 25곳을 고쳤어요(338개 중 290개 본인 확인, 사례집 D-11). 목록 논문이 대부분 OpenAlex에 없는 5곳은 사람이 한 번 더 봐요.</li>
-    <li>대표 논문은 새 기준으로 다시 골랐어요(연구실 주도 72% → 91%, 2024년 이후 31% → 47%). 사람이 두 기준을 눈가림으로 비교하는 일이 남았어요.</li>
+    <li>논문 0편인 26곳: 학교 연구자 검색 목록이 없는 21곳은 교수 ORCID를 공식 페이지 등으로 확인하거나 사람이 논문을 확인해야 해요. 나머지 5곳은 국내 학술지만 있거나 목록과 맞는 논문이 1~2편이에요.</li>
+    <li>보류 6,610쌍 중 추천에 넣을 가치가 있는 후보부터 사람이 확인해요(<code>data/curation/paper_identity_reviews.jsonl</code>). 대표성 눈가림 비교는 그다음이에요.</li>
     <li>소속 연구단을 메모 글이 아니라 연구단 목록(<code>data/research_centers.jsonl</code>)과 잇는 칸으로 옮겨요.</li>
     <li>크롤러는 시작 목록 만들기와 사이트 주인 확인(요구사항 R-01·R-02)부터 고쳐요.</li>
   </ul>

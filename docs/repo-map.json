@@ -214,7 +214,7 @@
       "layer": "data"
     },
     "data/papers.jsonl": {
-      "desc": "연구실 대표 논문: 추천 가능 307곳마다 본인 논문 최대 10편, 선정 이유(연구소개 인용·핵심 분야·연구 분야·최근·새 방향·리뷰), 초록과 출처(데이터 README 4.12)",
+      "desc": "연구실 대표 논문: 추천 가능 307곳마다 저자가 확인된 논문(paper_identity.jsonl의 confirmed)만 최대 10편, 선정 이유·확인 근거(identity)·초록(데이터 README 4.12). 2026-10-27 281곳 2,520편",
       "kind": "data",
       "layer": "data"
     },
@@ -252,6 +252,11 @@
     },
     "data/curation/openalex_paper_match.json": {
       "desc": "확인 완료 기록의 OpenAlex 프로필을 학교 연구자 검색 논문 목록과 제목으로 대조한 결과: 프로필마다 목록 논문 수·판정, 찾은 프로필, 빼고 더할 제안, 사람이 볼 기록(사례집 D-11)",
+      "kind": "data",
+      "layer": "data"
+    },
+    "data/curation/paper_identity.jsonl": {
+      "desc": "교수–논문 쌍 19,955개의 판정(확인·보류·제외)과 근거·이유·해당 저자·규칙 버전, 첫 줄은 연구실별 확인된 ORCID·배운 표기(데이터 README 4.13). 추천·파생 입력은 confirmed만",
       "kind": "data",
       "layer": "data"
     },
@@ -392,7 +397,12 @@
       "layer": "support"
     },
     "tools/select_papers.py": {
-      "desc": "논문 선정 v2: 확정한 OpenAlex 프로필에서 본인 논문을 골라 규칙으로 최대 10편 선정, 같은 논문 판 합치기, 초록 보충(Crossref·PubMed), --compare로 이전 선정과 비교",
+      "desc": "대표 논문 선정: paper_identity.jsonl에서 확인된 논문만 받아 규칙으로 최대 10편, 같은 제목 기록은 한 번만(근거·초록은 옮기지 않음), 초록 보충(Crossref·PubMed), --compare로 이전 선정과 비교",
+      "kind": "tool",
+      "layer": "support"
+    },
+    "tools/paper_identity.py": {
+      "desc": "교수–논문 쌍 판정: 프로필·연구소개 인용·학교 목록 제목 검색으로 후보를 모으고, 학교 목록(제목·연도·학술지·논문 출처 저자 이름)과 확인된 ORCID로 확인·보류·제외 → data/curation/paper_identity.jsonl. 모자란 연구실만 조회",
       "kind": "tool",
       "layer": "support"
     },
@@ -472,6 +482,11 @@
       "kind": "test",
       "layer": "support"
     },
+    "tests/test_paper_identity.py": {
+      "desc": "논문별 저자 판정 회귀 테스트: 프로필만·소속만·인용 제목·프로필 이름·다른 ORCID·같은 이름 저자·기호 제목·프리프린트·연도 사례와 저자 ID 없음·ORCID·배운 표기 양성 사례",
+      "kind": "test",
+      "layer": "support"
+    },
     "tests/test_normalize.py": {
       "desc": "정제본 형식 규칙: 연구실 이름 약자 나누기, 연구 분야, URL, 본문",
       "kind": "test",
@@ -548,6 +563,10 @@
     },
     "docs/guides/data-model.html": {
       "desc": "추천 흐름(관심분야→연구실→과목→연구주제) 데이터 모델 제안. ERD, 관계 의미(온톨로지), 기준 데이터 충족도, 임베딩·개념 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 기존 MVP 추천과의 비교(검토 중)",
+      "kind": "doc-guide"
+    },
+    "docs/guides/paper-matching.md": {
+      "desc": "교수–논문 연결: 이전 방법(프로필 단위 신뢰)의 한계, 정확성 우선 정책(논문별 근거·보류·ORCID 출처·최소 비용 조회)과 2026-10-27 적용 결과",
       "kind": "doc-guide"
     },
     "docs/team/": {
@@ -642,6 +661,10 @@
     "docs/archive/PRODUCT_README_v1.md": {
       "desc": "초기 v1 기획(배경 참고용)",
       "kind": "doc-archive"
+    },
+    "docs/plans/2026-10-27-paper-identity.md": {
+      "kind": "doc-plan",
+      "desc": "논문별 저자 검증: 정확성 우선 정책의 구현 순서·근거 계약·회귀 사례·비용과 2026-10-27 결과(1~5단계 완료, 사람 확인·평가 세트 남음)"
     }
   }
 }

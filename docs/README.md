@@ -9,10 +9,10 @@
 
 | 페이지 | 링크 | 용도 | 저장소 쪽 기준 파일 |
 |---|---|---|---|
-| **연구실 데이터 정제 결과** | https://claude.ai/artifact/NRohYsDXF92YYzeFPnNawq | 팀원 공유용 정제 결과 요약(2026-10-25). 원본은 저장소에 있다 | `docs/team/src/lab-data-curation-result.html` |
+| **연구실 데이터 정제 결과** | https://claude.ai/artifact/NRohYsDXF92YYzeFPnNawq | 과거 공유본(2026-10-25), 10-27 정책 미반영. 최신 기준은 저장소 HTML·PDF | `docs/team/src/lab-data-curation-result.html` |
 | **연구실 데이터 검증** | https://claude.ai/artifact/VUFwUrZDpA56QepxDuEnxq | 지금 쓰는 검증 페이지. 여럿이 나눠 검토한다([사용법](DEVELOPMENT.md#여럿이-나눠-검토하기아티팩트)) | `data/curation/advisors.jsonl` |
 | 연구실 프로필 검토 | https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b | 4개 학과 MVP 프로필 판정 입력(2026-09) | `data/legacy/mvp-4dept/profile_reviews.json` |
-| 추천 흐름 데이터 모델 | https://claude.ai/artifact/MEW8sBGBowzDPR5R9yEV1v | 데이터 모델 제안 공유본(2026-10-14) | [guides/data-model.html](guides/data-model.html) |
+| 추천 흐름 데이터 모델 | https://claude.ai/artifact/MEW8sBGBowzDPR5R9yEV1v | 과거 데이터 모델 공유본(2026-10-14), 10-27 논문 입력 정책 미반영 | [guides/data-model.html](guides/data-model.html) |
 | 연구실 데이터 수집 개편 | https://claude.ai/artifact/NyZN2voP4yn4CNiPewJum6 | 데이터 수집 설명 이전판(2026-10-17). 지금은 PDF로 대체 | [team/lab-data-collection.pdf](team/lab-data-collection.pdf) |
 | 3분커리 화면 검토 | https://claude.ai/artifact/HaeQAy687qUHqUQRwCJB4u | 초기 MVP 화면 검토(2026-09-16) | — |
 
@@ -39,17 +39,19 @@
 ### 현재 계획 문서
 - [2026-09-16 로컬 MVP](plans/2026-09-16-mvp.md) — 완료
 - [2026-10-01 커뮤니티 확장](plans/2026-10-01-community.md) — 완료(더미 데이터 프로토타입)
-- [2026-10-15 연구실 데이터 정제](plans/2026-10-15-data-curation.md) — 완료(사람 검증 365건, 정제본, 저자 확정, 논문 선정). 눈가림 비교는 남음
+- [2026-10-15 연구실 데이터 정제](plans/2026-10-15-data-curation.md) — 완료(정제본, 논문별 저자 확인). 눈가림 비교는 남음
 - [2026-10-25 연구실 정제본 만들기](plans/2026-10-25-lab-data-normalization.md) — 완료(`data/labs.jsonl`, 사람이 정한 이름 14곳 반영)
-- [2026-10-26 논문 선정 v2](plans/2026-10-26-paper-selection-v2.md) — 완료(`data/papers.jsonl`, 연구실 300곳 2,768편). 눈가림 비교는 남음
+- [2026-10-26 논문 선정 v2](plans/2026-10-26-paper-selection-v2.md) — 완료. 저자 확인된 논문에 적용(`data/papers.jsonl`, 281곳 2,520편). 눈가림 비교는 남음
+- [2026-10-27 논문별 저자 검증](plans/2026-10-27-paper-identity.md) — 1~5단계 구현(`tools/paper_identity.py`, 쌍 19,955개: 확인 13,314·보류 6,610·제외 31). 보류 후보 사람 확인·독립 평가 세트는 남음
 
 ### 설명 자료
 - [system-guide.html](guides/system-guide.html) — 코드 구조, 추천 원리, 크롤링·임베딩·RAG를 붙일 위치를 팀원에게 설명하는 독립 페이지(팀 공유용 초안)
 - [data-model.html](guides/data-model.html) — 관심분야 → 연구실 → 과목 → 연구주제 추천에 필요한 데이터 모델 제안. ERD와 관계 의미, 기준 데이터로 채울 수 있는지, 임베딩과 개념의 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 보완 우선순위, 기존 MVP 추천과의 비교(2026-10-13, 검토 중)
+- [paper-matching.md](guides/paper-matching.md) — 교수에게 논문을 붙이는 방법: 이전 방식의 한계(프로필 단위 신뢰로 다른 사람 논문 415편 위험 등), 정확성 우선 정책·논문별 근거와 보류·ORCID 출처·최소 비용 조회 순서와 적용 결과(2026-10-27)
 
 ### 팀 공유 문서(PDF)
 - [연구실 데이터 수집 과정](team/lab-data-collection.pdf) — 기존 크롤링 오류 진단부터 크롤러 v2, 전체 실행, 사람 검증 98명 결과, 견고한 크롤러 요구사항까지(2026-10-17). 이전 `guides/data-collection.html`을 보완해 대체했다
-- [연구실 데이터 정제 결과](team/lab-data-curation-result.pdf) — 사람 검증 365건의 결론(확인 완료 307·추천 제외 58), 정한 규칙, 데이터 위치, 남은 일(2026-10-25). 같은 내용의 공유 페이지는 위 외부 페이지 표
+- [연구실 데이터 정제 결과](team/lab-data-curation-result.pdf) — 사람 검증 365건의 결론(확인 완료 307·추천 제외 58), 정한 규칙, 데이터 위치, 남은 일(2026-10-25). 2026-10-27 논문별 저자 재검증 정책 추가. 위 외부 공유 페이지는 과거판
 
 ### 보고서
 - [2026 UGRP 중간보고서](midterm-report/README.md) — 학교 양식에 붙여넣을 본문(`report.md`), 비즈니스 모델 그림, 시제품 화면 캡처와 캡처 스크립트(2026-10-18)

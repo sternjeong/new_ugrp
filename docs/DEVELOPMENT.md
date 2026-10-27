@@ -200,15 +200,23 @@ python3 tools/build_labs.py --check        # 정제본이 입력과 맞는지만
 
 ### 연구실 대표 논문
 
+두 단계다. 먼저 교수–논문 쌍마다 저자를 판정하고([논문별 저자 검증 계획](plans/2026-10-27-paper-identity.md), [교수–논문 연결](guides/paper-matching.md) 5절), 확인된 논문 중에서 대표 논문을 고른다.
+
 ```bash
-python3 tools/select_papers.py            # 연구실마다 대표 논문 최대 10편 → data/papers.jsonl
+python3 tools/paper_identity.py           # 교수–논문 쌍 판정(확인·보류·제외) → data/curation/paper_identity.jsonl
+python3 tools/paper_identity.py --offline # 캐시만으로 판정
+python3 tools/paper_identity.py --check   # 캐시로 다시 판정해 최신인지 확인
+python3 tools/select_papers.py            # 확인된 논문 중 연구실마다 최대 10편 → data/papers.jsonl
 python3 tools/select_papers.py --check    # 캐시로 다시 만들어 최신인지 확인
 python3 tools/select_papers.py --compare  # 이전 대표 논문(final_labs.representative_papers)과 지표 비교
 ```
 
-- 입력: `data/labs.jsonl`(추천 가능 연구실, 확정한 OpenAlex 프로필, 연구소개, 연구 분야), `data/final_labs.jsonl`(학교 연구자 검색 논문 목록). 연구실 정제본을 다시 만들면 이것도 다시 만든다.
-- 처음 실행은 2018년 이후 논문(초록 포함)을 받느라 몇 분 걸린다. 응답은 `.local/openalex_cache/`, `.local/crossref_cache/`, `.local/pubmed_cache/`, `.local/s2_cache/`에 남는다. Semantic Scholar 초록은 환경변수 `S2_API_KEY`가 있을 때만 쓴다(키 없이는 클라우드 주소를 막는다).
-- 규칙과 결과는 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md), 필드는 [데이터 README 4.12](../data/README.md#412-연구실-대표-논문-papersjsonl), 단위 테스트는 `tests/test_select_papers.py`다.
+- 순서: 연구실 정제본(`build_labs.py`)을 다시 만들면 `paper_identity.py` → `select_papers.py` 순서로 다시 돌린다. `select_papers.py`는 `paper_identity.jsonl`의 규칙 버전이 코드와 다르면 멈춘다.
+- **확인된 쌍만** `papers.jsonl`에 들어간다. 프로필에 붙어 있음, POSTECH 소속, 연구소개에 제목이 나옴은 근거가 아니다(사례집 D-16). 근거가 모자란 연구실은 10편보다 적거나 0편이다. 추천·주제 집계·임베딩·LLM 입력은 `papers.jsonl`(또는 `paper_identity.jsonl`의 `confirmed`)만 읽는다.
+- 조회는 캐시가 답하지 못할 때만 한다: 학교 목록과 1년 차이 나는 논문의 Crossref 날짜(`.local/crossref_meta/`), 확인 논문이 모자란 연구실의 학교 목록 제목 검색(0편 → 2024년 이후 없음 → 10편 미만 순서, 연구실당 40건, 전체 `--search-budget` 기본 3,000건). 실패한 요청은 "결과 없음"으로 캐시하지 않는다. 실행 끝에 조회 수·캐시 적중·시간을 보여 준다.
+- 사람이 판정한 쌍은 `data/curation/paper_identity_reviews.jsonl`에 한 줄씩 적는다: `{lab_id, work_id, status, evidence_url, excerpt, reason, reviewer, reviewed}`. `evidence_url`이 없는 줄은 쓰지 않는다. 형식은 [데이터 README 4.13](../data/README.md#413-교수논문-쌍-판정-curationpaper_identityjsonl).
+- 응답은 `.local/openalex_cache/`, `.local/crossref_meta/`, `.local/crossref_cache/`, `.local/pubmed_cache/`, `.local/s2_cache/`에 남는다. Semantic Scholar 초록은 환경변수 `S2_API_KEY`가 있을 때만 쓴다(키 없이는 클라우드 주소를 막는다). 초록은 선정이 끝난 논문에만 보충한다.
+- 규칙과 결과는 [논문 선정 v2](plans/2026-10-26-paper-selection-v2.md)와 [논문별 저자 검증 계획](plans/2026-10-27-paper-identity.md), 필드는 [데이터 README 4.12·4.13](../data/README.md#412-연구실-대표-논문-papersjsonl), 단위 테스트는 `tests/test_paper_identity.py`·`tests/test_select_papers.py`다. `--check`는 재현성 검사이고, 저자 정확성은 판정 규칙과 회귀 테스트가 지킨다.
 
 ### 과목 정제본
 

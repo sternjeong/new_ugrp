@@ -59,7 +59,8 @@ class SelectTest(unittest.TestCase):
 
 
 class VersionTest(unittest.TestCase):
-    def test_versions_of_one_paper_are_merged(self):
+    def test_versions_are_shown_once_without_carrying_anything_over(self):
+        # D-19: the preprint's abstract and lab-led position stay with the preprint
         journal = paper(1, 'A', 2026, abstract=False, lab_led=False)
         preprint = dict(paper(2, 'A', 2025, lab_led=True), type='preprint', source_type='repository')
         journal['_key'] = preprint['_key'] = 'samepaper'
@@ -67,8 +68,20 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(len(merged), 1)
         self.assertEqual(merged[0]['openalex_id'], 'W1')  # the published version stays
         self.assertEqual(merged[0]['versions'], ['W2'])
-        self.assertEqual(merged[0]['abstract_source'], 'openalex_other_version')
-        self.assertTrue(merged[0]['lab_led'])
+        self.assertIsNone(merged[0]['abstract'])
+        self.assertFalse(merged[0]['lab_led'])
+
+
+class DescribeTest(unittest.TestCase):
+    def test_author_position_comes_from_the_identified_author(self):
+        # the profile-linked author is the first one, but the identity step found the professor last
+        w = {'id': 'https://openalex.org/W1', 'title': 'A paper', 'type': 'article', 'publication_year': 2024,
+             'authorships': [{'author_position': 'first', 'author': {'id': 'https://openalex.org/A1'}},
+                             {'author_position': 'last', 'is_corresponding': True, 'author': {}}]}
+        pair = {'status': 'confirmed', 'evidence': ['school_list'], 'rules': 'identity-v1', 'author': {'index': 1}}
+        p = s.describe(w, pair, set(), '')
+        self.assertTrue(p['lab_led'])
+        self.assertEqual(p['identity']['evidence'], ['school_list'])
 
 
 class TextTest(unittest.TestCase):

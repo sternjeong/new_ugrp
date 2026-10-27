@@ -1,8 +1,9 @@
 """Pick up to 10 papers per lab: the lab's core fields and its recent direction (docs/plans/2026-10-26-paper-selection-v2.md).
 
-For every recommendable record in data/labs.jsonl this reads all works of the confirmed OpenAlex profiles (the
-review, corrected by data/curation/lab_overrides.json and checked against the school list: CASES D-11), keeps the
-professor's own works, and picks papers by rule, each with its reasons:
+Only papers whose professor-paper pair is `confirmed` in data/curation/paper_identity.jsonl are used
+(tools/paper_identity.py, docs/plans/2026-10-27-paper-identity.md, CASES D-16): a profile, a POSTECH affiliation or
+a title in the research intro is not enough. A lab with few confirmed papers gets fewer than 10, or none. Among the
+confirmed papers the rules pick, each paper with its reasons:
 
   cited     the title appears in the research intro a person copied from the lab site (the lab chose it)
   core      the best paper of each main topic of the lab-led papers since 2018
@@ -12,11 +13,12 @@ professor's own works, and picks papers by rule, each with its reasons:
   review    a lab-led review since 2022
   fill      the remaining places by FWCI
 
-One paper often has several OpenAlex records (preprint and journal version, a journal's two language editions,
-repository copies): records with the same title are merged and the published version is kept (CASES D-13).
-A missing abstract is taken from another version, then Crossref (by DOI), then PubMed (by the PMID OpenAlex
-knows), then Semantic Scholar (by DOI, only with S2_API_KEY: the keyless pool refuses shared cloud addresses).
-Nothing is written by a model (R-12).
+The author position (lab-led: last author or corresponding) is the one of the author the identity step found on
+the paper. One paper often has several OpenAlex records (preprint and journal version, repository copies): confirmed
+records with the same title are shown once, the published version kept (CASES D-13). Nothing moves between them by
+title alone, neither evidence nor abstract (D-19). A missing abstract is taken from Crossref (by the paper's DOI),
+then PubMed (by the PMID OpenAlex knows), then Semantic Scholar (by DOI, only with S2_API_KEY: the keyless pool
+refuses shared cloud addresses). Nothing is written by a model (R-12).
 
     python3 tools/select_papers.py            # writes data/papers.jsonl
     python3 tools/select_papers.py --offline  # cache only
@@ -42,7 +44,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_curation_queue as q  # noqa: E402
-from match_openalex_papers import db_titles, key  # noqa: E402
+import paper_identity as pi  # noqa: E402
+from match_openalex_papers import key  # noqa: E402
 
 ROOT = q.ROOT
 LABS = ROOT / 'data/labs.jsonl'
@@ -59,46 +62,7 @@ MAX_AREAS = 3
 STOP = set('and the for with from into of in on to a an by its their via based using toward towards study studies '
            'research lab laboratory group system systems application applications approach approaches new novel '
            'advanced design analysis development method methods technology technologies'.split())
-# OpenAlex calls conference papers `conference-paper`, not `article` (2,990 of the works since 2018; CASES D-13)
-KEEP_TYPES = {'article', 'conference-paper', 'review', 'preprint', 'letter', 'book-chapter'}
-SELECT = ('id,doi,title,publication_year,publication_date,type,authorships,abstract_inverted_index,primary_topic,'
-          'fwci,cited_by_count,primary_location,is_retracted')
 _crossref = {'on': True}
-
-
-def works_since(author_id: str) -> list[dict]:
-    out, page = [], 1
-    while True:
-        data = q.get_json('works', {'filter': f'author.id:{author_id},from_publication_date:{SINCE}-01-01',
-                                    'per_page': 100, 'page': page, 'select': SELECT})
-        batch = (data or {}).get('results') or []
-        out += batch
-        if len(batch) < 100:
-            return out
-        page += 1
-
-
-def works_by_title(author_id: str) -> dict[str, str]:
-    """All works of a profile, any year, title key -> work id (same requests as match_openalex_papers.py)."""
-    found, page = {}, 1
-    while True:
-        data = q.get_json('works', {'filter': f'author.id:{author_id}', 'per_page': 200, 'page': page,
-                                    'select': 'id,title,publication_year'})
-        batch = (data or {}).get('results') or []
-        for w in batch:
-            found.setdefault(key(w.get('title')), q.short_id(w['id']))
-        if len(batch) < 200:
-            return found
-        page += 1
-
-
-def works_by_ids(ids: list[str]) -> list[dict]:
-    out = []
-    for i in range(0, len(ids), 50):
-        data = q.get_json('works', {'filter': 'openalex:' + '|'.join(sorted(ids[i:i + 50])), 'per_page': 50,
-                                    'select': SELECT})
-        out += (data or {}).get('results') or []
-    return out
 
 
 def abstract_text(inverted: dict | None) -> str | None:
@@ -140,14 +104,9 @@ def crossref_abstract(doi: str | None) -> str | None:
     return text or None
 
 
-def describe(w: dict, ids: set[str], listed: set[str], intro_key: str) -> dict | None:
-    """One work as the professor's paper, or None when it is not a paper we use."""
-    if w.get('is_retracted') or w.get('type') not in KEEP_TYPES or not w.get('title'):
-        return None
-    mine = [a for a in w.get('authorships') or [] if q.short_id((a.get('author') or {}).get('id') or '') in ids]
-    if not mine:
-        return None
-    me = mine[0]
+def describe(w: dict, pair: dict, listed: set[str], intro_key: str) -> dict:
+    """One confirmed work as the professor's paper. `pair` is its row in paper_identity.jsonl."""
+    me = w['authorships'][pair['author']['index']]
     topic = w.get('primary_topic') or {}
     source = (w.get('primary_location') or {}).get('source') or {}
     k = key(w['title'])
@@ -168,10 +127,11 @@ def describe(w: dict, ids: set[str], listed: set[str], intro_key: str) -> dict |
         'cited_by_count': w.get('cited_by_count') or 0,
         'authors_count': len(w.get('authorships') or []),
         'author_position': me.get('author_position'),
-        'is_corresponding': any(a.get('is_corresponding') for a in mine),
-        'lab_led': me.get('author_position') == 'last' or any(a.get('is_corresponding') for a in mine),
+        'is_corresponding': bool(me.get('is_corresponding')),
+        'lab_led': me.get('author_position') == 'last' or bool(me.get('is_corresponding')),
+        'identity': {'status': pair['status'], 'evidence': pair['evidence'], 'rules': pair['rules']},
         'in_list': k in listed,
-        'postech_affiliation': any((i.get('ror') or '').endswith(q.POSTECH_ROR) for a in mine for i in a.get('institutions') or []),
+        'postech_affiliation': any((i.get('ror') or '').endswith(q.POSTECH_ROR) for i in me.get('institutions') or []),
         'cited_on_site': len(k) >= CITE_KEY and k in intro_key,
         'abstract': abstract,
         'abstract_source': 'openalex' if abstract else None,
@@ -188,7 +148,8 @@ def published_first(p: dict) -> tuple:
 
 
 def merge_versions(pool: list[dict]) -> list[dict]:
-    """Records with the same title are one paper (D-13): keep the published version, with what the others add."""
+    """Confirmed records with the same title are shown once (D-13): the published version, with the others' ids.
+    Each record keeps only its own evidence, author position and abstract: nothing is carried over by title (D-19)."""
     groups: dict[str, list[dict]] = {}
     for p in pool:
         groups.setdefault(p['_key'], []).append(p)
@@ -196,13 +157,7 @@ def merge_versions(pool: list[dict]) -> list[dict]:
     for group in groups.values():
         group.sort(key=published_first, reverse=True)
         main = group[0]
-        for other in group[1:]:
-            main['versions'].append(other['openalex_id'])
-            for flag in ('lab_led', 'in_list', 'postech_affiliation', 'cited_on_site', 'is_corresponding'):
-                main[flag] = main[flag] or other[flag]
-            if not main['abstract'] and other['abstract']:
-                main['abstract'], main['abstract_source'] = other['abstract'], 'openalex_other_version'
-                main['_stems'] |= other['_stems']
+        main['versions'] = [other['openalex_id'] for other in group[1:]]
         out.append(main)
     return sorted(out, key=lambda p: p['openalex_id'])
 
@@ -317,40 +272,24 @@ def select(pool: list[dict], areas: list[tuple[str, set[str]]] = ()) -> tuple[li
                                    'window': len(window), 'lab_led': len(lab_led)}
 
 
-def for_lab(rec: dict, src: dict) -> dict:
-    profiles = {p['id']: p for p in rec['openalex']['profiles']}
-    ids = set(rec['openalex']['author_ids'])
-    listed = set(db_titles(src))
+def for_lab(rec: dict, src: dict, pairs: dict[str, dict]) -> dict:
+    listed = pi.school_list(src)
     intro_key = key(rec['intro']['text'])
-    out = {'id': rec['id'], 'professor': rec['professor']['name_ko'], 'author_ids': sorted(ids), 'basis': None,
-           'core_topics': [], 'areas_matched': [], 'counts': {}, 'papers': []}
-    if not ids:
-        out['basis'] = 'no_openalex'
+    out = {'id': rec['id'], 'professor': rec['professor']['name_ko'], 'author_ids': sorted(rec['openalex']['author_ids']),
+           'basis': None, 'core_topics': [], 'areas_matched': [], 'counts': {}, 'papers': []}
+    status = Counter(p['status'] for p in pairs.values())
+    evidence = Counter(e for p in pairs.values() if p['status'] == 'confirmed' for e in p['evidence'])
+    counts = {'candidates': len(pairs), 'confirmed': status['confirmed'], 'held': status['held'],
+              'excluded': status['excluded'], 'confirmed_by': dict(sorted(evidence.items()))}
+    if not rec['openalex']['author_ids'] and not pairs:
+        out.update(basis='no_openalex', counts=counts)
         return out
-    # Profiles the affiliation check flags as merged (D-10), and split pieces the list hardly confirms (weak), give only
-    # works the school list or a POSTECH affiliation ties to the professor. A profile without a school list to check
-    # (unverifiable: recent hires) is the reviewer's pick with nothing against it, so it is used whole (D-13).
-    trusted = {i for i in ids if (profiles.get(i) or {}).get('verdict') in ('confirmed', 'unverifiable')
-               and (profiles.get(i) or {}).get('flag') != 'strong'}
-    works = {}
-    for i in sorted(ids):
-        for w in works_since(i):
-            works.setdefault(w['id'], (w, i))
-    cited_ids = set()
-    if len(intro_key) >= CITE_KEY:
-        for i in sorted(ids):
-            cited_ids |= {wid for k, wid in works_by_title(i).items() if len(k) >= CITE_KEY and k in intro_key}
-    for w in works_by_ids(sorted(cited_ids - {q.short_id(x) for x in works})):
-        works.setdefault(w['id'], (w, None))
-    pool, own_from = [], Counter()
-    for w, prof in works.values():
-        p = describe(w, ids, listed, intro_key)
-        if not p:
-            continue
-        mine = {q.short_id((a.get('author') or {}).get('id') or '') for a in w.get('authorships') or []} & ids
-        if p['in_list'] or p['postech_affiliation'] or mine & trusted:
-            pool.append(p)
-            own_from['list' if p['in_list'] else 'postech' if p['postech_affiliation'] else 'trusted_profile'] += 1
+    pool = [describe(w, pairs[q.short_id(w['id'])], set(listed), intro_key)
+            for w in pi.candidates(rec, src, listed)
+            if (pairs.get(q.short_id(w['id'])) or {}).get('status') == 'confirmed']
+    if not pool:
+        out.update(basis='no_confirmed', counts=counts)
+        return out
     picked, meta = select(merge_versions(pool), area_words(rec['research_areas']))
     for p in picked:
         if not p['abstract']:
@@ -360,10 +299,9 @@ def for_lab(rec: dict, src: dict) -> dict:
     for p in picked:
         p.pop('_stems', None)
         p.pop('_key', None)
+    counts.update(window=meta['window'], lab_led=meta['lab_led'])
     out.update(basis=meta['basis'], core_topics=meta['core_topics'], areas_matched=meta['areas_matched'],
-               counts={'works_since_2018': len(works), 'own': len(pool), 'own_by': dict(own_from),
-                       'window': meta['window'], 'lab_led': meta['lab_led']},
-               papers=picked)
+               counts=counts, papers=picked)
     return out
 
 
@@ -460,8 +398,13 @@ def works_by_ids_select(ids: list[str], select_fields: str) -> list[dict]:
 def build() -> list[dict]:
     src = {json.loads(line)['advisor_id']: json.loads(line) for line in SOURCE.open()}
     recs = [r for r in (json.loads(line) for line in LABS.open()) if r['recommendable']]
+    if not pi.OUT.exists():
+        sys.exit('data/curation/paper_identity.jsonl이 없어요 → python3 tools/paper_identity.py')
+    head, pairs = pi.load()
+    if head['rules'] != pi.RULES:
+        sys.exit(f"paper_identity.jsonl의 규칙({head['rules']})이 지금 규칙({pi.RULES})과 달라요 → python3 tools/paper_identity.py")
     with ThreadPoolExecutor(max_workers=6) as pool:
-        rows = list(pool.map(lambda r: for_lab(r, src[r['id']]), recs))
+        rows = list(pool.map(lambda r: for_lab(r, src[r['id']], pairs.get(r['id'], {})), recs))
     by_pubmed = pubmed_abstracts(sorted({p['openalex_id'] for r in rows for p in r['papers'] if not p['abstract']}))
     for r in rows:
         for p in r['papers']:
@@ -545,8 +488,10 @@ def main() -> None:
     OUT.write_text(text)
     papers = [p for r in rows for p in r['papers']]
     reasons = Counter(x for p in papers for x in p['reasons'])
-    print(f"연구실 {len(rows)}곳, 논문 {len(papers)}편(연구실당 최대 {MAX_PAPERS}) · 이유 {dict(reasons)} · "
-          f"초록 {sum(1 for p in papers if p['abstract'])}편 · 논문 0편 {sum(1 for r in rows if not r['papers'])}곳 → {OUT.relative_to(ROOT)}")
+    basis = Counter(r['basis'] for r in rows if not r['papers'])
+    print(f"연구실 {len(rows)}곳, 논문 {len(papers)}편(연구실당 최대 {MAX_PAPERS}, 저자 확인된 논문만) · 이유 {dict(reasons)} · "
+          f"초록 {sum(1 for p in papers if p['abstract'])}편 · 논문 0편 {sum(1 for r in rows if not r['papers'])}곳 {dict(basis)}"
+          f" → {OUT.relative_to(ROOT)}")
     if q._network['misses']:
         print(f"  캐시에 없어 건너뛴 요청 {q._network['misses']}개", file=sys.stderr)
 
