@@ -18,6 +18,15 @@
 
 <!-- 새 항목은 이 줄 아래 -->
 
+## 2026-11-07 · 카탈로그 단일화: 4개 학과 데이터·프로필 엔진·실행 모드 선택 제거
+- 작업: 최선우 / Claude Code · `sunwoo`
+- 한 일: 전체 정제본을 유일한 제품 데이터로 두고 카탈로그를 `curri/catalog.py`의 `Catalog` 하나로 합쳤다. `FullCatalog`의 로더를 `Catalog`의 생성자로 옮기고, 4개 학과 로더(`load_rows`, 홈페이지 묶기)와 논문 대체 경로를 지웠다. 검색·상세·과목·가이드 규칙은 그대로다. 실행 옵션은 `--host`·`--port`·`--db`·`--secure-cookie`만 남겼고, 전체 데이터용 표시가 없는 DB(예전 `.local/curri.sqlite`, `.local/share.sqlite`)는 열지 않는다. 홈 화면·결과·빈 상태 문구의 "4개 학과 60곳·과목 419개"를 "전체 학과 307곳·과목 1,151개"로 고치고, 개념 태그가 없는 가입·프로필 화면에서는 빈 태그 찾기를 숨기고 직접 입력을 필수로 했다.
+- 구조 변경: 삭제 `curri/full_catalog.py`, `curri/profile_catalog.py`, `tools/build_lab_profiles.py`, `tools/build_course_profiles.py`, `tools/build_community_seed.py`, `tools/eval_goldset.py`(4개 학과 데이터만 만들거나 평가하던 도구), `tests/test_profile_catalog.py`, `tests/test_full_catalog.py`, `tests/test_full_runtime.py`, `tests/browser_full.cjs`. 추가 `tests/test_main.py`. 레거시 데이터 파일과 DB는 그대로 두었다. 지운 코드는 커밋 `a367649`에 있다.
+- 결정: 사용자 결정(전체 데이터가 유일한 정식 데이터셋). 2026-10-13의 "기존 추천은 비교 대상으로 둔다"는 `a367649`의 코드로 대신한다. 상세 근거 목록이 서버를 켤 때마다 순서가 바뀌던 문제(집합 순회)를 주제 어휘 순서로 고정했다. 근거 이름 `unclassified`는 `research_areas`로 바꿨다(화면은 이 값을 쓰지 않음). 선배 계정은 더미 시드로만 생기므로 지금 앱에서 선배 쪽지는 쓸 수 없다(열린 질문).
+- 테스트 정리: `test_profile_catalog.py` 6건은 없앤 프로필 엔진만 검사해서 삭제했다. 4개 학과 형식 고정 데이터를 쓰던 `test_catalog`·`test_http`·`test_community`는 같은 id의 전체 데이터 형식 고정 데이터로 옮겼다. 공동 홈페이지를 한 후보로 묶던 단언은 "사람이 표시한 중복만 별칭" 단언으로, 논문 목록 대체 경로 단언은 "연구소개·`kind=area` 분야 외(제목·문장·논문·검토 메모)는 근거가 아님" 단언으로 바꿨다. `test_full_*`의 5건은 `test_catalog`·`test_http`·`test_main`으로 옮겼고, 잘못된 기록 거부·홈 화면 숫자·없앤 옵션 거부를 더했다. 브라우저 테스트는 하나로 합쳤다. 더미가 필요하던 선배 쪽지·답장 단계는 빼고(`test_community`가 계속 검증), 빈 게시판 → 첫 후기 → 게시판, 선배 없음, 빈 쪽지함을 넣었다. 빈 결과 확인 문구는 실제 데이터의 연구소개에 '프랑스'가 있어 의미 없는 문자열로 바꿨다.
+- 검증: 단위·HTTP 105건 통과(이전 108 − 프로필 6 − 이동 5 + 이동·추가 8). 바꾸기 전후 출력 비교: 검색 24개·카드·별칭 348개·상세 307곳·가이드 1,228개가 같고, 차이는 상세 근거 순서 고정과 과목 근거 발췌문의 공백 1자(빈 영문 과목명 때문에 끼던 공백)뿐. 브라우저 테스트(새 DB, 데스크톱·모바일) 통과, `node --check`, 구조도 검사 통과. 카탈로그 읽기 7.5초(이전과 같음)
+- 다음: 평가 세트(B)로 지금 규칙의 기준선(과목 수, 이름 순 정렬, 주제 없는 연구실 19곳) 재기. 선배 계정 생성 방식 결정. 교정 브랜치 보존 태그와 브랜치 정리
+
 ## 2026-11-07 · 전체 정제 데이터 제품 적용
 - 작업: Codex · sunwoo (구현·검증, 당시 Git 읽기 전용). 커밋·push는 Claude Code
 - 한 일: 사용자 지정 c5b7b6f의 labs·papers·lab_overrides를 그대로 채택. 기존 Catalog 규칙을 쓰는 FullCatalog와 full/legacy 실행 선택을 추가했다. UI·인증·저장은 유지한다.

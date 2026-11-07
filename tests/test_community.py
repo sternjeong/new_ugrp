@@ -72,7 +72,7 @@ class CommunityUnitTests(unittest.TestCase):
             grad_lab = db.execute("SELECT lab_id FROM users WHERE email='grad@postech.example'").fetchone()[0]
             self.assertEqual(db.execute('SELECT COUNT(*) FROM users WHERE dummy=1').fetchone()[0], 3)
         self.assertEqual(counts, [3, 1, 1, 2])
-        self.assertEqual(grad_lab, 'bio')  # 'duplicate' shares the bio homepage
+        self.assertEqual(grad_lab, 'bio')  # 'duplicate' is a reviewed duplicate of bio
 
     def test_existing_database_is_migrated(self):
         path = self.root / 'old.sqlite'

@@ -45,7 +45,7 @@
 - [2026-10-27 논문별 저자 검증](plans/2026-10-27-paper-identity.md) — 1~5단계 구현(`tools/paper_identity.py`, 쌍 19,955개: 확인 13,314·보류 6,610·제외 31). 보류 후보 사람 확인·독립 평가 세트는 남음
 
 ### 설명 자료
-- [system-guide.html](guides/system-guide.html) — 코드 구조, 추천 원리, 크롤링·임베딩·RAG를 붙일 위치를 팀원에게 설명하는 독립 페이지(팀 공유용 초안)
+- [system-guide.html](guides/system-guide.html) — 코드 구조, 추천 원리, 크롤링·임베딩·RAG를 붙일 위치를 팀원에게 설명하는 독립 페이지(팀 공유용 초안). 2026-11-07 이전의 4개 학과 프로필 엔진(`profile_catalog.py`, 삭제됨)을 기준으로 쓰여 코드 설명은 낡았다. 지금 구조는 [DEVELOPMENT.md](DEVELOPMENT.md#추천-방식과-한계)를 본다
 - [data-model.html](guides/data-model.html) — 관심분야 → 연구실 → 과목 → 연구주제 추천에 필요한 데이터 모델 제안. ERD와 관계 의미, 기준 데이터로 채울 수 있는지, 임베딩과 개념의 역할 분담, 개념 체계 정의 기준, 관심 입력 해석, LLM 연구주제 제안 설계, 보완 우선순위, 기존 MVP 추천과의 비교(2026-10-13, 검토 중)
 - [paper-matching.md](guides/paper-matching.md) — 교수에게 논문을 붙이는 방법: 이전 방식의 한계(프로필 단위 신뢰로 다른 사람 논문 415편 위험 등), 정확성 우선 정책·논문별 근거와 보류·ORCID 출처·최소 비용 조회 순서와 적용 결과(2026-10-27)
 

@@ -1,5 +1,5 @@
 > **레거시 데이터 (2026-10-13 이동)**: 4개 학과 범위의 MVP 데이터다. 기준 데이터는 [data/README.md](../../README.md)의 `final_*` 파일로 바뀌었다.
-> 현재 앱(`python3 -m curri`)·도구·테스트는 새 데이터로 옮기기 전까지 이 폴더를 기본 데이터 경로로 읽는다(`--data-dir` 기본값). 파일 내용은 옮기기 전과 같다.
+> **제품에서 쓰지 않음 (2026-11-07)**: 앱은 전체 정제본만 읽는다. 이 폴더를 읽던 프로필 엔진(`curri/profile_catalog.py`), 원문 매칭 로더, 실행 옵션(`--dataset legacy`, `--engine`, `--data-dir`, `--no-demo-data`)과 생성·평가 도구(`tools/build_lab_profiles.py`, `build_course_profiles.py`, `build_community_seed.py`, `eval_goldset.py`)는 삭제했다. 다시 보거나 실행하려면 커밋 `a367649`를 체크아웃한다. 파일 내용은 그대로 보존한다.
 > 아래 본문은 이동 전 `data/README.md` 그대로이며, 본문의 `data/…` 경로는 이제 `data/legacy/mvp-4dept/…`를 뜻한다.
 
 # 3분커리 데이터

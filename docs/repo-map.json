@@ -118,7 +118,7 @@
       "kind": "code"
     },
     "curri/__main__.py": {
-      "desc": "실행 진입점(`python3 -m curri`). 옵션을 읽고 엔진·저장소·커뮤니티를 조립해 서버를 띄워요",
+      "desc": "실행 진입점(`python3 -m curri`). 전체 데이터 카탈로그·저장소·커뮤니티를 조립해 서버를 띄우고, 전체 데이터용이 아닌 DB는 거부해요",
       "kind": "code",
       "layer": "server"
     },
@@ -127,13 +127,8 @@
       "kind": "code",
       "layer": "server"
     },
-    "curri/profile_catalog.py": {
-      "desc": "기본 추천 엔진. 연구실·과목 프로필을 개념 어휘로 연결해 후보·과목·가이드를 만들어요",
-      "kind": "code",
-      "layer": "domain"
-    },
     "curri/catalog.py": {
-      "desc": "이전 원문 매칭 엔진(`--engine rules`)과 공용 함수. 골드셋 비교의 기준선",
+      "desc": "유일한 추천 카탈로그. 전체 정제본(`data/labs.jsonl`, `courses.jsonl`)의 연구소개·연구 분야와 과목 본문을 주제 어휘로 연결해 검색·상세·과목·가이드를 만들어요",
       "kind": "code",
       "layer": "domain"
     },
@@ -143,7 +138,7 @@
       "layer": "domain"
     },
     "curri/community.py": {
-      "desc": "확장 프로필, 연구참여 후기, 선배 목록과 쪽지, 더미 시드 삽입",
+      "desc": "확장 프로필, 연구참여 후기, 선배 목록과 쪽지. 시드 파일이 있는 데이터 폴더에서만 더미를 넣어요(제품 실행에는 없음)",
       "kind": "code",
       "layer": "domain"
     },
@@ -186,7 +181,7 @@
       "kind": "asset"
     },
     "data/": {
-      "desc": "기준 데이터(포스텍 전체 교과목·연구실, 검증 중)와 레거시 MVP 데이터",
+      "desc": "기준 데이터(포스텍 전체 교과목·연구실)와 그 정제본, 보존용 레거시 MVP 데이터",
       "kind": "data"
     },
     "data/README.md": {
@@ -286,15 +281,15 @@
       "layer": "data"
     },
     "data/legacy/": {
-      "desc": "레거시 데이터. 기준 데이터로 대체됐지만 현재 앱이 아직 읽는 자료",
+      "desc": "레거시 데이터. 제품에서 쓰지 않고 기록으로만 보존해요(2026-11-07)",
       "kind": "doc-archive"
     },
     "data/legacy/mvp-4dept/": {
-      "desc": "4개 학과 MVP 데이터. 앱·도구·테스트의 기본 데이터 경로(새 데이터로 옮기기 전까지)",
+      "desc": "4개 학과 MVP 데이터. 2026-11-07부터 제품·도구·테스트가 읽지 않아요. 읽던 코드는 커밋 a367649에 있어요",
       "kind": "data"
     },
     "data/legacy/mvp-4dept/README.md": {
-      "desc": "MVP 데이터 설명(이동 전 data/README.md, 레거시 안내 추가)",
+      "desc": "MVP 데이터 설명(이동 전 data/README.md). 맨 위에 제품 제외(2026-11-07)와 삭제한 코드의 위치를 적었어요",
       "kind": "doc-archive"
     },
     "data/legacy/mvp-4dept/courses.jsonl": {
@@ -338,28 +333,8 @@
       "layer": "data"
     },
     "tools/": {
-      "desc": "데이터 생성·평가 스크립트와 저장소 지도 생성기",
+      "desc": "데이터 정제·검증 스크립트와 저장소 지도 생성기",
       "kind": "tool"
-    },
-    "tools/build_lab_profiles.py": {
-      "desc": "손으로 쓴 초안에서 lab_profiles.jsonl 생성. 모든 인용이 원문에 있는지 대조해요",
-      "kind": "tool",
-      "layer": "support"
-    },
-    "tools/build_course_profiles.py": {
-      "desc": "과목에 개념 태그를 붙여 course_profiles.jsonl 생성",
-      "kind": "tool",
-      "layer": "support"
-    },
-    "tools/build_community_seed.py": {
-      "desc": "더미 커뮤니티 시드 생성(고정 시드, 재실행해도 같은 결과)",
-      "kind": "tool",
-      "layer": "support"
-    },
-    "tools/eval_goldset.py": {
-      "desc": "골드셋으로 두 추천 엔진의 적중률·재현율 비교",
-      "kind": "tool",
-      "layer": "support"
     },
     "tools/build_curation_queue.py": {
       "desc": "final_labs.jsonl과 OpenAlex로 검증 대기열(queue.json)과 검증 페이지 HTML을 만들어요",
@@ -438,12 +413,7 @@
       "kind": "test"
     },
     "tests/test_catalog.py": {
-      "desc": "원문 매칭 엔진: 관심 확장, 제외 자료, 공동 홈페이지, 가이드",
-      "kind": "test",
-      "layer": "support"
-    },
-    "tests/test_profile_catalog.py": {
-      "desc": "프로필 엔진: 실제 데이터로 대표 관심 검색과 과목 연결(courses.jsonl 없으면 건너뜀)",
+      "desc": "카탈로그: 관심 확장, 제외·중복 기록, 근거 범위, 개인정보 가림, 교정 스냅샷 해시, 실제 307곳 전체, 홈 화면 숫자",
       "kind": "test",
       "layer": "support"
     },
@@ -453,7 +423,7 @@
       "layer": "support"
     },
     "tests/test_http.py": {
-      "desc": "HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공",
+      "desc": "HTTP API: 세션·탐색·로그인 경계, 정적 파일과 글꼴 제공, 실제 데이터 전체 흐름",
       "kind": "test",
       "layer": "support"
     },
@@ -493,7 +463,7 @@
       "layer": "support"
     },
     "tests/browser.cjs": {
-      "desc": "데스크톱·모바일 전체 흐름 브라우저 테스트. 새 DB 서버가 필요해요",
+      "desc": "전체 데이터 데스크톱·모바일 브라우저 테스트(흐름·로그인·저장·후기·빈 상태). 새 DB 서버가 필요해요",
       "kind": "test",
       "layer": "support"
     },
@@ -666,22 +636,6 @@
       "kind": "doc-plan",
       "desc": "논문별 저자 검증: 정확성 우선 정책의 구현 순서·근거 계약·회귀 사례·비용과 2026-10-27 결과(1~5단계 완료, 사람 확인·평가 세트 남음)"
     },
-    "curri/full_catalog.py": {
-      "kind": "code",
-      "desc": "전체 정제본을 기존 검색·상세·과목·가이드 계약에 투영하는 어댑터"
-    },
-    "tests/test_full_catalog.py": {
-      "kind": "test",
-      "desc": "교정 스냅샷 해시·전체 카탈로그·제외·별칭·근거 검사"
-    },
-    "tests/test_full_runtime.py": {
-      "kind": "test",
-      "desc": "전체 데이터 실행 옵션·DB 격리·HTTP 흐름 회귀"
-    },
-    "tests/browser_full.cjs": {
-      "kind": "test",
-      "desc": "전체 데이터 데스크톱·모바일 브라우저 시나리오"
-    },
     "docs/reviews/": {
       "kind": "doc-ref",
       "desc": "구현 및 데이터 적용 검토 기록"
@@ -689,6 +643,11 @@
     "docs/reviews/2026-11-07-campus-data-application.md": {
       "kind": "doc-ref",
       "desc": "전체 데이터 적용 출처·검증·제약 기록"
+    },
+    "tests/test_main.py": {
+      "kind": "test",
+      "layer": "support",
+      "desc": "실행 옵션: 기본 DB, 없앤 옵션 거부, 4개 학과·표시 없는 DB 거부와 보존"
     }
   }
 }

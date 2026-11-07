@@ -1,4 +1,7 @@
-"""Source-backed, deterministic retrieval. No claims of model-based personalization."""
+"""Source-backed, deterministic retrieval over the curated campus data. No claims of model-based personalization.
+
+Papers and identity ledgers are intentionally not retrieval inputs (docs/PRODUCT_PLAN.md, 2026-11-07).
+"""
 import json
 from functools import lru_cache
 import re
@@ -45,11 +48,6 @@ def topics_for(text):
     return {key for key, (_, _, terms) in TOPICS.items() if any(matches(text, term) for term in terms)}
 
 
-def homepage(url):
-    parsed = urlsplit(url)
-    return (parsed.netloc.lower().removeprefix('www.') + parsed.path.rstrip('/')).lower()
-
-
 def safe_urls(values):
     return list(dict.fromkeys(v for v in values if isinstance(v, str) and urlsplit(v).scheme in ('http', 'https') and urlsplit(v).netloc))
 
@@ -73,80 +71,72 @@ def research_text(text):
     return re.split(r'(?im)^\s*#*\s*(?:teaching|publications|selected publications|journal publications|address:|contact us|copyright.*|personal information policy.*)\s*$', text, maxsplit=1)[0]
 
 
-def load_rows(root):
-    root = Path(root)
-    try:
-        labs = [json.loads(line) for line in (root / 'labs.jsonl').read_text().splitlines() if line.strip()]
-        courses = [json.loads(line) for line in (root / 'courses.jsonl').read_text().splitlines() if line.strip()]
-    except FileNotFoundError as exc:
-        raise RuntimeError(f'{root}에 labs.jsonl과 courses.jsonl이 필요합니다. data/README.md를 확인하세요.') from exc
-    return labs, courses
+def public_text(value):
+    text = research_text(value or '')
+    text = re.sub(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', '[이메일 가림]', text)
+    return re.sub(r'(?<!\d)(?:\+82[- .]?)?0?\d{1,3}[- .]\d{3,4}[- .]\d{4}(?!\d)', '[전화번호 가림]', text)
 
 
-def group_collected(rows):
-    """Group professor-level records that share a homepage into one candidate unit."""
-    labs, aliases, groups = {}, {}, {}
-    for row in rows:
-        if row.get('data_status') != 'collected':
-            continue
-        group = homepage(row['lab_url'])
-        # Both snapshots identify the Machine Learning Lab @ POSTECH.
-        if group in ('ml.postech.ac.kr', 'ml-postech.github.io'):
-            group = 'ml.postech.ac.kr'
-        if group in groups:
-            canonical = groups[group]
-            labs[canonical]['members'].append(row)
-            aliases[row['record_id']] = canonical
-        else:
-            canonical = row['record_id']
-            groups[group] = canonical
-            aliases[canonical] = canonical
-            labs[canonical] = {'members': [row]}
-    return labs, aliases
+def records(root, name, key):
+    rows = [json.loads(line) for line in (Path(root) / name).read_text().splitlines() if line.strip()]
+    ids = [r.get(key) for r in rows]
+    if any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError(f'{name}: missing or duplicate {key}')
+    if any(type(r.get('recommendable')) is not bool for r in rows):
+        raise ValueError(f'{name}: invalid recommendable')
+    return rows
 
 
 class Catalog:
-    def __init__(self, data_dir):
-        rows, self.courses = load_rows(data_dir)
-        self.labs, self.aliases = group_collected(rows)
-        self._prepare()
+    """Recommendable records of `labs.jsonl` and `courses.jsonl` (data/README.md 3.6, 4.11), linked through TOPICS."""
 
-    def _prepare(self):
+    def __init__(self, data_dir):
+        rows = records(data_dir, 'labs.jsonl', 'id')
+        self.labs, self.aliases = {}, {}
+        for r in rows:
+            if not r['recommendable']:
+                continue
+            professor, lab, intro = r.get('professor') or {}, r.get('lab') or {}, r.get('intro') or {}
+            areas = '\n'.join(public_text(a.get('name')) for a in r.get('research_areas', []) if a.get('kind') == 'area')
+            self.labs[r['id']] = {
+                'professor': professor.get('name_ko') or professor.get('name_en') or lab.get('name') or '교수 미확인 연구실',
+                'department': ' · '.join(professor.get('departments') or []),
+                'url': lab.get('url') or '',
+                # What the lab says it researches. Papers, reviewer metadata and course instructors are not evidence.
+                'sources': [('research_intro', research_text(public_text(intro.get('text'))), [intro.get('source_url')]),
+                            ('research_areas', research_text(areas), [intro.get('source_url') or lab.get('url')])]}
+            self.aliases[r['id']] = r['id']
+        # Records sharing a homepage stay separate; only a reviewed duplicate points at another record.
+        for r in rows:
+            exclusion = r.get('exclusion') or {}
+            if not r['recommendable'] and exclusion.get('kind') == 'duplicate':
+                if exclusion.get('of') not in self.labs:
+                    raise ValueError(f"{r['id']}: invalid duplicate target")
+                self.aliases[r['id']] = exclusion['of']
+        self.courses = [{'id': c['code'], 'name': public_text(c.get('title')), 'description': public_text(c.get('description')),
+                         'lecture_plan': public_text(c.get('lecture_plan'))}
+                        for c in records(data_dir, 'courses.jsonl', 'code') if c['recommendable']]
         for item in self.labs.values():
             item['topics'] = {}
-            for member in item['members']:
-                available = member.get('sections', {})
-                kinds = ('research_intro', 'unclassified') if any(available.get(k, {}).get('text') for k in ('research_intro', 'unclassified')) else ('publications',)
-                for kind in kinds:
-                    section = member.get('sections', {}).get(kind)
-                    if not section:
-                        continue
-                    text = section.get('text', '')
-                    # Do not use teaching catalogues or historical paper lists as current research descriptions.
-                    if kind != 'publications':
-                        text = research_text(text)
-                    for key in topics_for(text):
-                        if key not in item['topics']:
-                            item['topics'][key] = {'topic': key, 'label': TOPICS[key][0], 'text': excerpt(text, TOPICS[key][2]), 'urls': safe_urls(section.get('source_urls', [])), 'section': kind}
+            for kind, text, urls in item['sources']:
+                found = topics_for(text)
+                for key in TOPICS:  # vocabulary order, so the evidence list is the same on every start
+                    if key in found and key not in item['topics']:
+                        item['topics'][key] = {'topic': key, 'label': TOPICS[key][0], 'text': excerpt(text, TOPICS[key][2]), 'urls': safe_urls(urls), 'section': kind}
         self.course_topics = {}
-        self.course_map = {}
         for c in self.courses:
-            cid = c['record_id']
-            self.course_map[cid] = c
-            title = c.get('course_name_kr', '') + ' ' + c.get('course_name_en', '')
-            body = ' '.join(c.get(k, '') or '' for k in ('description', 'objectives'))
-            title_topics = topics_for(title)
-            self.course_topics[cid] = title_topics | {k for k, (_, _, terms) in TOPICS.items() if sum(bool(pattern(t).search(body)) for t in terms) >= 2}
+            body = c['description'] + ' ' + c['lecture_plan']
+            self.course_topics[c['id']] = topics_for(c['name']) | {k for k, (_, _, terms) in TOPICS.items() if sum(bool(pattern(t).search(body)) for t in terms) >= 2}
         self._details = {}
 
     def resolve(self, lab_id):
         return self.aliases[lab_id]
 
     def card(self, lab_id):
-        canonical = self.resolve(lab_id)
-        item = self.labs[canonical]
-        members = item['members']
-        return {'id': canonical, 'professors': [r['professor_name'] for r in members], 'department': members[0]['department'], 'url': next(iter(safe_urls([members[0]['lab_url']])), ''), 'topics': [{'id': key, 'label': TOPICS[key][0], 'role': TOPICS[key][1]} for key in TOPICS if key in item['topics']], 'quality_flags': list(dict.fromkeys(flag for r in members for flag in r.get('quality_flags', []))), 'review_notes': [note.get('reason', '') for r in members for note in r.get('review_notes', [])]}
+        lid = self.resolve(lab_id)
+        lab = self.labs[lid]
+        # The UI still reads quality_flags; curated records carry no crawler flags or review notes.
+        return {'id': lid, 'professors': [lab['professor']], 'department': lab['department'], 'url': next(iter(safe_urls([lab['url']])), ''), 'topics': [{'id': key, 'label': TOPICS[key][0], 'role': TOPICS[key][1]} for key in TOPICS if key in lab['topics']], 'quality_flags': [], 'review_notes': []}
 
     def search(self, interests):
         interests = interests.strip()
@@ -157,22 +147,18 @@ class Catalog:
             wanted.add('energy')
         # A named course can supply topic context without claiming it was taken.
         for c in self.courses:
-            name = c.get('course_name_kr', '')
-            if len(name) >= 3 and name in interests:
-                wanted |= self.course_topics[c['record_id']]
+            if len(c['name']) >= 3 and c['name'] in interests:
+                wanted |= self.course_topics[c['id']]
         literals = [w.lower() for w in re.findall(r'[A-Za-z]{3,}|[가-힣]{2,}', interests) if w not in {'관심', '관심이', '있어요', '싶어요', '연구', '공부', '하고', '분야', '대한'}]
         results = []
-        for lid, item in self.labs.items():
-            found = [key for key in TOPICS if key in wanted and key in item['topics']]
-            evidence = [item['topics'][key] for key in found]
+        for lid, lab in self.labs.items():
+            found = [key for key in TOPICS if key in wanted and key in lab['topics']]
+            evidence = [lab['topics'][key] for key in found]
             if not wanted and literals:
-                for member in item['members']:
-                    for kind in ('research_intro', 'unclassified'):
-                        section = member.get('sections', {}).get(kind, {})
-                        text = research_text(section.get('text', ''))
-                        matched = [w for w in literals if matches(text, w)]
-                        if matched:
-                            evidence.append({'topic': None, 'label': ', '.join(matched), 'text': excerpt(text, matched), 'urls': safe_urls(section.get('source_urls', [])), 'section': kind})
+                for kind, text, urls in lab['sources']:
+                    matched = [w for w in literals if matches(text, w)]
+                    if matched:
+                        evidence.append({'topic': None, 'label': ', '.join(matched), 'text': excerpt(text, matched), 'urls': safe_urls(urls), 'section': kind})
             if not evidence:
                 continue
             card = self.card(lid)
@@ -189,19 +175,18 @@ class Catalog:
         lid = self.resolve(lab_id)
         if lid in self._details:
             return self._details[lid]
-        item = self.labs[lid]
+        topics = self.labs[lid]['topics']
         courses = []
         for c in self.courses:
-            shared = [key for key in TOPICS if key in self.course_topics[c['record_id']] and key in item['topics']]
+            shared = [key for key in TOPICS if key in self.course_topics[c['id']] and key in topics]
             if not shared:
                 continue
-            title = c.get('course_name_kr', '') + ' ' + c.get('course_name_en', '')
-            text = ' '.join(c.get(k, '') or '' for k in ('description', 'objectives', 'course_plan'))
-            courses.append({'id': c['record_id'], 'code': c['course_code'], 'name': c.get('course_name_kr') or c.get('course_name_en'), 'description': c.get('description') or c.get('objectives') or '', 'topics': shared, 'reason': ' · '.join(TOPICS[k][0] for k in shared) + ' 지식을 연결해볼 수 있습니다.', 'evidence': excerpt(title + '\n' + text, [term for key in shared for term in TOPICS[key][2]]), 'quality_flags': c.get('quality_flags', []), '_rank': len(set(shared) & topics_for(title))})
+            body = c['description'] + ' ' + c['lecture_plan']
+            courses.append({'id': c['id'], 'code': c['id'], 'name': c['name'], 'description': c['description'] or c['lecture_plan'], 'topics': shared, 'reason': ' · '.join(TOPICS[k][0] for k in shared) + ' 지식을 연결해볼 수 있습니다.', 'evidence': excerpt(c['name'] + '\n' + body, [term for key in shared for term in TOPICS[key][2]]), 'quality_flags': [], '_rank': len(set(shared) & topics_for(c['name']))})
         courses.sort(key=lambda c: (-c['_rank'], -len(c['topics']), c['code']))
         for c in courses:
             del c['_rank']
-        result = {**self.card(lid), 'evidence': list(item['topics'].values()), 'courses': courses, 'notice': '내용상의 주제 연결을 제안합니다. 공식 선수과목이나 현재 모집 조건은 아닙니다.'}
+        result = {**self.card(lid), 'evidence': list(topics.values()), 'courses': courses, 'notice': '내용상의 주제 연결을 제안합니다. 공식 선수과목이나 현재 모집 조건은 아닙니다.'}
         self._details[lid] = result
         return result
 

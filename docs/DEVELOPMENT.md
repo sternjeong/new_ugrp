@@ -16,9 +16,11 @@ python3 -m curri --host 0.0.0.0 --port 8000
 
 HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 로컬 프로토타입 검증용이며 인터넷 운영 배포용 서버가 아니다.
 
-기본 `--dataset full`은 `data/labs.jsonl`, `data/courses.jsonl`을 읽으며 `.local/curri-full.sqlite`를 사용한다. 연구실 307곳과 과목 1,151개가 추천 대상이다. `FullCatalog`는 기존 `Catalog`의 키워드·근거·과목·가이드 형식을 재사용한다. 논문·담당교수·학과 일치는 과목 연결 근거로 사용하지 않는다. 공동 URL은 병합하지 않고 명시적 duplicate 별칭만 해소한다.
+앱은 전체 정제본 `data/labs.jsonl`, `data/courses.jsonl`만 읽는다. 연구실 307곳과 과목 1,151개가 추천 대상이다. 옵션은 `--host`, `--port`, `--db`, `--secure-cookie` 네 개다.
 
-`python3 -m curri --dataset legacy`는 기존 4개 학과 프로필 엔진과 `.local/curri.sqlite`를 사용한다. `--engine rules` 및 `--data-dir`은 legacy에서만 지원한다. `--db`로 별도 시험 DB를 지정할 수 있다. 기존 DB는 legacy로 간주하고, 새 DB에는 데이터셋 표시를 기록하여 서로 다른 데이터셋의 DB를 재사용하지 못하게 한다. 기존 사용자 데이터의 이전·삭제는 하지 않는다.
+DB 기본값은 `.local/curri-full.sqlite`이고 `--db`로 바꾼다. 앱이 만든 DB에는 `catalog_dataset` 표시(`full`)를 남긴다. 표시가 없는 DB(2026-11-07 이전 4개 학과 앱의 DB, 예: `.local/curri.sqlite`, `.local/share.sqlite`)는 연구실·과목 id가 달라서 열지 않고 시작을 멈춘다. 이런 DB는 지우거나 옮기지 않고 그대로 둔다.
+
+4개 학과 실행 모드(`--dataset legacy`, `--engine`, `--data-dir`, `--no-demo-data`)와 프로필 엔진은 2026-11-07에 없앴다. 다시 보려면 커밋 `a367649`를 체크아웃한다.
 
 전체 정제본은 `c5b7b6f`의 교정 스냅샷을 채택했다. 현행 논문 identity 도구와 교정 브랜치 생성기를 통합하지 않았으므로 **기존 선정기로 제품 입력을 재생성하지 않는다**. 출처·해시는 [데이터 README](../data/README.md), 검증은 [전체 데이터 적용 결과](reviews/2026-11-07-campus-data-application.md)를 본다.
 
@@ -38,26 +40,23 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 
 계획과 결정 사항: [커뮤니티 확장 계획](plans/2026-10-01-community.md). 구현은 `curri/community.py`.
 
-- **확장 프로필**: 회원가입 시 이름(실명)·별명(화면 표시명, 중복 불가)·이메일·학교·관심 분야(개념 태그 1개 이상 또는 직접 입력)를 받는다. 학과·복수전공·학년·연구참여 목표·희망 시기·한 줄 소개·자기소개는 선택이며 상단의 별명 버튼 → `내 프로필`에서 수정한다. 프로필 이전에 만든 계정은 필수 항목을 채워야 후기·쪽지를 쓸 수 있다.
+- **확장 프로필**: 회원가입 시 이름(실명)·별명(화면 표시명, 중복 불가)·이메일·학교·관심 분야(직접 입력. 개념 태그는 4개 학과 데이터에만 있었고 전체 데이터에는 없어 화면에서 숨긴다)를 받는다. 학과·복수전공·학년·연구참여 목표·희망 시기·한 줄 소개·자기소개는 선택이며 상단의 별명 버튼 → `내 프로필`에서 수정한다. 프로필 이전에 만든 계정은 필수 항목을 채워야 후기·쪽지를 쓸 수 있다.
 - **연구참여 후기**: 로그인 + 필수 프로필 + '연구참여를 마쳤어요' 자기 신고로 작성한다. 4개 항목 1~5점과 서술형. 연구실당 1개(수정·삭제 가능). 연구실 상세 하단과 상단 메뉴 `연구참여 후기` 게시판에서 본다. 후기에는 별명·학과·학년만 보인다.
 - **대학원생 선배 연락**: 연구실 상세에 정보 공개에 동의한(`contact_consent`) 선배의 이름·과정·연구 분야를 보여주고, 이메일은 로그인 사용자에게만 보인다. 학부생은 웹 안의 쪽지를 보내고, 선배는 `쪽지함`에서 보낸 학생의 프로필(실명·이메일 포함)과 함께 읽고 답장한다. 실제 이메일은 발송하지 않는다. 하루 30건 제한.
-- **더미 데이터**: `data/legacy/mvp-4dept/community_seed.json`(`tools/build_community_seed.py`로 생성)의 가상 선배 30명, 학부생 18명, 후기 49개(18개 연구실), 데모 대화 3개를 서버 시작 시 멱등 삽입한다. 화면에는 구분 표시가 없지만 파일과 DB 행에 `dummy` 표시가 있다. 이메일은 수신 불가 도메인 `@postech.example`. 넣지 않으려면 `--no-demo-data`.
-- **데모 계정**: 모든 더미 계정의 비밀번호는 `curri-demo-2026`이다. 예) 선배 `minji.kwon@postech.example`(곽수하 연구실), 데모 대화가 있는 선배 `wonna.jung@postech.example`(박부견 연구실).
+- **더미 데이터**: 지금 앱에는 없다. 시연용 더미(가상 선배 30명, 학부생 18명, 후기 49개, 데모 대화 3개, `dummy` 표시)는 4개 학과 연구실 id로 만든 `data/legacy/mvp-4dept/community_seed.json`에만 있고, 그 데이터와 함께 제품에서 뺐다. 선배 계정은 이 시드로만 만들어지므로, 실제 선배 모집 방식이 정해지기 전까지 연구실 상세의 선배 목록은 비어 있다. `Community`는 데이터 폴더에 `community_seed.json`이 있을 때만 시드를 넣는 기능을 그대로 갖고 있다(테스트가 사용).
 
 ## 추천 방식과 한계
 
-기본 엔진은 `curri/profile_catalog.py`의 `ProfileCatalog`다. 외부 LLM·임베딩 호출 없이, 사람이 검토하는 **구조화 프로필**을 공유 개념 어휘로 연결하는 규칙 기반 구현이다. 이전 엔진(`curri/catalog.py`, 원문 키워드 매칭)은 `--engine rules`로 남겨 두었고 골드셋 비교의 기준선이다.
+`curri/catalog.py`의 `Catalog` 하나가 추천을 맡는다. 외부 LLM·임베딩 호출 없이, 정해 둔 주제 어휘(`TOPICS`, 한·영 키워드 20개 주제)로 연구실 자료와 과목 본문을 잇는 결정적 규칙이다. 2026-11-07 전에 쓰던 프로필 엔진(`ProfileCatalog`)과 4개 학과 로더는 없앴다.
 
-입력 데이터는 `data/legacy/mvp-4dept/concepts.json`(개념 70개), `lab_profiles.jsonl`(연구실 58곳의 주제·역할·근거 인용), `course_profiles.jsonl`(과목 419건의 개념 태그)이다. 모두 `data/legacy/mvp-4dept/`에 있다. 만드는 방법과 검토 상태는 [MVP 데이터 설명](../data/legacy/mvp-4dept/README.md)에 있다.
+- **연구실 근거**: 추천 가능한 기록(`recommendable`)의 연구소개 `intro.text`와 `research_areas` 중 `kind=area`인 이름만 쓴다. 논문, 검토자 메모, 과목 담당교수는 근거가 아니다. 이메일·전화번호는 가리고, 연락처·학생 명단 페이지 문구는 버린다(`research_text`).
+- **같은 연구실**: 홈페이지가 같아도 교수별 기록을 합치지 않는다. 사람이 `exclusion.kind = duplicate`로 표시한 기록만 대상 기록의 별칭이 된다.
+- **관심 해석**: 관심 문장에서 주제 키워드를 찾는다. 과목명이 들어 있으면 그 과목의 주제를 더한다. 주제가 하나도 안 잡히면 연구소개·연구 분야에서 낱말을 그대로 찾는다.
+- **정렬**: 겹친 주제 수가 많은 순, 같으면 교수 이름 순이다. 주제 하나짜리 관심(예: '양자')은 그 주제를 가진 연구실 전체가 이름 순으로 나온다.
+- **과목 연결**: 과목 제목에 주제 키워드가 있거나, 설명·강의계획에 같은 주제 키워드가 두 개 이상 있으면 과목에 그 주제를 붙인다. 연구실 주제와 하나라도 겹치는 추천 가능 과목을 모두 보여 준다(2026-11-07 기준 연구실당 중앙값 222개).
+- **가이드**: 연구실 주제 상위 3개로 '현재 시도'와 '추가 준비 후' 두 갈래를 정해진 틀로 만든다. 주제가 없으면 근거 부족으로 표시한다.
 
-- **관심 해석**: 관심 문장에서 개념 키워드(`keywords` + 검색 전용 `query_keywords`)를 찾는다. 과목명이 들어 있으면 그 과목의 제목 수준 개념을 더한다. 개념이 하나도 안 잡히면 프로필 요약·라벨·인용에 대한 낱말 검색으로 후퇴한다.
-- **연구실 점수**: 일치한 주요 주제마다 1점(AI·기계학습 같은 일반 개념은 0.7), 서로 다른 주제가 여럿이면 가산한다. 근거 등급(연구 소개 1.0, 논문 목록 0.8, 구성원 관심사·연구실명 0.5)과 자료 상태(제목 수준 0.7, 본문 없음 0)를 곱한다. AI·기계학습이 `method` 역할인 연구실에서는 이 주제만으로 후보가 되지 않는다(검토자 규칙).
-- **과목 연결**: 연구실의 **핵심** 주제(`scope: core`)와 과목 태그가 겹칠 때만 연결한다. 응용 주제(`scope: application`, 예: 기계학습 연구실의 신약 발굴)는 관심 검색에는 쓰지만 과목을 끌어오지 않는다. 한국어 키워드는 부분 문자열 매칭이라 '분자'가 '고분자'에 걸리는 식의 오탐이 생기므로 짧고 일반적인 낱말은 어휘에서 빼거나 약한 키워드로 둔다. 프로필이 넓은 연구실(주요 개념 4개 이상)에서는 과목명에 개념이 있거나 개념이 둘 이상 겹쳐야 한다. 연구실당 과목 수 중앙값은 13개다.
-- **가이드**: 이전과 같은 두 갈래 구조이며 주제 라벨과 근거 인용을 프로필에서 가져온다.
-
-골드셋 25문장(`data/legacy/mvp-4dept/goldset.jsonl`, 초안)에 대한 `tools/eval_goldset.py` 결과는 상위 5개 적중률 0.28→0.81, 재현율 0.55→0.91이다(2026-09-16). 골드셋과 프로필은 검토 전 초안이므로 이 수치는 방향 확인용이다.
-
-한계는 다음과 같다. 프로필과 골드셋 대부분은 AI(Claude) 작성 초안이며 9곳만 사람이 판정했다. 어휘 밖 표현은 놓친다. 논문 제목만으로 추정한 연구실 12곳, 자료가 제목 수준인 5곳, 본문이 없는 2곳은 재수집이 필요하다. 가이드는 여전히 공개 자료 탐색·재현 제안이지 실제 진행 중인 프로젝트가 아니다.
+한계는 다음과 같다. 주제 어휘가 컴퓨터·전자 쪽에 치우쳐 있어 주제가 하나도 없는 연구실이 19곳(수학과 6, 인문사회학부 4 등)이고, 어떤 연구실에도 연결되지 않는 과목이 441개다. 연구실당 과목이 너무 많고 순위가 사실상 이름 순이다. 한국어 키워드는 부분 문자열로 찾아 오탐이 생긴다(예: '분자'가 '고분자'에 걸림). 학생 대상 품질 평가는 아직 없다. 개선은 사용자가 주도하는 새 추천 설계(STATUS의 M·B)에서 다룬다.
 
 ## 인증·저장
 
@@ -85,7 +84,7 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 | `POST /api/register` | `{email, password, account}` 필수 프로필과 함께 계정 생성 및 익명 탐색 승계 |
 | `POST /api/login` | `{email, password}` 로그인 및 익명 탐색 승계 |
 | `POST /api/logout` | 현재 세션 종료 및 새 익명 세션 발급 |
-| `GET /api/concepts` | 관심 분야 태그 후보 |
+| `GET /api/concepts` | 관심 분야 태그 후보(전체 데이터에는 개념 어휘가 없어 빈 목록) |
 | `POST /api/account` | 내 프로필 수정 |
 | `GET /api/community?lab_id=` | 연구실 후기 요약·목록, 선배 목록(이메일은 로그인 시) |
 | `GET /api/reviews` | 전체 후기 게시판 |
@@ -100,19 +99,18 @@ HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 �
 ```bash
 python3 -m unittest discover -s tests -v
 node --check curri/static/app.js
-python3 tools/eval_goldset.py
 ```
 
-프로필 엔진 테스트(`tests/test_profile_catalog.py`)는 실제 데이터를 쓰므로 `data/legacy/mvp-4dept/courses.jsonl`이 없으면 건너뛴다. 프로필을 고치면 `python3 tools/build_lab_profiles.py`로 인용을 다시 대조한다.
+`tests/test_catalog.py`와 `tests/test_http.py`의 일부는 실제 `data/labs.jsonl`·`courses.jsonl`로 307곳 전체의 상세·가이드와 전체 흐름을 확인하고, 교정 스냅샷 해시와 홈 화면의 연구실·과목 수가 데이터와 같은지도 본다.
 
 `node --check`는 문법만 확인한다. 브라우저 전역 이름(`top`, `name`, `parent` 등)과 충돌하는 전역 함수 선언처럼 Node에서는 통과하고 브라우저에서만 실패하는 문제는 잡지 못하므로, 화면 코드를 바꾸면 아래 브라우저 검증을 함께 실행한다.
 
-실제 HTTP 서버 테스트는 로컬 소켓 실행 권한이 필요하다. 단위·HTTP 테스트는 임시 DB와 작은 명시적 데이터를 사용하며 사용자 DB를 변경하지 않는다.
+실제 HTTP 서버 테스트는 로컬 소켓 실행 권한이 필요하다. 단위·HTTP 테스트는 임시 DB와 작은 명시적 데이터(또는 읽기만 하는 실제 정제본)를 사용하며 사용자 DB를 변경하지 않는다.
 
 선택적 브라우저 검증은 Node.js와 Playwright가 필요하다. 테스트 계정을 만들기 때문에 별도 DB로 앱을 실행한다.
 
 ```bash
-python3 -m curri --dataset legacy --port 8001 --db /tmp/curri-browser-test.sqlite
+python3 -m curri --port 8001 --db /tmp/curri-browser-test.sqlite   # 매번 새 DB 경로
 # 별도 터미널: Playwright가 설치된 환경에서 실행
 CURRI_URL=http://127.0.0.1:8001 node tests/browser.cjs
 ```
@@ -131,14 +129,14 @@ mkdir -p /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwri
 CURRI_URL=http://127.0.0.1:8001 PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright node tests/browser.cjs
 ```
 
-후기 개수를 단언하므로 실행할 때마다 새 DB를 쓴다. 브라우저 스크립트는 데스크톱·모바일 흐름, 저장·새로고침, 로그인 전환과 입력 경합을 검증하고 `/tmp/curri-screenshots/`에 화면을 저장한다.
+빈 후기 게시판에서 시작한다고 단언하므로 실행할 때마다 새 DB를 쓴다. 브라우저 스크립트는 데스크톱·모바일 흐름, 저장·새로고침, 로그인 전환과 입력 경합, 후기 작성과 빈 상태(게시판·선배·쪽지함·검색 결과), 1440·390 폭의 핵심 흐름을 검증하고 `/tmp/curri-screenshots/`(`CURRI_SCREENSHOTS`로 변경)에 화면을 저장한다. 선배 쪽지·답장은 선배 계정이 더미 시드로만 생기므로 `tests/test_community.py`가 검증한다.
 
 ## 팀 공유 (Codespaces)
 
 Codespaces에서 팀원에게 링크로 시연할 때는 공유용 DB를 따로 쓴다.
 
 ```bash
-python3 -m curri --host 0.0.0.0 --port 8000 --secure-cookie --db .local/share.sqlite
+python3 -m curri --host 0.0.0.0 --port 8000 --secure-cookie --db .local/share-full.sqlite
 gh codespace ports visibility 8000:public -c $CODESPACE_NAME
 ```
 
@@ -146,9 +144,9 @@ gh codespace ports visibility 8000:public -c $CODESPACE_NAME
 
 서버를 다시 띄울 때 `pkill -f "curri --port N"`처럼 명령줄 전체로 찾으면 실행 중인 셸까지 함께 종료될 수 있다. `ps`로 PID를 확인한 뒤 `kill <PID>`로 끈다.
 
-## 프로필 검토
+## 프로필 검토 (4개 학과 MVP, 2026-11-07 종료)
 
-연구실 프로필 판정의 **기준 자료는 `data/legacy/mvp-4dept/profile_reviews.json`** 이다. `tools/build_lab_profiles.py`가 이 파일을 읽어 `lab_profiles.jsonl`의 검토 상태에 반영한다.
+연구실 프로필 판정의 기준 자료는 `data/legacy/mvp-4dept/profile_reviews.json`이다. 이 판정을 `lab_profiles.jsonl`에 반영하던 `tools/build_lab_profiles.py`와 프로필 엔진은 삭제했다(커밋 `a367649`에서 볼 수 있다). 아래는 기록으로 남긴다.
 
 판정을 입력할 때는 외부 검토 페이지를 썼다: https://claude.ai/artifact/FuBiPCfHXfUgPARhivuY8b (조직 내부 공유). 이 페이지는 claude.ai 계정으로만 열린다. 판정 결과는 반드시 `data/legacy/mvp-4dept/profile_reviews.json`에 옮겨 커밋한다. 그래야 다른 도구와 사람도 같은 결과를 쓴다. 페이지를 쓸 수 없으면 JSON 파일을 직접 고쳐도 된다.
 
@@ -273,15 +271,4 @@ OpenAlex는 키가 없으면 같은 IP 대역이 함께 쓰는 작은 공용 일
 
 ## 다음 개발의 초점
 
-우선순위와 완료 기준은 [개발 현황의 다음 할 일](STATUS.md#다음-할-일)을 따른다. 검색·가이드를 교체할 때는 `ProfileCatalog`의 인터페이스를 유지하고 `tools/eval_goldset.py`로 전후를 비교한다.
-
-### 전체 데이터 브라우저 시험
-
-새 DB 경로를 사용한다. `tests/browser.cjs`는 레거시 더미 커뮤니티 회귀로 유지한다.
-
-```bash
-python3 -m curri --dataset full --port 8002 --db /tmp/curri-full-browser-new.sqlite --no-demo-data
-CURRI_URL=http://127.0.0.1:8002 PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tests/browser_full.cjs
-```
-
-`PLAYWRIGHT_MODULE`에는 설치된 모듈의 절대 경로를 지정한다. 전체 모드는 레거시 관심 태그·커뮤니티 더미를 가져오지 않으며 기존 관심 직접 입력을 지원한다.
+우선순위와 완료 기준은 [개발 현황의 다음 할 일](STATUS.md#다음-할-일)을 따른다. 검색·가이드를 바꿀 때는 서버와 화면이 쓰는 `Catalog`의 인터페이스(`resolve`, `card`, `search`, `detail`, `guide`, `labs`, `courses`)와 응답 형식을 유지한다. 전후 비교 도구는 새 평가 세트(B)와 함께 만든다. 4개 학과 골드셋 평가(`tools/eval_goldset.py`)는 프로필 엔진과 함께 없앴다.
