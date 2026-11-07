@@ -665,6 +665,30 @@
     "docs/plans/2026-10-27-paper-identity.md": {
       "kind": "doc-plan",
       "desc": "논문별 저자 검증: 정확성 우선 정책의 구현 순서·근거 계약·회귀 사례·비용과 2026-10-27 결과(1~5단계 완료, 사람 확인·평가 세트 남음)"
+    },
+    "curri/full_catalog.py": {
+      "kind": "code",
+      "desc": "전체 정제본을 기존 검색·상세·과목·가이드 계약에 투영하는 어댑터"
+    },
+    "tests/test_full_catalog.py": {
+      "kind": "test",
+      "desc": "교정 스냅샷 해시·전체 카탈로그·제외·별칭·근거 검사"
+    },
+    "tests/test_full_runtime.py": {
+      "kind": "test",
+      "desc": "전체 데이터 실행 옵션·DB 격리·HTTP 흐름 회귀"
+    },
+    "tests/browser_full.cjs": {
+      "kind": "test",
+      "desc": "전체 데이터 데스크톱·모바일 브라우저 시나리오"
+    },
+    "docs/reviews/": {
+      "kind": "doc-ref",
+      "desc": "구현 및 데이터 적용 검토 기록"
+    },
+    "docs/reviews/2026-11-07-campus-data-application.md": {
+      "kind": "doc-ref",
+      "desc": "전체 데이터 적용 출처·검증·제약 기록"
     }
   }
 }

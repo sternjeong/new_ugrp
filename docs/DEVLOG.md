@@ -18,6 +18,14 @@
 
 <!-- 새 항목은 이 줄 아래 -->
 
+## 2026-11-07 · 전체 정제 데이터 제품 적용
+- 작업: Codex · sunwoo (구현·검증, 당시 Git 읽기 전용). 커밋·push는 Claude Code
+- 한 일: 사용자 지정 c5b7b6f의 labs·papers·lab_overrides를 그대로 채택. 기존 Catalog 규칙을 쓰는 FullCatalog와 full/legacy 실행 선택을 추가했다. UI·인증·저장은 유지한다.
+- 구조 변경: curri/full_catalog.py, tests/test_full_catalog.py, tests/test_full_runtime.py, tests/browser_full.cjs, docs/reviews/2026-11-07-campus-data-application.md 추가.
+- 결정: 논문과 identity 체계 통합·재생성 없이 연구소개·명시적 분야·과목 내용만 연결한다. DB를 분리하고 데이터셋이 다른 DB 재사용을 거부한다. 이전 rollout 계획서 3개는 실행하지 않았고, 이번 구현보다 오래된 계획이라 저장소에 넣지 않는다(로컬에만 보존).
+- 검증: 어댑터·실행 옵션 미구현 RED 확인. 전환 전 전체 107개 통과, full/legacy 브라우저 데스크톱·모바일 통과. 해시 회귀 추가 후 108개 재검증. 커밋 전 Claude Code에서 108개·브라우저 2종을 다시 통과했다. 상세 결과는 검토 기록 참조.
+- 다음: 학생 대상 추천 품질 검토. 구형 4개 학과 카탈로그 정리.
+
 ## 2026-10-27 · 논문별 저자 검증 구현과 재판정
 - 작업: 최선우 / Claude Code · `sunwoo`
 - 한 일: [논문별 저자 검증 계획](plans/2026-10-27-paper-identity.md) 1~5단계를 구현했다. `tools/paper_identity.py`가 교수–논문 쌍 19,955개를 확인 13,314·보류 6,610·제외 31로 판정해 `data/curation/paper_identity.jsonl`에 근거·이유·해당 저자와 함께 남기고, `tools/select_papers.py`는 확인된 쌍에서만 고른다. `data/papers.jsonl`: 300곳 2,768편 → 281곳 2,520편(학교 목록 2,206, ORCID만 314). 이전 2,768편 중 2,038편 유지, 730편 빠짐(프로필만 352·소속만 268·목록 일치였지만 보류·밀림 110), 482편 새로 들어옴.

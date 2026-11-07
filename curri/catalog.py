@@ -109,6 +109,9 @@ class Catalog:
     def __init__(self, data_dir):
         rows, self.courses = load_rows(data_dir)
         self.labs, self.aliases = group_collected(rows)
+        self._prepare()
+
+    def _prepare(self):
         for item in self.labs.values():
             item['topics'] = {}
             for member in item['members']:

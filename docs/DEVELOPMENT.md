@@ -16,9 +16,11 @@ python3 -m curri --host 0.0.0.0 --port 8000
 
 HTTPS 프록시 뒤에서는 `--secure-cookie`를 추가한다. 이 서버는 로컬 프로토타입 검증용이며 인터넷 운영 배포용 서버가 아니다.
 
-앱은 MVP 데이터 `data/legacy/mvp-4dept/`(`courses.jsonl`, `labs.jsonl`, 프로필 등)를 읽는다. 포스텍 전체 기준 데이터(`data/final_*.jsonl`)는 검증 중이며 아직 앱이 읽지 않는다([데이터 설명](../data/README.md)). 데이터가 없으면 시작 단계에서 안내와 함께 중단한다.
+기본 `--dataset full`은 `data/labs.jsonl`, `data/courses.jsonl`을 읽으며 `.local/curri-full.sqlite`를 사용한다. 연구실 307곳과 과목 1,151개가 추천 대상이다. `FullCatalog`는 기존 `Catalog`의 키워드·근거·과목·가이드 형식을 재사용한다. 논문·담당교수·학과 일치는 과목 연결 근거로 사용하지 않는다. 공동 URL은 병합하지 않고 명시적 duplicate 별칭만 해소한다.
 
-기본 DB는 `.local/curri.sqlite`이며 자동 생성된다. 서비스 데이터 JSONL을 수정하지 않는다. 다른 데이터나 테스트 DB는 `--data-dir`, `--db`로 지정한다.
+`python3 -m curri --dataset legacy`는 기존 4개 학과 프로필 엔진과 `.local/curri.sqlite`를 사용한다. `--engine rules` 및 `--data-dir`은 legacy에서만 지원한다. `--db`로 별도 시험 DB를 지정할 수 있다. 기존 DB는 legacy로 간주하고, 새 DB에는 데이터셋 표시를 기록하여 서로 다른 데이터셋의 DB를 재사용하지 못하게 한다. 기존 사용자 데이터의 이전·삭제는 하지 않는다.
+
+전체 정제본은 `c5b7b6f`의 교정 스냅샷을 채택했다. 현행 논문 identity 도구와 교정 브랜치 생성기를 통합하지 않았으므로 **기존 선정기로 제품 입력을 재생성하지 않는다**. 출처·해시는 [데이터 README](../data/README.md), 검증은 [전체 데이터 적용 결과](reviews/2026-11-07-campus-data-application.md)를 본다.
 
 ## 구현된 범위
 
@@ -110,7 +112,7 @@ python3 tools/eval_goldset.py
 선택적 브라우저 검증은 Node.js와 Playwright가 필요하다. 테스트 계정을 만들기 때문에 별도 DB로 앱을 실행한다.
 
 ```bash
-python3 -m curri --port 8001 --db /tmp/curri-browser-test.sqlite
+python3 -m curri --dataset legacy --port 8001 --db /tmp/curri-browser-test.sqlite
 # 별도 터미널: Playwright가 설치된 환경에서 실행
 CURRI_URL=http://127.0.0.1:8001 node tests/browser.cjs
 ```
@@ -272,3 +274,14 @@ OpenAlex는 키가 없으면 같은 IP 대역이 함께 쓰는 작은 공용 일
 ## 다음 개발의 초점
 
 우선순위와 완료 기준은 [개발 현황의 다음 할 일](STATUS.md#다음-할-일)을 따른다. 검색·가이드를 교체할 때는 `ProfileCatalog`의 인터페이스를 유지하고 `tools/eval_goldset.py`로 전후를 비교한다.
+
+### 전체 데이터 브라우저 시험
+
+새 DB 경로를 사용한다. `tests/browser.cjs`는 레거시 더미 커뮤니티 회귀로 유지한다.
+
+```bash
+python3 -m curri --dataset full --port 8002 --db /tmp/curri-full-browser-new.sqlite --no-demo-data
+CURRI_URL=http://127.0.0.1:8002 PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tests/browser_full.cjs
+```
+
+`PLAYWRIGHT_MODULE`에는 설치된 모듈의 절대 경로를 지정한다. 전체 모드는 레거시 관심 태그·커뮤니티 더미를 가져오지 않으며 기존 관심 직접 입력을 지원한다.

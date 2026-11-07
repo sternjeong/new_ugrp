@@ -112,3 +112,5 @@ git config core.hooksPath .githooks
 - DEVLOG는 `.gitattributes`의 `merge=union` 설정 덕분에 여러 브랜치에서 동시에 추가한 항목이 충돌 없이 합쳐진다. 합친 뒤 날짜 순서만 확인한다.
 - STATUS는 덮어쓰는 문서라서 병합 때 충돌이 날 수 있다. 두 쪽 내용을 모두 반영해 고친다.
 - `repo-map.html`이 충돌하면 고치지 말고 병합 후 다시 생성한다.
+
+전체 데이터 적용 결과: [2026-11-07 검토 기록](reviews/2026-11-07-campus-data-application.md).

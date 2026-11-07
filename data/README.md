@@ -2,9 +2,9 @@
 
 포스텍 전체 교과목·연구실을 크롤링해 만든 **기준 데이터**의 계약서다. 각 파일의 단위, 필드의 의미·타입·허용값, 파일 사이의 연결, 지켜야 할 무결성 규칙을 정의한다. 데이터 검증은 이 문서를 기준으로 한다.
 
-- 기준일: 2026-10-27
-- 상태: **연구실은 사람 검증과 정제본까지 끝났고(`labs.jsonl`, 4.11), 교과목은 `필수` 규칙을 지키며 `확인` 항목을 정해 정제본을 만들었다(`courses.jsonl`, 3.6). 연구실 대표 논문은 교수–논문 쌍마다 저자를 확인한 논문만 담은 `papers.jsonl`(4.12)이고, 쌍 판정은 `curation/paper_identity.jsonl`(4.13)이다. 연구센터는 검증 전이다.** 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다(2026-10-13). 원본은 9절에 적은 예외 말고는 고치지 않는다(G-05).
-- 현재 앱(`python3 -m curri`)은 아직 이 데이터를 읽지 않는다. 4개 학과 MVP 데이터인 [`legacy/mvp-4dept/`](legacy/mvp-4dept/README.md)를 읽는다. 검증과 정제가 끝나면 앱을 이 데이터로 옮긴다.
+- 기준일: 2026-11-07
+- 상태: **연구실은 사람 검증과 정제본까지 끝났고(`labs.jsonl`, 4.11), 교과목은 `필수` 규칙을 지키며 `확인` 항목을 정해 정제본을 만들었다(`courses.jsonl`, 3.6). 제품 논문 파일은 사용자 지정 교정 스냅샷 `papers.jsonl`이며 미검증 연결도 보존한다. 과거 쌍 판정 `curation/paper_identity.jsonl`(4.13)은 별도 이력이다. 연구센터는 검증 전이다.** 아래 규칙의 "관측" 값은 가져온 원본을 그대로 측정한 기준선이다(2026-10-13). 원본은 9절에 적은 예외 말고는 고치지 않는다(G-05).
+- 현재 앱은 전체 정제본의 연구실·과목을 읽는다. `--dataset legacy`에서만 [4개 학과 데이터](legacy/mvp-4dept/README.md)를 사용한다. 논문은 제품 추천 근거에서 제외한다.
 
 ### 이 문서를 읽는 법
 - **필드 표**: `필수`는 값이 반드시 있어야 하는지(결측 불가), `결측 표기`는 값이 없을 때 쓰는 표현이다. `관측`은 2026-10-13 원본에서 센 값이다.
@@ -22,10 +22,10 @@
 | `final_labs.jsonl` | 지도교수 1명 + 소속 연구실 (교수 미확인 연구실 포함) | 365 | 16.3 MB | 연구실·교수·논문 |
 | `research_centers.jsonl` | 연구센터·연구단·연구소 1곳 | 29 | 48 KB | 지도교수 레코드가 아닌 연구 조직 |
 | `courses.jsonl` | 학수번호 1개(정제본) | 1,316 | 3.4 MB | `final_courses.jsonl`에 2026-10-26 결정(C-09·C-11·C-13·X-03·X-04)을 적용한 결과. 과목 데이터를 쓸 때는 이 파일을 읽는다(3.6) |
-| `papers.jsonl` | 연구실 1곳(추천 가능 307곳) | 307 | 5.0 MB | 연구실마다 저자가 확인된 논문 최대 10편과 선정 이유·근거·초록(4.12). 원본 `representative_papers`를 대신한다 |
-| `curation/paper_identity.jsonl` | 교수–논문 쌍 1개(첫 줄은 연구실별 요약) | 19,955 | 12.3 MB | 쌍마다 확인·보류·제외와 근거·이유·해당 저자(4.13). 추천·파생 입력은 `confirmed`만 쓴다 |
+| `papers.jsonl` | 연구실 1곳(추천 가능 307곳) | 307 | 5.0 MB | 교정 스냅샷 2,763개 연결·초록 결측 200. PL 4편은 미검증. 아래 제품 채택 출처 참조 |
+| `curation/paper_identity.jsonl` | 교수–논문 쌍 1개(첫 줄은 연구실별 요약) | 19,955 | 12.3 MB | 과거 identity-v1 쌍 판정과 근거(4.13). 현재 제품 입력과 통합하지 않음 |
 | `labs.jsonl` | 교수·연구실 기록 1건(정제본) | 365 | 2.7 MB | `final_labs.jsonl`과 사람 검증(`curation/advisors.jsonl`)을 합쳐 형식을 통일한 결과. 연구실 데이터를 쓸 때는 이 파일을 읽는다(4.11) |
-| `legacy/mvp-4dept/` | — | — | — | 4개 학과 MVP 데이터. 현재 앱이 읽는다([레거시 안내](legacy/mvp-4dept/README.md)) |
+| `legacy/mvp-4dept/` | — | — | — | 4개 학과 MVP 데이터. `--dataset legacy`에서 읽는다([레거시 안내](legacy/mvp-4dept/README.md)) |
 
 ### 1.1 출처
 세 파일은 `feat/vectorRAG` 브랜치 커밋 `d358143`(2026-10-12, 원래 `vector-rag-chroma` 브랜치 `0e98cd2`의 스냅샷)의 `data/processed/`에서 **수정 없이** 가져왔다. 그 뒤 원본을 고친 것은 G-05의 예외로 허용한 한 번뿐이다(2026-10-25 학과 이름, 9절). 아래 해시는 지금 파일의 값이고, 가져올 때 값은 괄호에 둔다.
@@ -37,6 +37,19 @@
 | `research_centers.jsonl` | `d5d4c22339f0b960` | `preprocessing/build_advisors.py` |
 
 이 브랜치에는 생성 스크립트와 중간 산출물(크롤링 원본, LLM 추출 결과, 논문 선정 근거)이 없다. 다시 만들거나 원본을 추적해야 하면 `feat/vectorRAG` 브랜치의 `CLAUDE.md`와 `preprocessing/`을 본다. 무결성을 확인하려면 `sha256sum data/*.jsonl`로 위 값과 비교한다. 구조도 검사(`python3 tools/build_repo_map.py --check`, 커밋 전 훅)가 이 표의 첫 해시와 실제 파일을 대조해, 기록 없이 원본이 바뀌면 커밋을 막는다.
+
+### 제품 채택 출처 (2026-11-07)
+
+사용자 지시로 `c5b7b6ff983eab481814972f9e46082781d84876`의 아래 세 파일을 Git blob 그대로 채택했다. courses는 동일한 파일을 유지했다. 원시 final_* 파일과 identity 판정 파일·구현 이력은 보존한다. 기존 `tools/select_papers.py` 및 `tools/build_labs.py`는 이번 교정 브랜치의 생성기와 통합하지 않았으므로 제품 파일을 재생성하는 용도로 실행하지 않는다.
+
+| 파일 | SHA-256 |
+|---|---|
+| labs.jsonl | `98bd84e8cdbbac8f3342f6b097f06fc173eec71fdc24cb156a52adc644c9c809` |
+| papers.jsonl | `360829da65cb282e4996b12893a1692cd9c16deef23a5d16280013d0a93ad985` |
+| curation/lab_overrides.json | `5a6934674abee36ced9f4259cc902fd680ef516d80204111697dd6587784d75e` |
+| courses.jsonl | `06f88ee3a885a42cffb1d493bdb83252a600e58c35992ded23b384c894f1e3b5` |
+
+연구실 365/추천 가능 307/제외 58, 과목 1,316/추천 가능 1,151. 논문 307묶음·2,763연결, 논문 없는 연구실 7곳, 초록 결측 200. `basis=unverified_after_exclusions`인 PL의 4편 및 기존 후보 풀 주제·집계·선정 이유는 귀속 검증 근거가 아니다. 최영준 7편의 `ownership_verification`과 ORCID 충돌 기록을 보존한다. `paper_identity.jsonl`의 과거 판정은 이 교정 스냅샷 전체의 검증 인증서가 아니다. 앱은 논문 및 내부 검토 메타데이터를 공개 카드·추천·과목·가이드에 투영하지 않는다.
 
 ### 1.2 수집 과정 요약
 - **교과목**: POVIS 강의계획서를 2025-1, 2025-2, 2026-1, 2026-2 네 학기에 걸쳐 학과별로 크롤링했다. 같은 학수번호가 여러 학기에 있으면 **가장 최근 학기 1건만** 남겼다. 여름·겨울학기는 수집하지 않았다.
@@ -323,6 +336,8 @@
 
 ### 4.12 연구실 대표 논문 `papers.jsonl`
 
+아래 선정기·2,520편 설명은 2026-10-27 생성 이력이다. 현재 제품 스냅샷은 위 「제품 채택 출처」를 따른다.
+
 `tools/select_papers.py`가 `labs.jsonl`의 추천 가능 307곳마다, **저자가 확인된 논문**(`curation/paper_identity.jsonl`의 `confirmed`, 4.13) 중에서 최대 10편을 뽑는다. 원본의 `representative_papers`(4.7)를 대신한다. 선정 규칙은 [논문 선정 v2](../docs/plans/2026-10-26-paper-selection-v2.md), 저자 확인 규칙은 [논문별 저자 검증](../docs/plans/2026-10-27-paper-identity.md)과 [교수–논문 연결](../docs/guides/paper-matching.md) 5절이다. `python3 tools/select_papers.py --check`로 최신인지(캐시로), `--compare`로 이전 선정과의 비교를 본다. `--check`는 재현성 검사이고, 저자 정확성은 4.13의 판정 규칙과 회귀 테스트(`tests/test_paper_identity.py`)가 지킨다.
 
 - 1줄 = 연구실 1곳(`id`는 `labs.jsonl`과 같다), 307줄. 2026-10-27 기준 논문이 있는 곳 281곳, 논문 2,520편(10편 210곳, 1~9편 71곳). 0편 26곳: 학교 연구자 검색 목록이 없는 21곳과, 목록은 있지만 확인 근거가 없는 5곳(박상준: 국내 학술지만, LIQIRUI·모상우: 영문 목록 1편, 권수옥 "Soo-Ok Kweon"·손진희 "Jeany Son": 목록과 맞는 논문 2편뿐이라 표기를 배우지 못함). 근거가 부족하면 편수를 채우지 않는다(사례집 D-16).
@@ -347,6 +362,8 @@
 | `reasons` | array | 선정 이유: `cited` · `core` · `area` · `recent` · `emerging` · `review` · `fill` |
 
 ### 4.13 교수–논문 쌍 판정 `curation/paper_identity.jsonl`
+
+과거 identity-v1 판정 결과를 보존한다. 이번 제품 교정본과 통합하거나 재판정하지 않았다.
 
 `tools/paper_identity.py`가 만든다(사례집 D-16~D-20). 판정 단위는 OpenAlex 프로필이 아니라 **교수–논문 쌍**이다. 후보는 확정 프로필의 2018년 이후 논문, 연구소개에 제목이 나온 논문, 학교 목록 제목 검색으로 찾은 논문(저자에 OpenAlex ID가 없어도 된다)이다. 추천·연구실 주제 집계·임베딩·LLM 근거는 `confirmed`만 쓴다. `python3 tools/paper_identity.py --check`로 최신인지 본다.
 
@@ -450,3 +467,4 @@ final_labs.lab_mates[]  (이름) ──────▶ final_labs.professor.name
 | 2026-10-26 | 연구실 대표 논문 `papers.jsonl`을 추가했다(`tools/select_papers.py`, 4.12). 원본 `representative_papers`와 비교해 연구실 주도 비율 0.72 → 0.91, 2024년 이후 비율 0.31 → 0.47, 초록 비율 0.86 → 0.93, 논문이 있는 연구실 276 → 300곳 |
 | 2026-10-27 | 논문 신원 정책을 논문별 근거·보류 방식으로 확정했다. 4.12에 현재 구현의 한계와 미구현 판정 계약을 명시했다. 원본·정제 데이터·해시는 변경하지 않았다 |
 | 2026-10-27 | 교수–논문 쌍 판정 `curation/paper_identity.jsonl`을 추가하고(`tools/paper_identity.py`, 4.13), `papers.jsonl`을 확인된 쌍만으로 다시 만들었다(300곳 2,768편 → 281곳 2,520편). `papers.jsonl`에 `identity`가 생기고 `counts`가 바뀌었으며, `abstract_source`의 `openalex_other_version`이 없어졌다. 원본은 그대로다 |
+| 2026-11-07 | 사용자 지정 c5b7b6f의 labs·papers·lab_overrides를 바이트 그대로 제품에 채택. courses·final_*·identity 이력 보존. 전체 데이터 앱은 연구소개·분야·과목만 사용하고 논문은 추천 근거에서 제외. 재생성 없음 |
