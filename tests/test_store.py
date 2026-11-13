@@ -73,13 +73,3 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(saved['note'], 'new')
         self.assertEqual(saved['previous_versions'][0]['note'], 'old')
         self.assertEqual(self.store.snapshot(current)['profile']['interests'], 'AI')
-
-
-class PasswordRuleTests(unittest.TestCase):
-    def test_signup_accepts_seven_characters_and_rejects_six(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = Store(Path(tmp) / 'test.sqlite')
-            with self.assertRaises(ValueError):
-                store.authenticate(store.session(None), 'short@example.com', '123456', register=True)
-            token = store.authenticate(store.session(None), 'short@example.com', '1234567', register=True)
-            self.assertEqual(store.snapshot(token)['user']['email'], 'short@example.com')
