@@ -1,3 +1,5 @@
+> 2026-11-13: final 코드를 유지하고 sunwoo `5159843` 정제본을 반영했다. 307개 연구실·1,151개 추천 과목, 논문 연결 2,763개. 두 연구실 프로필을 갱신했고 변경 없는 305곳의 과목 유사도만 재사용한다. 외부 워커 자산·캐시 갱신은 [반입 기록](../../data/sunwoo/IMPORT.md)을 따른다.
+
 # 3분커리 서비스 골격 및 코드 분석
 
 > 2026-11-07 정리 거울 1·2단계: `curri/intent_mirror.py`의 `build_mirror`가 검색 의도이고 텍스트가 40자 이상이며 서로 다른 차원이 둘 이상 잡힐 때만 `{slots, avoid, missing}`을 만든다. 차원은 관심 주제(질의 해석기 `likes` 중 30자 이하)·하고 싶은 방식·만들고 싶은 결과·환경·조건이며 뒤의 셋은 키워드 규칙이다. 값과 구절은 학생 원문의 부분 문자열이다. `POST /api/search`가 `mirror`를 함께 주고 화면은 ‘이렇게 이해했어요’ 아래에 접이식으로 보여 준다. 학생은 칩을 지우거나 직접 추가해 고치고 ‘이대로 확정’을 누르면 `POST /api/mirror/confirm`이 `clean_slots`로 검증해 탐색 프로필의 `confirmed_slots`에 저장한다(`Store.confirm_slots`). 같은 검색 문장으로 다시 검색하면 유지하고 문장이 바뀌면 `Store.set_profile`이 지운다. 확정한 값은 검색·가이드·카드 어디에도 쓰이지 않으며 정확도와 학생 반응은 측정하지 않았다. 명세는 [INTENT_MIRROR_SPEC.md](../product/INTENT_MIRROR_SPEC.md).
