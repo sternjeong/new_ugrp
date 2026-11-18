@@ -214,7 +214,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 payload = P.guide.summary_payload(lab_id)  # public abstracts only; no personal data leaves the server
                 job = P.llm.submit('summary', key, payload) if payload else None
             if job and job['status'] == 'done':
-                return {'status': 'done', 'summary': job['result']}
+                return {'status': 'done', 'summary': P.guide.with_venues(lab_id, job['result'])}
             return {'status': job['status'] if job else ('offline' if P.llm.enabled() else 'unavailable')}
 
         def guide_status(self, lab_id):
