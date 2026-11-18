@@ -95,6 +95,12 @@ class Store:
                 lecture['lessons'] = self._read(
                     'SELECT id, title, date, origin, body_html, updated_at FROM lessons WHERE lecture_id=? '
                     'ORDER BY position, id', (lecture['id'],))
+                # 보완·수정한 날짜를 쌓아서 보여 준다. 되돌린 수정과 가져오기 때의 주소 정리는 세지 않는다.
+                edits = self._read(
+                    "SELECT DISTINCT target_id, substr(created_at, 1, 10) AS day FROM revisions WHERE kind='lesson' "
+                    "AND action='update' AND undone=0 AND grp!='import' ORDER BY day")
+                for row in lecture['lessons']:
+                    row['edited'] = [e['day'] for e in edits if e['target_id'] == row['id']]
                 return lecture
         return None
 

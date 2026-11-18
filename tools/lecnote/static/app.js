@@ -105,6 +105,16 @@
     if (!state.lectures.length) main.append(el('p', { class: 'loading' }, '아직 강의가 없습니다. 오른쪽 질문 창에서 "노트에 반영"을 켜고 물어보면 첫 강의가 생깁니다.'));
   }
 
+  // 보완·수정한 날짜를 한 줄 안에 짧게: 최근 3번만 보이고, 나머지는 "외 N번"으로 줄인다(전체는 마우스를 올리면 보인다).
+  function editedNote(lesson) {
+    const days = lesson.edited || [];
+    if (!days.length) return [];
+    const short = (day) => (day.slice(0, 4) === lesson.date.slice(0, 4) ? day.slice(5) : day);
+    const shown = days.slice(-3).map(short).join(', ');
+    const more = days.length > 3 ? ` 외 ${days.length - 3}번` : '';
+    return [el('span', { class: 'edited', title: `수정한 날: ${days.join(', ')}` }, `· 수정 ${shown}${more}`)];
+  }
+
   function renderLecture() {
     const lecture = state.lecture;
     document.title = `${label(lecture)} · ${state.course.title}`;
@@ -114,7 +124,7 @@
     lecture.lessons.forEach((lesson, i) => {
       nodes.push(el('section', { class: 'lesson', id: `s${lesson.id}`, 'data-lesson': lesson.id },
         el('h2', {}, `${i + 1}. ${lesson.title}`),
-        el('div', { class: 'meta' }, el('span', { class: 'date' }, lesson.date), ` ${lesson.origin}`),
+        el('div', { class: 'meta' }, el('span', { class: 'date' }, lesson.date), ` ${lesson.origin}`, ...editedNote(lesson)),
         el('div', { class: 'body', html: lesson.body_html })));
     });
     const index = state.lectures.findIndex((row) => row.slug === lecture.slug);
@@ -199,6 +209,49 @@
   $('chatClose').addEventListener('click', closeDrawers);
   $('scrim').addEventListener('click', closeDrawers);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDrawers(); });
+
+  // 질문 창 왼쪽 가장자리를 끌어 너비를 바꾼다. 방향키로도 되고, 두 번 누르면 기본 너비로 돌아간다.
+  (() => {
+    const chat = $('chat'), KEY = 'lecnote.chatWidth', MIN = 280;
+    const max = () => Math.max(MIN, Math.min(900, window.innerWidth - 80, Math.round(window.innerWidth * 0.5)));
+    const handle = el('div', { class: 'chat-resize', role: 'separator', tabindex: '0', 'aria-orientation': 'vertical',
+      'aria-label': '질문 창 너비 조절', title: '끌어서 너비 조절 · 두 번 눌러 기본 너비' });
+    const read = () => { try { return Number(localStorage.getItem(KEY)) || null; } catch (error) { return null; } };
+    const save = (width) => { try { if (width) localStorage.setItem(KEY, String(width)); else localStorage.removeItem(KEY); } catch (error) { /* 저장 못 해도 동작은 한다 */ } };
+    const set = (width) => {
+      if (!width) { document.documentElement.style.removeProperty('--chat-w'); return null; }
+      const fitted = Math.round(Math.max(MIN, Math.min(max(), width)));
+      document.documentElement.style.setProperty('--chat-w', `${fitted}px`);
+      handle.setAttribute('aria-valuenow', String(fitted));
+      return fitted;
+    };
+    let dragging = false;
+    handle.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      handle.setPointerCapture(event.pointerId);
+      document.body.classList.add('resizing');
+      event.preventDefault();
+    });
+    handle.addEventListener('pointermove', (event) => { if (dragging) set(window.innerWidth - event.clientX); });
+    const stop = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('resizing');
+      save(Math.round(chat.getBoundingClientRect().width));
+    };
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+    handle.addEventListener('dblclick', () => { set(null); save(null); });
+    handle.addEventListener('keydown', (event) => {
+      const step = { ArrowLeft: 24, ArrowRight: -24 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      save(set(chat.getBoundingClientRect().width + step));
+    });
+    window.addEventListener('resize', () => { const saved = read(); if (saved) set(saved); });
+    chat.prepend(handle);
+    set(read());
+  })();
 
   function hint() {
     log.replaceChildren(el('p', { class: 'hint' },

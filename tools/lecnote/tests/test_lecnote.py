@@ -2,7 +2,9 @@
 
 실행: python3 -m unittest discover tools/lecnote/tests
 """
+from datetime import date
 import json
+import sqlite3
 from pathlib import Path
 import sys
 import tempfile
@@ -71,6 +73,20 @@ class StoreTest(TempStore):
         self.assertEqual(self.store.undo('g2'), 1)
         self.assertEqual(self.store.lesson(lesson_id)['body_html'], '<p>설명</p>')
         self.assertEqual(self.store.undo('g2'), 0)
+
+    def test_edit_dates_accumulate(self):
+        lesson_id = self.store.apply_edits([LECTURE, lesson()], 'g1')[1]['lesson_id']
+        edited = lambda: self.store.lecture('git')['lessons'][0]['edited']
+        self.assertEqual(edited(), [])
+        for grp, text in (('g2', '둘'), ('g3', '셋'), ('import', '주소 정리')):
+            self.store.apply_edits([{'op': 'update_lesson', 'lesson_id': lesson_id, 'body_html': f'<p>{text}</p>'}], grp)
+        today = date.today().isoformat()
+        self.assertEqual(edited(), [today])  # 같은 날 여러 번 고쳐도 한 번만 적는다
+        with sqlite3.connect(self.store.path) as db:
+            db.execute("UPDATE revisions SET created_at='2026-01-05T10:00:00' WHERE grp='g2'")
+        self.assertEqual(edited(), ['2026-01-05', today])
+        self.store.undo('g3')
+        self.assertEqual(edited(), ['2026-01-05'])
 
     def test_undo_create_and_delete(self):
         self.store.apply_edits([LECTURE, lesson('브랜치')], 'g1')
