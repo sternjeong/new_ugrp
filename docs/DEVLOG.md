@@ -30,3 +30,11 @@
 - 검증: 단위 테스트 136개 모두 통과(NumPy 포함), JS 문법 통과. 기존 브라우저 전체 시나리오의 사전 검색 기대값과 팝업 선택자 문제는 확인해 STATUS에 기록.
 - `tests/browser_data_snapshot.cjs`에서 데스크톱·모바일 핵심 흐름 검증 성공.
 - 외부 배포나 모델 재계산은 수행하지 않음. 새 워커 자산으로 갱신하기 전 옛 워커를 연결하면 안 된다.
+
+## 2026-11-23 — 다크 모드
+
+- 작업 도구: Claude Code.
+- 머리글 오른쪽 끝 버튼으로 모든 화면의 밝은·어두운 테마를 바꾼다. 기본은 밝은 테마, 선택은 브라우저 `localStorage`에 저장.
+- `curri/static/theme.js`·`brand/logo-dark.svg` 추가, `styles.css`에 `:root[data-theme=dark]` 토큰과 `--on-accent`·`--on-orange`, `server.py` `ASSETS` 갱신. 토큰 표는 `docs/product/DESIGN_GUIDE.md`.
+- 검증: 단위 테스트 142개 통과(5개 건너뜀). 임시 서버에서 브라우저로 전환·새로고침 뒤 유지·8개 화면 명암비를 확인. 로그인 뒤 화면은 직접 열어 보지 않음. 배포하지 않음.
+
