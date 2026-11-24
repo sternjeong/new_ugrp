@@ -149,11 +149,11 @@
   "derived_files": [
     {
       "path": "app_profiles.jsonl",
-      "sha256": "53024f2aca9ee08619ad387cbbe429d86f5ea61b593e7d87198805f3e3c48bcd"
+      "sha256": "05e99ef3ff4bf6c025ca6366e9fb35d72cd706ae86ad048a4dbf8edb25a8c398"
     },
     {
       "path": "lab_course_bge_m3.json",
-      "sha256": "0a03f6b50e9895eb23721bad647e581208bfc6e6c16e831a9212659e38cc1b6d"
+      "sha256": "2526602db81654cabc1c0b26c52c655e8538b1adccdecdad60cc229505627875"
     }
   ],
   "changed_lab_ids": [
@@ -168,5 +168,31 @@
   "runtime_cache_requires_invalidation": [
     "phrase_sims"
   ],
-  "note": "paper_identity.jsonl is historical evidence, not certification of this paper snapshot. Existing data documentation is historical; current policy is final with this import."
+  "note": "paper_identity.jsonl is historical evidence, not certification of this paper snapshot. Existing data documentation is historical; current policy is final with this import.",
+  "corrected_files": [
+    {
+      "path": "curation/lab_overrides.json",
+      "bytes": 32973,
+      "sha256": "ab5c90b4343f4e2b34df38fb0626dba8e8ddfb03a5f11abdc8eef889a7a59462"
+    },
+    {
+      "path": "labs.jsonl",
+      "bytes": 2738394,
+      "sha256": "7db5210825922058bc812bb45bda940c6e381c187675f3f0419a7f1b166c7803"
+    },
+    {
+      "path": "papers.jsonl",
+      "bytes": 5283336,
+      "sha256": "248d06a935da9b384bfe5601bacc9b6e9dc11994ff798373c75682d2b1aea811"
+    }
+  ],
+  "corrections": [
+    {
+      "date": "2026-11-24",
+      "tool": "tools/paper_attribution.py apply",
+      "lab_ids": [
+        "0a6ff7bc33b7ed4911d691f6ab0c5136"
+      ]
+    }
+  ]
 }

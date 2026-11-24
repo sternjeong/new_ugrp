@@ -1,5 +1,18 @@
 # 개발 기록
 
+## 2026-11-24 — 논문 귀속 검증: 두 연구실 재검증과 일반 절차·도구
+
+- 작업 도구: Claude Code.
+- 계기: 배포본(`final`)에 2026-11-05의 박성우·최영준 논문 판정이 반영돼 있지 않아 운영 사이트에 다른 사람 논문이 보이는 것을 확인.
+- 경위 확인: 최영준은 11-05 사용자 제보(관광·교육 논문), 박성우는 같은 날 조사와 전체 감사에서 발견됐다. 기록은 태그 `audit-2026-11-05`의 계획·검토 문서에 있다.
+- 박성우 재검증: 남은 4편의 저자 소속을 출판사·학술지 기록으로 확인(순천향대 부천병원, 서울대 정치외교학부, 풍산, 동아대)해 제외. 본인 ORCID 0009-0005-5215-7784를 Crossref와 ORCID 기록에서 확인하고 본인 논문 2편(ETRI Journal 2025, POPL 2014)을 허용 목록에 넣음. 프로필 A5100324409에 붙은 ORCID는 POSTECH·IBS 경력의 화학자 것이었다. 이 프로필을 `author_ids`에서 뺌. 2010년 워크숍 논문 1편은 OpenAlex 연도가 DOI 등록일이라 넣지 않음.
+- 최영준 재검증: 공식 목록의 논문 링크 7개가 11-05와 같음. 데이터 변경 없음.
+- 추가: `tools/paper_attribution.py`, `tests/test_paper_attribution.py`, `docs/analysis/PAPER_ATTRIBUTION_REVIEW.md`, `data/sunwoo/curation/paper_attribution_audit.json`. `tools/build_curated_profiles.py`에 연구실 하나의 프로필을 만드는 `profile()` 분리(전체 결과 동일). 사례집 D-16~D-23, 신호 S-06.
+- 데이터: `lab_overrides.json`, `labs.jsonl`·`papers.jsonl`·`app_profiles.jsonl`의 박성우 줄, `lab_course_bge_m3.json`의 프로필 해시, `IMPORT_MANIFEST.json`. 논문 연결 2,763 → 2,761. 다른 연구실 줄은 바이트 그대로.
+- 유효성 확인: 고치기 전 배포본 데이터에서 `audit` 대기열 첫 두 줄이 최영준·박성우. 판정만 적은 상태에서 `check`가 17건을 보고. 나머지 1단계 16곳에 `evidence`를 돌려 3곳(박상돈·이승우·김형훈)에서 의심 논문을 찾음(판정하지 않음). 채택하지 않은 신호: 분야가 먼 논문 수, 주제 어휘 겹침(박성우 10편 중 3편만 걸림).
+- 검증: 단위 테스트 162개 통과(5개 건너뜀), `python3 tools/paper_attribution.py check` 문제 0건, `apply` 두 번 실행 결과 동일.
+- 하지 않은 것: 운영 배포, 워커 임베딩·검색 조각 재생성, 서버 캐시 정리, 판정 대기 3곳 수정.
+
 ## 2026-11-17 — 핵심 흐름 화면 디자인 수정 (1차)
 
 - 작업 도구: Claude Code.

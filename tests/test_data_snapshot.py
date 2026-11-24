@@ -19,7 +19,11 @@ class DataSnapshotTests(unittest.TestCase):
     def test_imported_files_match_pinned_snapshot(self):
         manifest = json.loads((DATA / 'IMPORT_MANIFEST.json').read_text())
         self.assertEqual(manifest['source_commit'], '5159843302a8e698110cd3060cde0c29dfa8943e')
+        # Files corrected after the import (tools/paper_attribution.py apply) are pinned to their reviewed state instead.
+        corrected = {entry['path']: entry for entry in manifest.get('corrected_files', [])}
+        self.assertEqual(set(corrected), {'curation/lab_overrides.json', 'labs.jsonl', 'papers.jsonl'})
         for entry in manifest['files']:
+            entry = corrected.get(entry['path'], entry)
             with self.subTest(path=entry['path']):
                 content = (DATA / entry['path']).read_bytes()
                 self.assertEqual(len(content), entry['bytes'])
@@ -35,12 +39,17 @@ class DataSnapshotTests(unittest.TestCase):
 
     def test_corrected_papers_reach_the_service(self):
         papers = rows('papers.jsonl', 'id')
-        self.assertEqual(sum(len(r['papers']) for r in papers.values()), 2763)
+        self.assertEqual(sum(len(r['papers']) for r in papers.values()), 2761)
         actual = ResearchPapers(DATA / 'papers.jsonl')
         for lid in CHANGED:
             self.assertEqual({p['id'] for p in actual.recent(lid)}, {p['openalex_id'] for p in papers[lid]['papers']})
         self.assertIn('W4408244118', actual.labs['f99a04f1c7ba3fe4f420c343e9c9a1ca'])
         self.assertNotIn('W4323275631', actual.labs['f99a04f1c7ba3fe4f420c343e9c9a1ca'])
+        # 박성우 (2026-11-24): the four remaining namesake papers are gone, his own two are in, and the merged
+        # profile is no longer followed for new-paper notices.
+        park = '0a6ff7bc33b7ed4911d691f6ab0c5136'
+        self.assertEqual(set(actual.labs[park]), {'W4411064901', 'W2144482530'})
+        self.assertEqual(papers[park]['author_ids'], [])
 
     def test_profile_paper_evidence_comes_from_current_papers(self):
         papers = rows('papers.jsonl', 'id')

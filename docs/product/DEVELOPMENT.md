@@ -156,6 +156,8 @@ Playwright가 프로젝트 외부에 설치되어 있다면 `PLAYWRIGHT_MODULE`�
 
 `python3 -m unittest discover -s tests -p test_data_snapshot.py`로 반입 파일 해시, final 독립 데이터 보존, 변경된 논문의 앱 반영, 프로필 일치, 과목 유사도 재사용 범위를 검사한다. 전체 검증은 `python3 -m unittest discover -s tests`, JS 문법은 `node --check curri/static/app.js`다. NumPy가 없으면 워커 테스트 5개를 건너뛴다.
 
+논문과 교수의 연결을 고친 뒤에는 `python3 tools/paper_attribution.py check`를 실행한다(네트워크 불필요, 문제가 있으면 종료 코드 1). 같은 검사가 `tests/test_paper_attribution.py`에 들어 있다. 검토 대기열은 `python3 tools/paper_attribution.py audit`, 한 연구실의 논문별 근거는 `evidence <연구실 ID>`(OpenAlex·Crossref 조회), 판정 반영은 `apply <연구실 ID>`다. 절차는 [논문 귀속 검증](../analysis/PAPER_ATTRIBUTION_REVIEW.md).
+
 현재 데이터 출처와 외부 워커 갱신 절차는 [반입 기록](../../data/sunwoo/IMPORT.md)을 따른다. 새 DB로 검증하며 이전 `curri-full.sqlite`를 덮어쓰지 않는다.
 
 새 DB로 서버를 띄운 뒤 `CURRI_URL=http://127.0.0.1:8765 PLAYWRIGHT_MODULE=<playwright 경로> node tests/browser_data_snapshot.cjs`로 이번 데이터 기준의 데스크톱·모바일 핵심 흐름을 검증한다. 기존 `tests/browser.cjs`는 전체 기능 시나리오지만 현재 사전 검색 기대값과 중복 팝업 선택자 문제로 통과하지 않는다.

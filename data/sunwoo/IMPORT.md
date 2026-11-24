@@ -15,6 +15,15 @@
 
 final 고유 concepts·legacy_lab_aliases·suspect_papers는 바이트 단위로 보존했다. suspect 판정 기록을 새로 계산하거나 새 논문의 검증으로 간주하지 않는다.
 
+## 반입 뒤 수정 (2026-11-24)
+
+박성우(`0a6ff7bc33b7ed4911d691f6ab0c5136`)의 논문을 다시 검증했다. 남아 있던 4편은 모두 다른 사람의 논문이어서 제외했고, 본인 논문 2편(ETRI Journal 2025, POPL 2014)을 허용 목록으로 넣었다. 여러 사람이 합쳐진 저자 프로필 A5100324409는 `author_ids`에서 뺐다. 최영준은 공식 목록 7편이 그대로임을 다시 확인했고 데이터는 바꾸지 않았다. 근거와 절차는 [논문 귀속 검증](../../docs/analysis/PAPER_ATTRIBUTION_REVIEW.md), 사례는 [사례집](curation/CASES.md) D-19~D-23.
+
+- 바뀐 파일: `curation/lab_overrides.json`, `labs.jsonl`·`papers.jsonl`·`app_profiles.jsonl`의 박성우 줄, `lab_course_bge_m3.json`의 프로필 해시. 다른 연구실 줄은 바이트 그대로다. 논문 연결은 2,763 → 2,761개.
+- `IMPORT_MANIFEST.json`의 `files`는 반입 당시 해시이고, 그 뒤 고친 파일의 현재 해시는 `corrected_files`, 이력은 `corrections`에 있다.
+- 추가: `curation/paper_attribution_audit.json`(검토 대기열).
+- 다시 만들 외부 자료는 아래와 같다. 박성우·최영준 두 곳의 프로필 주제 수와 내용이 워커 쪽 사본과 다르다.
+
 ## 외부 워커를 다시 연결하기 전
 
 코드와 외부 워커 프로토콜은 final 그대로다. 따라서 옛 워커 응답을 자동으로 차단하는 버전 검사는 없다.
