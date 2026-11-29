@@ -343,9 +343,9 @@ class RagQueryEngine(CuratedQueryEngine):
         parsed = classify_curated_query(text)
         llm = self.parser(text, remote=allow_remote and rewrite) if self.parser else None
         # The model calls short or broad queries the search handles too broad ('os', 'rl', '로봇? AI?'): a query the
-        # rules search keeps the rule parse then (2026-11-29: those refusals cost nDCG@10 0.68-0.73 each). Its
-        # career and nonsense refusals stand ('컨택 메일은 언제 보내요?').
-        if llm and llm['intent'] in ('too_broad', 'need_likes') and parsed['intent'] == 'search':
+        # rules search keeps the rule parse then (2026-11-29: those refusals cost nDCG@10 0.68-0.73 each); so does its
+        # 'nonsense' for one ('os' live). Its career refusals stand ('컨택 메일은 언제 보내요?').
+        if llm and llm['intent'] in ('too_broad', 'need_likes', 'nonsense') and parsed['intent'] == 'search':
             llm = None
         if llm:
             from .rag.parse_llm import merge

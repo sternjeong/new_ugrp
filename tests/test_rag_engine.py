@@ -287,6 +287,9 @@ class RagEngineTests(unittest.TestCase):
         engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
                                                                'courses': [], 'intent': 'too_broad'})
         self.assertEqual(engine.search('단백질 구조')['intent'], 'search')  # 'too broad' for a query the rules search: rule parse
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'nonsense'})
+        self.assertEqual(engine.search('단백질 구조')['intent'], 'search')  # so is 'nonsense' ('os' live, 2026-11-29)
         engine.parser = lambda text, remote=True: None  # worker off: the rule parse
         self.assertEqual(engine.search('단백질 구조 연구')['interpretation']['likes'], ['단백질 구조 연구'])
 
