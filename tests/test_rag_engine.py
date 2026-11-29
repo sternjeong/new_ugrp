@@ -248,6 +248,49 @@ class RagEngineTests(unittest.TestCase):
         self.assertEqual(RagQueryEngine.rag_fuse(linked, False, ['a', 'b', 'c'])[:4], ['a', 'b', 'c', 'x'])
         self.assertEqual(RagQueryEngine.rag_fuse(linked, True, ['a', 'b'])[0], 'x')
 
+    def test_the_llm_parse_replaces_the_rule_reading_and_can_refuse(self):
+        from curri.rag.parse_llm import validate
+        engine, broker = self.engine({'단백질 구조': self.flat(self.labs[3]), '로봇': self.flat(self.labs[4], 0.1)})
+        engine.parser = lambda text, remote=True: validate({}, {'likes': ['단백질 구조'], 'dislikes': ['로봇'], 'methods_like': [],
+                                                               'methods_dislike': [], 'courses': [], 'intent': 'search'})
+        result = engine.search('단백질 구조는 끌리는데 로봇은 체질이 아니에요')
+        self.assertEqual(result['interpretation'], {'likes': ['단백질 구조'], 'dislikes': ['로봇']})
+        self.assertTrue(result['labs'])
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'career'})
+        calls = len(broker.calls)
+        result = engine.search('컨택 메일은 언제 보내요?')
+        self.assertEqual((result['intent'], result['labs']), ('career', []))
+        self.assertTrue(result['message'])
+        self.assertEqual(len(broker.calls), calls)  # a refusal reaches no worker
+        engine.parser = lambda text, remote=True: None  # worker off: the rule parse
+        self.assertEqual(engine.search('단백질 구조 연구')['interpretation']['likes'], ['단백질 구조 연구'])
+
+    def test_the_llm_parse_keeps_the_invariants(self):
+        from curri.rag.parse_llm import validate
+        out = validate({}, {'likes': ['로봇', 'x', '로봇', 'AI'], 'dislikes': ['ai'], 'methods_like': ['시뮬레이션'],
+                            'methods_dislike': ['동물실험'], 'courses': [], 'intent': 'search'})
+        self.assertEqual(out['likes'], ['로봇'])  # one letter, duplicate and the disliked 'AI' dropped
+        self.assertEqual(out['dislikes'], ['ai', '동물실험'])  # a disliked way of working is a dislike for the reranker
+        self.assertEqual(validate({}, {'likes': [], 'dislikes': ['수학'], 'methods_like': [], 'methods_dislike': [],
+                                       'courses': [], 'intent': 'search'})['intent'], 'need_likes')
+        with self.assertRaises(ValueError):
+            validate({}, {'likes': [], 'intent': 'maybe'})
+
+    def test_each_quality_switch_can_be_turned_off_for_measurement(self):
+        switches = ('dislike_gate', 'dislike_rerank', 'course_judging', 'clean_rerank_query', 'rerank_floor', 'badge_floor')
+        sent = []
+        engine, _ = self.engine({'단백질 구조': self.flat(self.labs[3], 0.9), '로봇': self.flat(self.labs[4], 0.1)},
+                                rerank=lambda q: sent.append(q['query']) or [0.9] + [0.001] * (len(q['documents']) - 1))
+        for name in switches:
+            self.assertTrue(getattr(engine, name))
+            setattr(engine, name, False)
+        result = engine.search('단백질 구조 만드는 연구는 좋은데 로봇은 싫어')
+        self.assertEqual(len(result['labs']), 10)  # no floor
+        self.assertEqual(len(sent), 1)  # no separate dislike query
+        self.assertIn('만드는', sent[0])  # query not cleaned
+        self.assertTrue(all(isinstance(c['matched_topics'], list) for c in result['labs']))
+
     def test_the_reranker_query_drops_words_without_a_topic(self):
         from curri.rag.rerank import query
         self.assertEqual(query(['NeRF 같은 거 너무 멋있어 보여', '모터 구동 어디서 해']), 'NeRF, 모터 구동')

@@ -39,7 +39,9 @@ class KaggleLauncher:
                             'kernel_type': 'notebook', 'is_private': True,
                             'enable_gpu': True, 'enable_internet': True,
                             'dataset_sources': [cfg['dataset']],
-                            'competition_sources': [], 'kernel_sources': []}
+                            'competition_sources': [],
+                            # e.g. the fine-tuned reranker's training kernel, whose output holds reranker_ft/ (R8)
+                            'kernel_sources': list(cfg.get('kernel_sources') or [])}
                 (stage / 'kernel-metadata.json').write_text(json.dumps(metadata), encoding='utf-8')
                 # The CLI refreshes expired OAuth credentials during status, before push needs them.
                 subprocess.run([cfg.get('kaggle_bin', 'kaggle'), 'kernels', 'status', cfg['kernel']],

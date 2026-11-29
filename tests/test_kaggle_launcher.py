@@ -28,6 +28,23 @@ class KaggleLauncherTests(unittest.TestCase):
                 self.assertFalse(launcher.ensure_started())
                 self.assertEqual(run.call_count, 2)
 
+    def test_kernel_sources_reach_the_pushed_metadata(self):
+        for extra, expected in (({'kernel_sources': ['user/reranker-train']}, ['user/reranker-train']), ({}, [])):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / 'worker.ipynb').write_text('{}')
+                config = root / 'config.json'
+                config.write_text(json.dumps({'notebook': str(root / 'worker.ipynb'), 'kernel': 'user/worker', 'dataset': 'user/data', **extra}))
+                seen = {}
+
+                def run(args, **kwargs):
+                    if args[2] == 'push':
+                        seen.update(json.loads((Path(args[args.index('-p') + 1]) / 'kernel-metadata.json').read_text()))
+                    return SimpleNamespace(returncode=0, stderr='', stdout='')
+                with patch('curri.kaggle_launcher.subprocess.run', side_effect=run):
+                    KaggleLauncher(config)._launch()
+                self.assertEqual(seen['kernel_sources'], expected)
+
     def test_push_succeeds_even_if_status_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

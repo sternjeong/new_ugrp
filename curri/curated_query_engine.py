@@ -20,7 +20,8 @@ PROCEDURE_QUESTION = re.compile(r'(어떻게|방법|절차|알려|해야|하나�
 NEGATIVE_CUE = re.compile(r'(싫|별로|관심\s*없|좋아하지\s*않|흥미\s*없|재미없|빼고|제외|말고|보다)')
 # A clause also ends at a note-style '…었음'/'…않음' with no period ('알고리즘 재밌었음 시스템 과목이 …').
 # So do a polite '…어요/아요/해요' followed by more text, and '…었고' ('재밌었고 분산시스템도 궁금함').
-CLAUSE_BREAK = re.compile(r'(?<=[.!?])\s+|\n+|(?<=싶고),\s*|(?<=좋고),\s*|(?<=[었았였겠했않없있싶좋같]음)[\s,]+|(?<=[가-힣][함됨듯])[\s,]+|(?<=[어아해]요)[\s,]+|(?<=[었았였]고)[\s,]+')
+# '그래프 이론은 좋고 확률은 싫어요' with no comma: the dislike swallowed the like and the query was refused.
+CLAUSE_BREAK = re.compile(r'(?<=[.!?])\s+|\n+|(?<=싶고)[,\s]+|(?<=좋고)[,\s]+|(?<=재밌고)[,\s]+|(?<=있고)[,\s]+|(?<=[었았였겠했않없있싶좋같]음)[\s,]+|(?<=[가-힣][함됨듯])[\s,]+|(?<=[어아해]요)[\s,]+|(?<=[었았였했]고)[\s,]+')
 # A conjunction or '수업 들었는데' starts a new clause; otherwise a dislike after it reaches back over the likes
 # ('의료영상 … 관심있어요 근데 생물학 공부는 하기싫어요' was read as one dislike and refused).
 CONJUNCTION = re.compile(r'(?<!\S)(?:아\s+)?(?:근데|그런데|하지만|그치만|그렇지만|다만)(?!\S)|(?<!\S)(?:재밌게\s+|열심히\s+)?들었(?:고|는데|어요?|음)(?!\S)')
@@ -28,7 +29,7 @@ CONJUNCTION = re.compile(r'(?<!\S)(?:아\s+)?(?:근데|그런데|하지만|그�
 NOT_DISLIKE = re.compile(r'\s*안\s*싫(?:어함|어요?|음|고|은데)|\s*싫(?:지\s*(?:는|도|만)?|진)\s*않(?:은데|아요?|고|음|지만)'
                          r'|\s*나쁘지\s*(?:는|도|만)?\s*않\S*|\s*괜찮았\S*|\s*(?:에|이|가)?\s*(?:꽂혔|신기하|땡겨|땡기|인상\s*깊)\S*')
 # '피하고 싶어요', '진짜 안 맞음', '안 땡김' dislike what comes before.
-AVOID = re.compile(r'\s*(?:은|는|을|를|이|가)?\s*(?:피하고\s*싶\S*|(?:진짜\s*|정말\s*|좀\s*)?안\s*(?:맞|땡기|땡겨|땡김)\S*)')
+AVOID = re.compile(r'\s*(?:은|는|을|를|이|가)?\s*(?:피하고\s*싶\S*|(?:별로\s*|진짜\s*|정말\s*|좀\s*)?안\s*(?:맞|땡기|땡겨|땡김)\S*)')
 DO_DISLIKE = re.compile(r'(?:\s*(?:공부|연구)(?:는|은|도)?)?\s*하기\s*싫')
 # Negations the rule parser does not know, rewritten to its '… 싫고' form:
 # 'ai 까지 다루고 싶지는 않음' → 'ai 싫고', '수학은 별로 안 좋아해' → '수학 싫고'.
@@ -36,7 +37,7 @@ NOT_WANT = re.compile(r'(?:\s*(?:을|를|은|는|까지는?|도))?\s+(?:\S+고\s
 DONT_LIKE = re.compile(r'(?:\s*(?:은|는|이|가|도))?\s*(?:별로\s*)?안\s*좋아(?:해요?|함|하고|하는데|합니다|해서)?')
 # Words that say nothing about a topic and would otherwise stay inside a liked phrase.
 FILLER = re.compile(r'딱히\s*없\S*|(?:아직\s*)?(?:잘\s*)?모르겠\S*|관심\s*분야\S*|(?<=\s)등(?=\s|$)|[\U0001F300-\U0001FAFF☀-➿]+'
-                    r'|(?<!\S)(?:저|오히려|그냥|좀|딱히|굳이|그리고|아니면|정도|요즘은?|음+\.*|이거|(?:이런|그런|저런)\s*(?:거|것)?|뭐든\S*|괜찮\S*|고르자면|꼽자면)(?!\S)'
+                    r'|(?<!\S)(?:저|오히려|그냥|좀|딱히|굳이|그리고|아니면|정도|요즘은?|음+\.*|이거|(?:이런|그런|저런)\s*(?:거|것)?|뭐든\S*|괜찮\S*|고르자면|꼽자면|(?:것|거)?\s*같아\S*|같습니다|편(?:이에요|이야|임|입니다)?)(?!\S)'
                     r'|생각\s*중\S*'
                     # greetings, '컴공 2학년인데요', and procedure words beside an interest
                     r'|(?<!\S)(?:안녕하세요|안녕|반갑습니다|반가워요)\S*|(?<!\S)(?:저는?\s+)?\d\s*학년\S*'
@@ -297,9 +298,11 @@ class RagQueryEngine(CuratedQueryEngine):
     against 0.622 without the modules.
     """
 
-    def __init__(self, catalog, broker, retriever, reranker=None, rewriter=None, rerank_top=None, timeout=6.0, launcher=None):
+    def __init__(self, catalog, broker, retriever, reranker=None, rewriter=None, rerank_top=None, timeout=6.0, launcher=None,
+                 parser=None):
         super().__init__(catalog, broker, timeout=timeout, launcher=launcher)
         self.retriever, self.reranker, self.rewriter = retriever, reranker, rewriter
+        self.parser = parser  # P1 (curri/rag/parse_llm.LlmParse): (text, remote) -> parse or None; None keeps the rule parse
         self.rerank_top = int(rerank_top) if rerank_top else None
         self._memo = OrderedDict()
         self.combiner = lambda values: (values[0] + min(values[1:])) / 2  # [phrase or rewrite z, condition z, ...] -> one z
@@ -310,10 +313,26 @@ class RagQueryEngine(CuratedQueryEngine):
         self.split_conditions = False
         self.always_summary = True  # the reranker reads every lab's summary, not only when it is among the lab's closest chunks
         self.rerank_english = False  # also give the reranker the R7 English rewrite (the earlier engine did; measured 2026-11-26)
+        # 2026-11-27 quality pass, one switch each so they can be measured apart (docs/plans/2026-11-28-engine-rnd.md).
+        # Off restores the behaviour before that pass.
+        self.dislike_gate = True        # first pass: a dislike costs only labs at least as close to it as to the likes
+        self.dislike_rerank = True      # reranker scores the dislikes as their own query (else the z-score penalty)
+        self.course_judging = True      # course labs reranked and floored, course-only cards capped, half weight
+        self.clean_rerank_query = True  # the reranker query drops words without a topic
+        self.rerank_floor = True        # hide labs under RERANK_FLOOR when the reranker is confident
+        self.badge_floor = True         # '관심과 일치' needs BADGE_FLOOR
+        self.lexical_gate = True        # skip the worker's off-topic check for <= 3 words found in lab material
 
     def search(self, text, allow_remote=True, rewrite=True):
         """rewrite=False: no new R7 rewrite (a client over its hourly limit); rewrites already made are still used."""
         parsed = classify_curated_query(text)
+        llm = self.parser(text, remote=allow_remote and rewrite) if self.parser else None
+        if llm:
+            from .rag.parse_llm import merge
+            parsed = merge(parsed, llm)
+            if parsed['intent'] != 'search':
+                return {'labs': [], 'intent': parsed['intent'], 'mode': 'none', 'message': parsed['message'],
+                        'interpretation': {'likes': parsed['likes'], 'dislikes': parsed['dislikes']}, 'uncertain': False}
         if parsed['intent'] != 'search' or self.broker is None:
             return super().search(text, allow_remote)
         if allow_remote and self.launcher and not self.broker.available():
@@ -339,20 +358,25 @@ class RagQueryEngine(CuratedQueryEngine):
             result['courses'] = [{'code': c['code'], 'name': c['title']} for c, _ in courses]
         # The worker's refusal check (N1, GATE_MARGIN), skipped like in CuratedQueryEngine when a dislike was read
         gate = None if dislikes or (AVOID_CUE.search(norm) and INTEREST_CLAUSE.search(norm)) or linked else (parsed['raw'], GATE_MARGIN)
+        if gate and self.lexical_gate and len(norm.split()) <= 3 and self.catalog.search(' '.join(likes)):
+            gate = None  # a few keywords that occur in lab material ('sdn nfv', 'ultrafast', '보험계리'): not off-topic
         from .rag.remote import Refused
         try:
             # Course labs are judged by the reranker too, so the floor and the dislikes apply to them as well.
-            ranking, cards, judged = self.ranked(likes or [norm], dislikes, remote, gate, rewrite, extra=tuple(linked))
+            ranking, cards, judged = self.ranked(likes or [norm], dislikes, remote, gate, rewrite,
+                                                 extra=tuple(linked) if self.course_judging else ())
         except Refused as refusal:
             intent, message = REFUSALS.get(refusal.args[0], REFUSALS['off_topic'])
             result.update(intent=intent, message=message, mode='embedding')
             return result
-        confident = bool(judged) and max(judged.values()) >= CONFIDENT
-        if confident:
-            linked = {lid: link for lid, link in linked.items() if lid in cards or judged.get(lid, 0.0) >= RERANK_FLOOR}
-        course_only = [lid for lid in self.rag_fuse(linked, led, []) if lid not in cards][:COURSE_ONLY_CARDS[0 if led else 1]]
-        linked = {lid: link for lid, link in linked.items() if lid in cards or lid in course_only}
-        fused = [lid for lid in self.rag_fuse(linked, led, ranking) if not self.conflicts_with_dislikes(lid, dislikes)]
+        confident = self.rerank_floor and bool(judged) and max(judged.values()) >= CONFIDENT
+        if self.course_judging:
+            if confident:
+                linked = {lid: link for lid, link in linked.items() if lid in cards or judged.get(lid, 0.0) >= RERANK_FLOOR}
+            course_only = [lid for lid in self.rag_fuse(linked, led, []) if lid not in cards][:COURSE_ONLY_CARDS[0 if led else 1]]
+            linked = {lid: link for lid, link in linked.items() if lid in cards or lid in course_only}
+        fused = [lid for lid in self.rag_fuse(linked, led, ranking, COURSE_WEIGHT if self.course_judging else 1.0)
+                 if not self.conflicts_with_dislikes(lid, dislikes)]
         out = []
         for lid in fused[:TOP_N]:
             card = cards.get(lid)
@@ -410,14 +434,14 @@ class RagQueryEngine(CuratedQueryEngine):
         penalties = [{lid: score(p, lid) for lid in labs} for p in dislikes]
         chunks = {lid: [e for leads, facets in groups for p in leads + facets for e in found[p].get(lid, (0.0, []))[1]] for lid in labs}
         # Professors sharing a lab homepage (meta.group) are one card at the best member's rank (D2).
-        ranking, members = self.fold(penalized(mean_z, penalties, raw), chunks)
+        ranking, members = self.fold(penalized(mean_z, penalties, raw if self.dislike_gate else None), chunks)
         english = [leads[1] for leads, _ in groups if len(leads) > 1] if self.rerank_english else []
-        judged = self.rerank(likes, dislikes, ranking, members, chunks, remote, english, extra) if self.reranker else {}
+        judged = self.rerank(likes, dislikes, ranking, members, chunks, remote, english, extra, labs, penalties) if self.reranker else {}
         if judged:
             ranking = sorted((lid for lid in judged if lid in ranking), key=lambda lid: -judged[lid]) + [lid for lid in ranking if lid not in judged]
         best = max(raw.values())
         kept = [lid for n, lid in enumerate(ranking) if n < MIN_CARDS or raw[lid] >= best * RELATIVE_FLOOR][:TOP_N]
-        if judged and max(judged.values()) >= CONFIDENT:
+        if self.rerank_floor and judged and max(judged.values()) >= CONFIDENT:
             kept = [lid for n, lid in enumerate(kept) if n < MIN_SHOWN or judged.get(lid, 0.0) >= RERANK_FLOOR]
         variants = [v for vs in search_terms(' '.join(likes)).values() for v in vs]
         # {chunk id: best score for any disliked phrase}, per lab: such a chunk is no evidence for the likes.
@@ -426,7 +450,7 @@ class RagQueryEngine(CuratedQueryEngine):
         for lid in kept:
             if lid in judged:
                 cards[lid]['rerank'] = round(judged[lid], 4)
-                if judged[lid] < BADGE_FLOOR:
+                if self.badge_floor and judged[lid] < BADGE_FLOOR:
                     cards[lid]['matched_topics'] = []
         if judged or not self.reranker:  # a first pass the reranker missed is not kept: the next search tries again
             self._memo[key] = (kept, cards, judged)
@@ -434,7 +458,7 @@ class RagQueryEngine(CuratedQueryEngine):
                 self._memo.popitem(last=False)
         return kept, cards, judged
 
-    def rerank(self, likes, dislikes, ranking, members, chunks, remote, english=(), extra=()):
+    def rerank(self, likes, dislikes, ranking, members, chunks, remote, english=(), extra=(), labs=(), penalties=()):
         """{lab id: cross-encoder probability, discounted by how surely the lab is about a disliked subject} for the
         first candidates and `extra` (R5); {} when the worker does not answer (the first-pass order stays).
         The reranker also reads the dislikes as a query of their own: '웻랩은 싫고', '동물실험은 꺼려져' are about how a
@@ -445,11 +469,19 @@ class RagQueryEngine(CuratedQueryEngine):
         top += [lid for lid in dict.fromkeys(extra) if lid in members and lid not in top]
         summary = self.summaries() if self.always_summary else {}
         docs = [rerank.passage(self.catalog.profiles[lid], [e for m in members[lid] for e in chunks[m]], summary=summary.get(lid)) for lid in top]
+        join = rerank.query if self.clean_rerank_query else ', '.join
         try:
-            probs = self.reranker.score(rerank.query([*likes, *english]), docs, likes, remote=remote)
-            avoid = self.reranker.score(rerank.query(dislikes), docs, likes, remote=remote) if dislikes else [0.0] * len(top)
+            probs = self.reranker.score(join([*likes, *english]), docs, likes, remote=remote)
+            avoid = self.reranker.score(join(dislikes), docs, likes, remote=remote) if dislikes and self.dislike_rerank else [0.0] * len(top)
         except Unavailable:
             return {}
+        if not self.dislike_rerank:  # the earlier penalty: probability off per unit of the dislike's z-score above average
+            penalty = {lid: 0.0 for lid in top}
+            for table in penalties:
+                z = dict(zip(labs, zscores([table.get(lid, 0.0) for lid in labs])))
+                for lid in top:
+                    penalty[lid] += rerank.DISLIKE_Z * max(0.0, z.get(lid, 0.0))
+            return {lid: p - penalty[lid] for lid, p in zip(top, probs)}
         return {lid: p * (1 - rerank.DISLIKE * a) for lid, p, a in zip(top, probs, avoid)}
 
     def summaries(self):
@@ -473,8 +505,9 @@ class RagQueryEngine(CuratedQueryEngine):
         return order, members
 
     @staticmethod
-    def rag_fuse(linked, led, ranking):
-        """Course labs (best link first) count twice when the student asks only about classes, otherwise half."""
+    def rag_fuse(linked, led, ranking, weight_beside=COURSE_WEIGHT):
+        """Course labs (best link first) count twice when the student asks only about classes, otherwise
+        weight_beside (1.0 is the fusion before 2026-11-27)."""
         if not linked:
             return ranking
         courses = sorted(linked, key=lambda lid: -linked[lid][0])
@@ -482,7 +515,7 @@ class RagQueryEngine(CuratedQueryEngine):
         for i, lid in enumerate(ranking):
             weight[lid] += 1 / (RRF_K + i + 1)
         for i, lid in enumerate(courses):
-            weight[lid] += (2 if led else COURSE_WEIGHT) / (RRF_K + i + 1)
+            weight[lid] += (2 if led else weight_beside) / (RRF_K + i + 1)
         return sorted(weight, key=lambda lid: -weight[lid])
 
     def rag_card(self, lab_id, score, chunks, variants, avoided=None):

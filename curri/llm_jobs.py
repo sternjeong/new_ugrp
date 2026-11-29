@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400}
+DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400}
 
 
 class QuotaExceeded(RuntimeError):
@@ -97,7 +97,7 @@ class LLMJobs:
         with self.store.db() as db:
             db.execute('BEGIN IMMEDIATE')
             db.execute("UPDATE llm_jobs SET status='queued' WHERE status='running' AND started<?", (now - LEASE,))
-            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY (kind!='query'), (kind='summary'), id LIMIT 1").fetchone()
+            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY (kind NOT IN ('query', 'parse')), (kind='summary'), id LIMIT 1").fetchone()
             if row is None:
                 return None
             db.execute("UPDATE llm_jobs SET status='running', started=?, attempts=attempts+1 WHERE id=?", (now, row['id']))

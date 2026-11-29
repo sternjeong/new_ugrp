@@ -9,6 +9,7 @@ Kaggle은 외부에서 들어오는 연결을 받을 수 없으므로 워커가 
 
 GPU가 있고 search_chunks.jsonl·search_vectors.npy·intent_exemplars.json이 있으면 질의 전체 분석도 맡는다(QueryAnalyzer). 근거는 experiments/no_llm_20261109/REPORT.md.
 """
+import glob
 import hashlib
 import json
 import os
@@ -264,7 +265,14 @@ def load_encoder():
     return (lambda texts: model.encode(list(texts), batch_size=32, normalize_embeddings=True, show_progress_bar=False)), device
 
 
-def load_analyzer(encode, device):
+def reranker_path(choice='tuned'):
+    """R8: the reranker fine-tuned on graded student queries when its weights are mounted (a Kaggle kernel source with
+    reranker_ft/), else the base model. choice='base' (worker_config 'reranker') keeps the base model."""
+    tuned = sorted(glob.glob('/kaggle/input/**/reranker_ft/config.json', recursive=True))
+    return os.path.dirname(tuned[0]) if choice != 'base' and tuned else 'BAAI/bge-reranker-v2-m3'
+
+
+def load_analyzer(encode, device, reranker='tuned'):
     """번역기와 리랭커는 GPU에서만 쓸 만한 속도가 나온다. 자료가 없거나 CPU면 None(구절 유사도만 계산)."""
     if device != 'cuda' or not all(os.path.exists(name) for name in SEARCH_FILES):
         return None
@@ -281,7 +289,9 @@ def load_analyzer(encode, device):
         with torch.no_grad():
             generated = translator.generate(**encoded, forced_bos_token_id=english, max_new_tokens=120)
         return tokenizer.decode(generated[0], skip_special_tokens=True)
-    cross = CrossEncoder('BAAI/bge-reranker-v2-m3', max_length=512, device='cuda')
+    path = reranker_path(reranker)
+    print('리랭커:', path, flush=True)
+    cross = CrossEncoder(path, max_length=512, device='cuda')
     cross.model.half()
     rerank = lambda query, documents: cross.predict([(query, d) for d in documents], batch_size=48, show_progress_bar=False)
     return QueryAnalyzer(encode, translate, rerank, load_jsonl(SEARCH_FILES[0]), np.load(SEARCH_FILES[1]).astype(np.float32),
@@ -292,7 +302,7 @@ def main(config_path='worker_config.json', profiles_path='app_profiles.jsonl'):
     cfg = json.load(open(config_path, encoding='utf-8'))
     encode, device = load_encoder()
     print('장치:', device)
-    analyzer = load_analyzer(encode, device)
+    analyzer = load_analyzer(encode, device, cfg.get('reranker', 'tuned'))
     print('질의 분석:', '켜짐' if analyzer else '꺼짐')
     worker = Worker(cfg['base_url'], cfg['token'], encode, load_jsonl(profiles_path), cfg.get('idle_exit_min', 20), cfg.get('max_run_min', 240),
                     cache_path=cfg.get('doc_cache') or None, model_id=f'bge-m3-{device}', analyzer=analyzer)

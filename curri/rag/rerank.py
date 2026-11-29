@@ -15,6 +15,7 @@ TOP = 50          # candidates rescored (after folding co-led labs). 2026-11-26,
 CHUNK_CHARS = 450  # per chunk in a lab's passage
 CHUNKS = 3        # best distinct chunks per lab
 DISLIKE = 0.8     # a lab's probability is multiplied by 1 - DISLIKE x (the reranker's probability for the dislikes)
+DISLIKE_Z = 0.15  # with dislike_rerank off: probability taken off per unit of the dislike's z-score above average
 # Words around a topic that only say how the student feels or asks ('NeRF 같은 거 너무 멋있어 보여', '모터 구동 어디서 해'):
 # the reranker read them as part of the query and gave the right labs probabilities under 0.005.
 FILLER_WORDS = re.compile(r'^(?:같은|이런|그런|어디서?|뭔가|실제로|직접|정말|진짜|너무|되게|완전|좀|거|것|곳|데|쪽|게|건|걸|'
