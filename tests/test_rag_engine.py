@@ -284,6 +284,9 @@ class RagEngineTests(unittest.TestCase):
         self.assertEqual((result['intent'], result['labs']), ('career', []))
         self.assertTrue(result['message'])
         self.assertEqual(len(broker.calls), calls)  # a refusal reaches no worker
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'too_broad'})
+        self.assertEqual(engine.search('단백질 구조')['intent'], 'search')  # 'too broad' for a query the rules search: rule parse
         engine.parser = lambda text, remote=True: None  # worker off: the rule parse
         self.assertEqual(engine.search('단백질 구조 연구')['interpretation']['likes'], ['단백질 구조 연구'])
 
@@ -297,6 +300,17 @@ class RagEngineTests(unittest.TestCase):
                                        'courses': [], 'intent': 'search'})['intent'], 'need_likes')
         with self.assertRaises(ValueError):
             validate({}, {'likes': [], 'intent': 'maybe'})
+
+    def test_the_dislikes_only_merge_keeps_the_rule_likes_it_did_not_misread(self):
+        from curri.curated_query_engine import classify_curated_query
+        from curri.rag.parse_llm import merge, validate
+        llm = lambda likes, dislikes: validate({}, {'likes': likes, 'dislikes': dislikes, 'methods_like': [], 'methods_dislike': [],
+                                                    'courses': [], 'intent': 'search'})
+        text = '생성모델 좋아하고 분류 문제는 지겨워요'
+        out = merge(classify_curated_query(text), llm(['생성모델'], ['분류 문제']), 'dislikes')
+        self.assertEqual((out['likes'], out['dislikes'], out['intent']), (['생성모델'], ['분류 문제'], 'search'))
+        out = merge(classify_curated_query('바이오 싫음. 반도체도 싫음'), llm([], ['바이오', '반도체']), 'dislikes')
+        self.assertEqual((out['likes'], out['intent']), ([], 'need_likes'))
 
     def test_each_quality_switch_can_be_turned_off_for_measurement(self):
         switches = ('dislike_gate', 'dislike_rerank', 'course_judging', 'clean_rerank_query', 'rerank_floor', 'badge_floor',

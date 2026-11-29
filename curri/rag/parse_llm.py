@@ -65,8 +65,28 @@ def validate(payload, raw):
             'courses': phrases(raw.get('courses')), 'intent': intent}
 
 
-def merge(parsed, llm):
-    """The rule parse (classify_curated_query) with the model's reading in place of its likes, dislikes and intent."""
+def merge(parsed, llm, mode='all'):
+    """The rule parse (classify_curated_query) with the model's reading in place of its likes, dislikes and intent.
+    mode='dislikes' takes only the model's dislikes (HyST-style constraint extraction, arXiv 2508.18048): the rule
+    likes stay, minus any the model read as a dislike, and so does the rule intent unless the rules saw a negative
+    cue they could not place."""
+    if mode == 'dislikes':
+        avoided = {squash(d) for d in llm['dislikes']}
+        # A rule like inside a dislike, or holding one the model did not also like ('바이오 싫음'), was a misread dislike.
+        # Such a like gives way to the model's likes inside it ('논리 반면에 통계' -> '논리').
+        misread = lambda p: any(p in d or (d in p and not any(d in squash(l) for l in llm['likes'])) for d in avoided)
+        likes = []
+        for p in parsed['likes']:
+            likes += [l for l in llm['likes'] if squash(l) in squash(p)] if misread(squash(p)) else [p]
+        likes = list(dict.fromkeys(likes))
+        out = dict(parsed, likes=likes, dislikes=llm['dislikes'], parser='llm-dislikes')
+        if not likes and parsed['intent'] == 'search':
+            out.update(intent=llm['intent'] if llm['intent'] != 'search' else 'need_likes', uncertain=False)
+            out['message'] = MESSAGES.get(out['intent'])
+        elif parsed['intent'] == 'need_clarification' and llm['dislikes']:
+            intent = 'search' if likes else 'need_likes'
+            out.update(intent=intent, uncertain=False, message=MESSAGES.get(intent))
+        return out
     out = dict(parsed, likes=llm['likes'], dislikes=llm['dislikes'], intent=llm['intent'], uncertain=False,
                message=MESSAGES.get(llm['intent']), parser='llm')
     return out

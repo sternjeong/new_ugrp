@@ -312,6 +312,7 @@ class RagQueryEngine(CuratedQueryEngine):
         super().__init__(catalog, broker, timeout=timeout, launcher=launcher)
         self.retriever, self.reranker, self.rewriter = retriever, reranker, rewriter
         self.parser = parser  # P1 (curri/rag/parse_llm.LlmParse): (text, remote) -> parse or None; None keeps the rule parse
+        self.parse_mode = 'all'  # 'dislikes': take only P1's dislikes, keep the rule likes and intent (parse_llm.merge)
         self.rerank_top = int(rerank_top) if rerank_top else None
         self._memo = OrderedDict()
         self.combiner = lambda values: (values[0] + min(values[1:])) / 2  # [phrase or rewrite z, condition z, ...] -> one z
@@ -333,14 +334,22 @@ class RagQueryEngine(CuratedQueryEngine):
         self.lexical_gate = True        # skip the worker's off-topic check for <= 3 words found in lab material
         self.dislike_exclude = True     # leave out labs the reranker reads as about a dislike (AVOID_EXCLUDE)
         self.course_bonus = True        # a course link is COURSE_BONUS(_LED) on the reranker probability, not its own list
+        self.concept_exclude = True     # D3: leave out labs whose main way of working or field a dislike names (rag/concepts.py)
+        from .rag.concepts import LabConcepts
+        self.lab_concepts = LabConcepts()
 
     def search(self, text, allow_remote=True, rewrite=True):
         """rewrite=False: no new R7 rewrite (a client over its hourly limit); rewrites already made are still used."""
         parsed = classify_curated_query(text)
         llm = self.parser(text, remote=allow_remote and rewrite) if self.parser else None
+        # The model calls short or broad queries the search handles too broad ('os', 'rl', '로봇? AI?'): a query the
+        # rules search keeps the rule parse then (2026-11-29: those refusals cost nDCG@10 0.68-0.73 each). Its
+        # career and nonsense refusals stand ('컨택 메일은 언제 보내요?').
+        if llm and llm['intent'] in ('too_broad', 'need_likes') and parsed['intent'] == 'search':
+            llm = None
         if llm:
             from .rag.parse_llm import merge
-            parsed = merge(parsed, llm)
+            parsed = merge(parsed, llm, self.parse_mode)
             if parsed['intent'] != 'search':
                 return {'labs': [], 'intent': parsed['intent'], 'mode': 'none', 'message': parsed['message'],
                         'interpretation': {'likes': parsed['likes'], 'dislikes': parsed['dislikes']}, 'uncertain': False}
@@ -383,6 +392,8 @@ class RagQueryEngine(CuratedQueryEngine):
         linked = {lid: link for lid, link in linked.items() if lid not in excluded}
         if excluded:
             result['excluded'] = len(excluded)
+            if self.concept_exclude:
+                result['excluded_for'] = self.lab_concepts.reasons(excluded, likes or [norm], dislikes)[:3]
         confident = self.rerank_floor and bool(judged) and max(judged.values()) >= CONFIDENT
         if self.course_judging:
             if confident:
@@ -454,7 +465,12 @@ class RagQueryEngine(CuratedQueryEngine):
         # Professors sharing a lab homepage (meta.group) are one card at the best member's rank (D2).
         ranking, members = self.fold(penalized(mean_z, penalties, raw if self.dislike_gate else None), chunks)
         english = [leads[1] for leads, _ in groups if len(leads) > 1] if self.rerank_english else []
+        # D3: labs whose main way of working or field is a disliked one leave before the reranker picks its candidates.
+        tagged = set(self.lab_concepts.left_out(ranking, likes, dislikes)) if self.concept_exclude and dislikes else set()
+        ranking = [lid for lid in ranking if lid not in tagged]
+        extra = tuple(lid for lid in extra if lid not in tagged)
         judged, excluded = self.rerank(likes, dislikes, ranking, members, chunks, remote, english, extra, labs, penalties) if self.reranker else ({}, set())
+        excluded = excluded | tagged
         ranking = [lid for lid in ranking if lid not in excluded]  # before MIN_CARDS and MIN_SHOWN: no exception keeps them
         if not ranking:
             return [], {}, judged, excluded

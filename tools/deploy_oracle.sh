@@ -11,7 +11,7 @@ ssh "$HOST" "mkdir -p ~/app/.local ~/app/$DATA; if [ -d ~/app/curri ]; then rm -
 tar -C "$ROOT" --exclude='__pycache__' -cf - curri \
   "$DATA/app_profiles.jsonl" "$DATA/labs.jsonl" "$DATA/courses.jsonl" \
   "$DATA/papers.jsonl" "$DATA/suspect_papers.json" "$DATA/lab_course_bge_m3.json" \
-  "$DATA/concepts.json" "$DATA/legacy_lab_aliases.json" "$DATA/search_chunks.jsonl" | ssh "$HOST" 'tar -C ~/app -xf -'
+  "$DATA/concepts.json" "$DATA/legacy_lab_aliases.json" "$DATA/search_chunks.jsonl" "$DATA/curation/lab_concepts.json" | ssh "$HOST" 'tar -C ~/app -xf -'
 ssh "$HOST" 'if [ -d ~/app/data/sunwoo/legacy ]; then rm -r -- ~/app/data/sunwoo/legacy; fi; if [ -e ~/app/.local/doc_embeddings.npz ]; then rm -- ~/app/.local/doc_embeddings.npz; fi'
 ssh "$HOST" "mkdir -p ~/app/tools ~/app/.local/backups"
 scp -q "$ROOT/tools/backup_db.py" "$HOST:app/tools/backup_db.py"

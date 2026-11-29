@@ -5,6 +5,8 @@ After=network.target
 [Service]
 User=ubuntu
 WorkingDirectory=/home/ubuntu/app
+# P1: Haiku reads the query through the LLM job queue (students who allowed overseas processing; rules otherwise)
+Environment=CURRI_LLM_PARSE=1
 ExecStart=/usr/bin/python3 -m curri --host 127.0.0.1 --port 8200 --secure-cookie
 Restart=on-failure
 RestartSec=3

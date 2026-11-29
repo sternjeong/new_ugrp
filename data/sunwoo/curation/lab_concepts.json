@@ -1,0 +1,6848 @@
+{
+ "about": "D3 lab ways of working and broad fields (curri/rag/concepts.py). level 2: most of the lab work, 1: one line of it. Judged from each lab card by Opus 5.5 subagents on 2026-11-29; evidence is a quote from the card.",
+ "concepts": {
+  "wetlab": "생물·화학 웻랩 실험(시료·시약을 직접 다루는 실험실 작업 전반)",
+  "cell_culture": "세포 배양·세포 실험",
+  "animal": "동물실험(마우스, 제브라피시 등 동물 모델)",
+  "chem_synthesis": "화학 합성(유기·무기·소재 합성)",
+  "experiment": "실험 위주 연구(장비로 측정·제작·반복 실험이 주된 일; 웻랩과 물리·공학 실험 모두)",
+  "fab": "소자 공정·클린룸 제작(반도체·박막·나노 공정)",
+  "hardware": "하드웨어 직접 제작(기기·센서·로봇·회로 보드 등 실물 제작)",
+  "circuit": "회로·칩 설계(아날로그·디지털 IC, RF 회로)",
+  "coding": "코딩·소프트웨어 개발이 주된 일",
+  "theory": "이론·수식·증명 위주(실험이나 구현보다 수학적 분석)",
+  "simulation": "시뮬레이션·계산 위주(전산 모사, 수치해석, 계산화학 등)",
+  "data_stats": "데이터 분석·통계가 주된 일",
+  "human_subjects": "사람 대상 연구(사용자 실험·설문·임상 참가자)",
+  "cryogenic": "극저온·고진공 등 특수 환경 측정",
+  "biology": "생물·생명과학 분야",
+  "medical": "의료·임상·헬스케어 응용",
+  "neuroscience": "뇌과학·신경과학",
+  "chemistry": "화학 분야",
+  "physics": "물리 분야(기초 물리)",
+  "quantum": "양자(양자정보·양자소자·양자물질)",
+  "semiconductor": "반도체(소자·공정·메모리)",
+  "battery": "배터리·이차전지",
+  "hydrogen_fuelcell": "수소·연료전지",
+  "display": "디스플레이",
+  "metals": "철강·금속 등 중후장대 소재 산업",
+  "nuclear": "원자력·핵분열·원자로",
+  "security": "보안·암호",
+  "network": "네트워크·통신",
+  "ml": "머신러닝·인공지능 기법을 쓰는 연구",
+  "nlp_llm": "자연어처리·LLM",
+  "vision": "컴퓨터 비전·영상 인식",
+  "robotics": "로봇",
+  "xr": "VR·AR·XR",
+  "control": "제어공학",
+  "optimization_or": "최적화·산업공학식 OR",
+  "civil_arch": "건축·토목",
+  "math_pure": "순수수학"
+ },
+ "labs": {
+  "00a146f5c5267ed6caeb590edaa47fac": {
+   "fab": {
+    "level": 2,
+    "evidence": "실리콘(Si) 기반 나노 소자를 만들어"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "나노 소자를 만들어"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "3차원 낸드 플래시 메모리"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "표면에 앱타머(aptamer)를 붙여"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "SARS-CoV-2 스파이크 단백질"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "바이오 센서"
+   }
+  },
+  "00a2f37dcd22c6860346daa192299452": {
+   "theory": {
+    "level": 2,
+    "evidence": "주요 방법은 이론 분석과 설계로"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "양자 정보 이론(quantum information theory)"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "양자역학의 기초 이론"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "Quantum Information and Cryptography"
+   }
+  },
+  "00f52d3209da2832a33781de047e38ed": {
+   "ml": {
+    "level": 2,
+    "evidence": "기계학습(machine learning) 연구실"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "구조를 활용하는 딥러닝을 연구"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대규모 언어 모델(LLM)"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "골격 기반 행동 인식"
+   }
+  },
+  "0195e9ad12189938d2dc6f445aa53c1a": {
+   "civil_arch": {
+    "level": 1,
+    "evidence": "BIM and Construction Integration"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "공정 관리, 원가 관리"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "Capital Investment and Risk Analysis"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "텍스트 마이닝과 인공지능(AI)을 활용한"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "텍스트 마이닝"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "드론 영상 기반 설비 유지보수 분할 모델"
+   }
+  },
+  "032749fe44cb8a804902ff1aa9236d09": {
+   "robotics": {
+    "level": 2,
+    "evidence": "사람과 함께 생활할 수 있는 로봇"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "인공지능 기반 알고리즘을 연구"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "인공지능 기반 알고리즘을 연구"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "컴퓨터 비전"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "소형 언어 모델을 이용한 작업 계획"
+   }
+  },
+  "0338f11c96903a40633ed02cc9426f4f": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "세포배양, qRT-PCR"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "마우스 피부와 배아를 모델로"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "세포배양"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "형광 면역 염색과 현미경 분석"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "Stem cell biology"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "시퀀싱 데이터 분석"
+   }
+  },
+  "04a4270953e536b3d89b39189ea28f5a": {
+   "experiment": {
+    "level": 2,
+    "evidence": "양자 측정(양자 계측)을 실험으로 연구"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "양자 컴퓨터와 양자 통신"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Quantum optics and atomic interactions"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "차가운 원자 집합체(cold atomic ensemble)"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "보안 통신"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "Quantum Communication"
+   }
+  },
+  "04bf899ffd2d4bdafe3240d08c97899f": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "나노소재를 합성하고"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "용액 상태에서 조절하는 합성"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "나노소재를 합성하고"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Inorganic Synthesis"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "금속산화물 박막"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "심장 모니터링 장치를 개발"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "practical deformable displays"
+   }
+  },
+  "06a7992e0dd6d5dd019a67c9eb5a82cf": {
+   "fab": {
+    "level": 2,
+    "evidence": "복합 산화물 에피택셜 박막"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "복합 산화물 에피택셜 박막"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "강유전성(ferroelectricity)"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "비휘발성 메모리"
+   }
+  },
+  "091f90e0fff752261f9f7570c053632a": {
+   "experiment": {
+    "level": 2,
+    "evidence": "고해상도 광학 현미경"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "유전공학적으로 설계한 단백질·세포 시스템"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "살아있는 세포를 측정"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "막단백질(membrane protein)"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Chemistry + Biology in SPACE and TIME"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습(machine learning)과 통계 모델링"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "통계 모델링"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "기능성 나노입자"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "표적 치료 플랫폼(nanomedicine)"
+   }
+  },
+  "092088c19c65bcacefd6d9713f954a06": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "화합물 라이브러리(DOFL)를 만들고"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "화합물 라이브러리(DOFL)를 만들고"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "살아있는 세포 속 노화 세포"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "세포 선택적으로 염색되는 형광 프로브"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "형광 탐침(fluorescent probe)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "노화 과정을 조절"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "Cancer Cells and Metastasis"
+   }
+  },
+  "0a2eb55c6a036c893a340b7402e7da05": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전기방사(electrospinning)로 만든 기능성 나노섬유"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "광물 탄산화(carbon mineralization)"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "자성 나노입자 클러스터"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "재료, 화학, 환경, 기계"
+   }
+  },
+  "0a6ff7bc33b7ed4911d691f6ab0c5136": {
+   "theory": {
+    "level": 2,
+    "evidence": "동작한다는 것을 증명"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "컴파일러, 프로그램 분석"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망의 함수 근사"
+   },
+   "math_pure": {
+    "level": 1,
+    "evidence": "실해석학, 확률론을 활용"
+   }
+  },
+  "0a808026bdf92ba0c4cc4c5bd2456eb6": {
+   "experiment": {
+    "level": 2,
+    "evidence": "질량분석기(mass spectrometry)를 이용해"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "이온 클러스터(ionic cluster)의 구조"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "이온 이동도 질량분석 장치를 개발"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "밀도범함수이론(DFT) 계산"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "생체분자 이온의 3차원 구조"
+   }
+  },
+  "0b1ebda3958e1fffb9236234b35021af": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "CMOS 이미지 센서(CIS)의 픽셀 구조"
+   },
+   "simulation": {
+    "level": 2,
+    "evidence": "TCAD·FDTD 시뮬레이션으로 최적화"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "이미지 센서(image sensor)를 설계"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "잡음과 암전류(dark current)를 측정·분석"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 대리 모델"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "OLED hybrid red sub‐pixel circuit"
+   }
+  },
+  "0b9f3600cef7f0f180cb1838b22bad04": {
+   "theory": {
+    "level": 2,
+    "evidence": "수학적으로 분석하는"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "확률적 수리생물학"
+   },
+   "math_pure": {
+    "level": 1,
+    "evidence": "Markov Chains on Non-negative Integer"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "ATAC-seq 자료로 분석"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "절대적으로 강건한 제어기"
+   }
+  },
+  "0e0e57ecc9ee50a999b2c99ed31dcf93": {
+   "hardware": {
+    "level": 2,
+    "evidence": "유연한 신경 탐침(neural probe)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "신축성 센서"
+   },
+   "robotics": {
+    "level": 2,
+    "evidence": "마이크로 로봇을 만들어"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "뇌-컴퓨터 인터페이스"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "약물 전달이나 최소침습 수술"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "강화학습(reinforcement learning)"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "날갯짓 드론의 강화학습 제어"
+   }
+  },
+  "0ee287568e5625227fa66d9143fd1a89": {
+   "experiment": {
+    "level": 2,
+    "evidence": "새로운 기능성 표면과 소재를 만드는"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "화학 조성과 가교 밀도를 조절"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "photoreactive polymers"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "리소그래피(lithography)"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Hydrogel"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "인공세포(artificial cell)"
+   }
+  },
+  "105e60613ee52555f42b1490acc10420": {
+   "fab": {
+    "level": 2,
+    "evidence": "MEMS 공정(MEMS process)"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "가속도계(accelerometer)와 촉각센서"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "제조 공정과 그 응용을 연구"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "뇌혈관 질환 치료를 위한 기기"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "미세입자와 세포를 조작"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "Microfluidic Bio/Medical devices"
+   }
+  },
+  "1143745d2465a8bef9876a8bbeb0b1be": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전기화학(electrochemical) 반응으로"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "하·폐수를 전기화학(electrochemical) 반응"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "요소(urea) 산화 반응의 메커니즘"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "전극 촉매((electro)catalyst) 개발"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수소 생산"
+   }
+  },
+  "123c1d7a65bf3f76431a29bbad88eeeb": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "통계적 연구방법"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "일본 수산물 구매 의향"
+   }
+  },
+  "12eecc7d8bcdc47fda0b04b169c3a660": {
+   "ml": {
+    "level": 2,
+    "evidence": "모델 압축(model compression)"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "분산 학습(distributed training)"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "최적화 방법을 연구"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "전역 수렴을 보장하는 알고리즘"
+   }
+  },
+  "146fd8785d265b6864181fae6c7b50b7": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "오가노이드(organoid) 시스템"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "생체 내 모델(in vivo model)"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "오가노이드(organoid)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "생체 내 모델(in vivo model)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "모낭(hair follicle)과 표피(epidermis)의 줄기세포"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "Hair Growth and Disorders"
+   }
+  },
+  "154efd9c9f56018b6bd86a363d8d900f": {
+   "ml": {
+    "level": 2,
+    "evidence": "물리 정보 신경망"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Scientific machine learning"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "과학 계산(scientific computing)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "확률 미분방정식의 수치해법"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "유체 흐름(fluid flow) 해석"
+   }
+  },
+  "1575f61cdbb426e1995d045f1996a3b6": {
+   "ml": {
+    "level": 2,
+    "evidence": "통계·기계학습·그래프 이론 기반 모델"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "통계·기계학습·그래프 이론 기반 모델을 개발"
+   },
+   "vision": {
+    "level": 2,
+    "evidence": "인공지능과 의료영상"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "인공지능과 의료영상"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "뇌 연결성 분석"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "통계·기계학습"
+   }
+  },
+  "159e63d1befbc37139b2b5e1a1573f69": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "유기합성 반응을 연구"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "유기합성 반응"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "유기합성 반응"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Asymmetric Synthesis and Catalysis"
+   }
+  },
+  "15e543040350f144149566679fe2bfc7": {
+   "optimization_or": {
+    "level": 2,
+    "evidence": "robust optimization"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "reinforcement learning"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "game theory"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "전력 수요 예측"
+   }
+  },
+  "169b1b99d66151835a920cf0830a154e": {
+   "experiment": {
+    "level": 2,
+    "evidence": "in-situ 투과전자현미경(TEM)"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "수소가 풍부한 환경에서 합성"
+   },
+   "hydrogen_fuelcell": {
+    "level": 2,
+    "evidence": "수소를 저장하고 활용하는 소재"
+   },
+   "metals": {
+    "level": 1,
+    "evidence": "수소 취성(hydrogen embrittlement)"
+   }
+  },
+  "16adb6517049f41e1f01339f37891865": {
+   "experiment": {
+    "level": 1,
+    "evidence": "안정 동위원소(stable isotopes) 분석"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "안정 동위원소(stable isotopes) 분석"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "상자 모델(box modeling)"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "대기화학 수송 모델"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "조개류 같은 생물체"
+   }
+  },
+  "17010ed4b4f3cc2bbec3c6d2c5252945": {
+   "robotics": {
+    "level": 2,
+    "evidence": "field robotics"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "로봇의 하드웨어와 소프트웨어를 함께 개발"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실제 환경에서 실험해 성능을 평가"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "합성곱 신경망"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "카메라 영상을 인식하는 AI"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "강화학습 기반 수중 로봇 운동 제어"
+   },
+   "nuclear": {
+    "level": 1,
+    "evidence": "원자력 발전소"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "Communication Systems"
+   }
+  },
+  "1727629e51972773487fbf21044d3a6f": {
+   "vision": {
+    "level": 2,
+    "evidence": "Robotic vision"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "로봇 시각 장치를 만든다"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "파장과 편광 효과까지 측정"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Nano-optics & holography"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "광학 설계와 알고리즘을 함께 최적화"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 비전 센서"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "작은 카메라와 디스플레이"
+   }
+  },
+  "17561ed40e2d6fdd9c22eff252a224d3": {
+   "experiment": {
+    "level": 2,
+    "evidence": "고밀도 마이크로전극 어레이"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "전기화학과 반도체(CMOS) 기술을 결합"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "전기화학 트랜스듀서와 집적 회로를 합쳐"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "반도체 기술로 디지털 정보를"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "CMOS 칩 위에 고밀도 마이크로전극 어레이"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "신경 신호를 대규모로 기록하고 자극"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "합성 DNA를 초고밀도 저장 매체로"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "합성 DNA를 초고밀도 저장 매체로"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "물 분해용 전기촉매"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "CMOS 기반 전기화학 바이오센서"
+   }
+  },
+  "17a219bdf39951c186a22b1b72692bb0": {
+   "experiment": {
+    "level": 2,
+    "evidence": "고급 분석 기법으로 조사"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "전기화학 반응을 빠르고 효율적으로"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "전극, 전해질, 반응 거동"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "new electrocatalytic materials"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "연료전지(fuel cells)"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "아연–요오드 전지"
+   }
+  },
+  "182ce9550b0ec5f1d065cbff549ce3eb": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "유전자 재조합(recombinant expression)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "유전자 재조합(recombinant expression)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "분자생명공학(molecular biotechnology)"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "분자 수준과 세포 수준에서"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "의료용 접착소재와 약물전달"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "Hydrogels: synthesis, properties"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Polymer Surface Interaction Studies"
+   }
+  },
+  "186269114ee370a858eb614d6c483b08": {
+   "animal": {
+    "level": 2,
+    "evidence": "살아있는 동물에서 행동과 신경 반응"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "patch-clamp 전기생리 기록"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "광유전학(optogenetics)"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "본능적 사회행동"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "신경계와 다른 생체 시스템"
+   }
+  },
+  "18aa873d92c1aee6f3266b3f15cd49d5": {
+   "ml": {
+    "level": 2,
+    "evidence": "상호작용하며 배우는 기계학습"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "이론적 보장이 있는 효율적인 알고리즘"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대규모 언어 모델"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "Learning theory/statistics"
+   }
+  },
+  "19b352c9ef06346d69d36e9456cdff0d": {
+   "experiment": {
+    "level": 2,
+    "evidence": "4D 자기공명영상(4D PC-MRI)으로 혈류를 측정"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "제브라피시 질환 모델"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "혈관 질환"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Diagnosis of Biological Flows"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "딥러닝으로 적혈구의 3차원 위치"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "해수 담수화 막과 증발기"
+   }
+  },
+  "1ac8c28030e98810deea0ad1921fd7d3": {
+   "battery": {
+    "level": 2,
+    "evidence": "리튬이온 전지와 차세대 배터리"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "고성능 전극 소재(electrode materials)를 개발"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "저온 연료전지용 비귀금속 전기촉매"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "전기화학 촉매공정"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "고성능 전극 소재(electrode materials)를 개발"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "전기화학 촉매공정"
+   }
+  },
+  "1ae444a2f44d62ba86384b57194c85ef": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "단일 분자 형광 현미경"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "단일 분자 FRET(single-molecule FRET)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "CRISPR-Cas(CRISPR-Cas 면역 체계)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "사람에게 감염되는 RNA 바이러스"
+   }
+  },
+  "1bef128cdf09045b9dc8ab50733a08e2": {
+   "ml": {
+    "level": 2,
+    "evidence": "자원이 제한된 장치에서 돌아가는 가벼운 AI"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "경량화 기법을 개발"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "Jack Unit: An Area- and Energy-Efficient"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대규모 언어 모델(LLM)"
+   }
+  },
+  "1c52ea91286390cb814c490f93ab0492": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "저항변화 메모리(RRAM"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "금속-절연체-금속(MIM) 구조 소자"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "금속-절연체-금속(MIM) 구조 소자"
+   }
+  },
+  "1c6b261317c80e62c715d3aa2377e1ce": {
+   "hardware": {
+    "level": 2,
+    "evidence": "유연한 전자 장치(soft electronics)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "3차원 운동, 변형, 유동장, 환경 특성을 측정"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "컴퓨터 비전, 자율 로봇 플랫폼"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "자율 로봇 플랫폼"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "생체의학 분야"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "적응형 유동 제어(adaptive flow control)"
+   }
+  },
+  "1d4ec3b5e4294f3d43637a3689ede475": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "세포 밖 전사 실험"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "CRISPRi 기반 표현형 스크리닝"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "합성생물학(synthetic biology)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공지능(AI)과 딥러닝으로 유전자 회로"
+   }
+  },
+  "1e0986de5992f7715872118d72e5356f": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "줄기세포 생물학, 발생생물학, 면역학"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "stem cell in mice and humans"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "골격줄기세포(skeletal stem cell, SSC)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "새로운 줄기세포 집단을 찾아내고"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "골격줄기세포(skeletal stem cell, SSC)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "골격계 질환과 신경염증성 질환"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "뼈-뇌 축(bone–brain axis)"
+   }
+  },
+  "208923b6d6740630e6871ed2f50441a9": {
+   "experiment": {
+    "level": 2,
+    "evidence": "웨이퍼 규모 성장"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "유기금속 기상 성장법(MOVPE)"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "설계하고 합성하는 것을 연구"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "새로운 양자 물질 시스템"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "condensed matter physics"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "단층 반도체"
+   }
+  },
+  "209a80e9e8e4205c5add535212b0a0ba": {
+   "robotics": {
+    "level": 2,
+    "evidence": "이동 로봇의 활용 범위"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "로봇 플랫폼을 개발"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "로봇 플랫폼을 개발"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "반복 점프 같은 동작 제어"
+   }
+  },
+  "2153cf488ec5eafa147e9fdb76e31765": {
+   "vision": {
+    "level": 2,
+    "evidence": "컴퓨터비전(computer vision)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "등변 학습(equivariant learning)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "언어 기반 로봇 조작"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "자연어로 찾아내는"
+   }
+  },
+  "21bfa9ebed9025d7da92fdae6d81c5a0": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "음이온 중합(anionic polymerization)"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "LiTFSI 리튬염을 섞어"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "투과전자현미경 등으로 분석"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Block Copolymer Self-Assembly"
+   },
+   "battery": {
+    "level": 2,
+    "evidence": "리튬 배터리의 전해질"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "PEMFC"
+   }
+  },
+  "21e55c2d3e603c3d15b6c5538dbc0ed0": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "전합성(total synthesis)"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "새로운 유기 합성 반응을 설계"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "새로운 유기 합성 반응을 설계"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Synthetic Organic Chemistry Lab"
+   }
+  },
+  "240442b3eecec4c78bf1a0cb70dedd8e": {
+   "network": {
+    "level": 2,
+    "evidence": "디지털 통신의 오류제어기술"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "Algebraic Construction"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "통신보안"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "통신을 위한 기계학습"
+   }
+  },
+  "242b80e78d0ebf34b7e88447b4be511d": {
+   "coding": {
+    "level": 2,
+    "evidence": "컴퓨터 구조(computer architecture)와 운영체제"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "시스템 보안(system security)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "DNN(심층 신경망) 가속 연구"
+   }
+  },
+  "247c2d847af8f32337fb7de6ad268360": {
+   "network": {
+    "level": 2,
+    "evidence": "무선통신과 기계학습을 결합"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "딥러닝 기반 CSI 피드백"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "KV-COBRA: KV Cache Compression"
+   }
+  },
+  "24c36e302e555d35cdf85521165d1ab9": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "통계와 계량 모형"
+   }
+  },
+  "255034de0b267f94daea8fa61dbe1bef": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "RAFT 중합으로 합성"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "RAFT 중합으로 합성"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "하이드로젤) 액추에이터"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "나노복합 고분자 젤"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "아연 금속 배터리용"
+   }
+  },
+  "269027c5b93829258d2eef4d0a38f196": {
+   "battery": {
+    "level": 2,
+    "evidence": "전고체 배터리(all-solid-state battery)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "싱크로트론과 중성자 분석"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "설계, 합성, 분석"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "전기화학 반응 메커니즘"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "설계, 합성, 분석"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "덴드라이트 다중물리 모델링"
+   }
+  },
+  "289b543fda82198b792e787643e74740": {
+   "ml": {
+    "level": 2,
+    "evidence": "AI를 효율적으로 만드는 것(Efficient AI)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "이론으로 이런 트레이드오프를 규명"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM 깊이 가지치기(pruning)"
+   }
+  },
+  "28a474665c4e83ffaea2a04b32c76017": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "실험 과제에서 자극과 반응의 관계"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "실험 과제에서 자극과 반응의 관계"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "Neural and Behavioral Psychology Studies"
+   }
+  },
+  "296439a8f29e7e50e675c0fee25ab655": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "다중오믹스(multiomics), 유세포분석(FACS)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "광음향영상(photoacoustic imaging)"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "뇌졸중 동물모델"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "진단법과 치료법으로 연결"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "혈관·면역·대사 측면"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "사람 혈전(thrombus)"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "전산유체역학(computational fluid dynamics)"
+   }
+  },
+  "29b6c1acd5aeb8b3635fafb6cf998a09": {
+   "metals": {
+    "level": 2,
+    "evidence": "구리, 고엔트로피 합금(high entropy alloy)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "나노 격렬 소성 변형"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "다중 스케일 시뮬레이션"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습(machine learning)을 활용해"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "극저온 변형"
+   }
+  },
+  "29e9926344ed3f65c2eb83ba824f0540": {
+   "experiment": {
+    "level": 2,
+    "evidence": "초고분해능 광학현미경"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "빛-물질 상호작용"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "저차원 양자 물질"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "자체 개발"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "Semiconductor metrology, inspection"
+   }
+  },
+  "2ac0c0282dded9689b48c236808ba193": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전기 신호로 양자현상을 측정하는 실험"
+   },
+   "cryogenic": {
+    "level": 2,
+    "evidence": "약 10 mK의 극저온"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "여러 물질을 쌓고 깎아 소자를 만들며"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "위상초전도체(topological superconductivity)"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "극저온 양자수송측정(quantum transport)"
+   }
+  },
+  "2bc8e818f9dc40322c04e121f5affad5": {
+   "cell_culture": {
+    "level": 2,
+    "evidence": "오가노이드 등을 배양"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "상피 세포와 세포외기질 하이드로겔"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "전기방사(electrospinning)로 나노섬유"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "상피 조직이 기계적 힘에 어떻게 반응"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "이식용 조직 재생 치료"
+   }
+  },
+  "2c77df65db93c01c187c2dcc522e2d02": {
+   "hardware": {
+    "level": 2,
+    "evidence": "생체모사 로봇"
+   },
+   "robotics": {
+    "level": 2,
+    "evidence": "Biologically-inspired robot"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "빠르게 만들고 접고 펴는 설계 방법"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "Prosthetics and Rehabilitation Robotics"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "through reinforcement learning"
+   }
+  },
+  "2cb62041f2042fee06f9fec52ac935ad": {
+   "civil_arch": {
+    "level": 2,
+    "evidence": "건축 분야에서 컴퓨터로 설계하고"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "로봇을 이용한 제작(robotic fabrication)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "Robotic Path Planning Algorithms"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습(machine learning)"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "컴퓨터 비전(computer-vision)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "알고리즘 설계(algorithmic design)"
+   }
+  },
+  "2cd5dbaa3e7b7003ea45552abfd54cc6": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전자현미경(SEM, TEM)"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "전구체(load bearing precursors)를 분리·특성화"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "바닷속 생물이 만드는 천연 소재"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "물리·화학적 성질을 분석"
+   }
+  },
+  "2d380f935fc3deb1650937ac60cf70a7": {
+   "fab": {
+    "level": 2,
+    "evidence": "나노 소자 제작"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "전기 수송 측정"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "화학 기상 증착(chemical vapor deposition, CVD)"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "원자 단위로 얇은 반도체"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "반도체와 양자물질을 설계하고 만드는"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Physics of Superconductivity"
+   }
+  },
+  "2d8a05711c73101da3adb5114339a869": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "미생물학, 분자생물학, 세포생물학"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "무균 마우스 등 여러 동물 모델"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "무균 마우스 등 여러 동물 모델"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "장내 미생물과 숙주 대사"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "비전염성 질환(non-communicable diseases)"
+   }
+  },
+  "2ee4c28811b498945b87f5d3a4aaadf0": {
+   "human_subjects": {
+    "level": 1,
+    "evidence": "실험(Experiment)과 계량 분석"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "계량 분석(Quantitative Methods)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "게임이론(Game Theory)"
+   }
+  },
+  "2eea86d1ead30fedc7b6912921bdf1b0": {
+   "experiment": {
+    "level": 2,
+    "evidence": "Photoacoustic and Ultrasonic Imaging"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "Medical Device Commercialization"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "의료 영상 처리"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "공학적으로 만든 심장 조직"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공지능을 이용한 의료 영상 처리"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "임상 연계 연구"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "뇌 노폐물 배출(glymphatic 기능)"
+   }
+  },
+  "2f3366b15c7c160f55ef87fca51bf8c8": {
+   "optimization_or": {
+    "level": 2,
+    "evidence": "망을 최적으로 운영하는 방법"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습 지도학습(supervised learning)"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "빅데이터 기반 최적 운영"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "고속 상태추정(state estimation)"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "배터리 상태추정(SOC estimation)"
+   }
+  },
+  "2f7f390939a40327ca4ee9f4b8fa02d7": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "정수론(Number Theory)"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "산술기하(Arithmetic Geometry)"
+   }
+  },
+  "3043b24cf494bc0ab566b38125401ccc": {
+   "simulation": {
+    "level": 2,
+    "evidence": "제1원리 계산(first-principles calculation)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "머신러닝 포텐셜(MLP)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "소재 성능 예측 머신러닝 모델"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "유기 리튬이온 배터리 양극 소재"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "양성자 세라믹 전기분해 셀(PCEC)"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "강유전체 HfO₂ 기반 FeRAM"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "자연어 처리(NLP) 기반"
+   }
+  },
+  "32f83f4c1e699365d95f9d3ca955a3ee": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "위상수학(topology)을 연구합니다"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "기하 위상수학(geometric topology)의 기초 이론"
+   }
+  },
+  "33527f9836f4e646879fb56c0daecd95": {
+   "metals": {
+    "level": 2,
+    "evidence": "강철(steel)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "투과전자현미경(TEM)과 현장 실험"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "극저온(약 20 K)"
+   }
+  },
+  "335967217d9237b4b019e7a4b1a6f4f3": {
+   "hardware": {
+    "level": 2,
+    "evidence": "고성능 광학 현미경을 만들고"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "고성능 광학 현미경을 만들고"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "딥러닝 기반 영상 복원"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "인공지능(AI) 영상처리"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "뇌종양, 피부암, 안구 질환"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "생체조직을 영상으로 보는 기술"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "murine corneal nerve inj"
+   }
+  },
+  "33b3a5898d5ed71e56d62df9fd6e956a": {
+   "biology": {
+    "level": 2,
+    "evidence": "후성유전학(epigenetics) 원리"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "뇌의 구조와 기능"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "유전자 전사(transcription) 조절"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "기억 엔그램(memory engram)"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "유전자 발현 조절 분석(eQTL)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "정신질환과 연관된 유전자"
+   }
+  },
+  "34883ef052dfdf9f510f3edb263aeb4b": {
+   "control": {
+    "level": 2,
+    "evidence": "공장 제어(Factory Control)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 조립 제어 로직"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "디지털 트윈(digital twin)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "작업셀 에이전트(AI agent)"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "Reconfigurable Manufacturing Systems"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "가상 시운전(virtual commissioning)"
+   }
+  },
+  "362518836bc8de853ab46d626b49e969": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "대수기하학(algebraic geometry)"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "대수기하학(algebraic geometry)"
+   }
+  },
+  "373fb625aca6568207be5d387796dfa2": {
+   "fab": {
+    "level": 2,
+    "evidence": "유기금속 화학기상증착(MOCVD"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "측벽 결함이 효율을 떨어뜨리는 원인을 분석"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "h-BN, hexagonal boron nitride)라는 2차원 소재"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "GaN-based semiconductor devices"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "AR/VR 디스플레이용"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "물 분해와 이산화탄소 환원용 전기촉매"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Electrocatalysts for Energy Conversion"
+   }
+  },
+  "37474cd82f4ae221f4dd773bd75d2771": {
+   "theory": {
+    "level": 1,
+    "evidence": "의사결정 이론(decision theory)"
+   }
+  },
+  "38edcacabe08c12e260e1654b7b4e55e": {
+   "ml": {
+    "level": 2,
+    "evidence": "트랜스포머 기반 모델의 미세 조정"
+   },
+   "nlp_llm": {
+    "level": 2,
+    "evidence": "거대언어모델(LLM, large language model)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "자연어를 SQL 질의로 바꾸는 NL2SQL"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "시계열 데이터 분석(time series analysis)"
+   }
+  },
+  "3b006d6bada5c5abf7281fc08312bbae": {
+   "coding": {
+    "level": 2,
+    "evidence": "GPU에서 관계형 질의를 실행하는 엔진(Themis)"
+   },
+   "nlp_llm": {
+    "level": 2,
+    "evidence": "다중 모달 검색 증강 생성(multi-modal RAG)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "Next-Gen LLM Inference"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 조작 분야"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "Guaranteeing the Õ(AGM/OUT) Runtime"
+   }
+  },
+  "3b3c5fe1e3c1a3aba26ffd66eb364790": {
+   "biology": {
+    "level": 2,
+    "evidence": "구조생물학(structural biology)"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "구조생물학(structural biology)과 생화학"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "3차원 분자 구조를 분석"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "생화학(biochemical) 방법"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "약물 설계의 기초 정보"
+   }
+  },
+  "3c97d90740df38121b37c4fb53a24966": {
+   "ml": {
+    "level": 2,
+    "evidence": "Queueing-Informed Machine Learning"
+   },
+   "optimization_or": {
+    "level": 2,
+    "evidence": "Reliability and Maintenance Optimization"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "대기이론의 동역학 식"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "저주파·고주파 시계열"
+   }
+  },
+  "3cf13955f9df42105905a333b6204179": {
+   "battery": {
+    "level": 2,
+    "evidence": "차세대 이차전지를 연구한다"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "전극과 전해질이 맞닿는 계면"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "유기 용매와 첨가제로"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "불에 잘 타지 않는 전해질을 만들어"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "전기화학 반응"
+   }
+  },
+  "3d82b4a08725ae170fa61511a99b613d": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "통계·계량경제 방법을 개발"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "고차원 시변 계수 추정"
+   }
+  },
+  "3f0f056e4fad5c7ff805253491ee03ff": {
+   "neuroscience": {
+    "level": 2,
+    "evidence": "분자신경과학(molecular neuroscience)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "분자·세포 수준의 변화"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "동물 모델에서 조건부 자기투여"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "ex vivo 신경생리학"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "광유전학(optogenetics)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "PTSD(외상후 스트레스 장애)"
+   }
+  },
+  "4175cb53b8b76804974ca84a08632e6f": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "동역학계(dynamical systems)와 에르고딕 이론"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "에르고딕 이론(ergodic theory)"
+   }
+  },
+  "41cb478666b8dda0b4b2a751fa53ccb0": {
+   "display": {
+    "level": 2,
+    "evidence": "OLED와 LCD 같은 디스플레이"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "키랄 액정(chiral liquid crystal)"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "늘어나는 전자소자(stretchable electronics)"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "고분자 구동기(polymer actuator)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "소프트 로보틱스(soft robotics)"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "New FET and Semiconductor"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "In-Situ Polymerized"
+   }
+  },
+  "4267bf754906d518d3be7196378a06c3": {
+   "animal": {
+    "level": 2,
+    "evidence": "쥐 같은 동물 실험"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "쥐 같은 동물 실험"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "BDNF 신호 같은 분자 경로"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "운동 생리학(Exercise Physiology)"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "해마의 신경 가소성"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "소아 비만과 노인 대사증후군"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "신경퇴행성 질환과 정신질환"
+   }
+  },
+  "4297d08f4b7dfe2755c6d814ac8ef632": {
+   "experiment": {
+    "level": 2,
+    "evidence": "X선 자유전자레이저(XFEL)"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "촉매 반응"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "액체-액체 전이(liquid-liquid transition)"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "단백질 동역학"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "nonadiabatic molecular dynamics simu"
+   }
+  },
+  "437fc8d96e56428d5871fdeedc08b4dd": {
+   "simulation": {
+    "level": 2,
+    "evidence": "완전 결합 지구시스템 모형"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "관측 자료"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "이론, 단순한 개념 모형"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 접근도 활용"
+   }
+  },
+  "4523ab01bf3bacfe42c50778873495b7": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "새로운 기능성 분자 소재를 만들고"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "새로운 기능성 분자 소재를 만들고"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Isolation of Crystalline Neutral"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "배위화학, 유기화학, 초분자화학"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자정보과학용 소재"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "에너지 저장"
+   }
+  },
+  "452ff8a514babe9a5da54bbcb5d24c32": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "DNA와 막단백질의 기계적 특성을 분석"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "자기 집게(magnetic tweezers"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "살아있는 세포와 생체분자"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Force Microscopy Techniques"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "고속·고해상도로 개발"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "나노 가공, 미세유체"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "시냅스 소포(synaptic vesicle)"
+   }
+  },
+  "46466de2356e17efde24000d5ea0db20": {
+   "ml": {
+    "level": 2,
+    "evidence": "딥러닝 기반 자동 분할 기법"
+   },
+   "vision": {
+    "level": 2,
+    "evidence": "3D 곡면 형상을 구(sphere) 위에서 표현"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "자폐, 알츠하이머, 헌팅턴병 같은 뇌 질환"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "뇌 피질(cortex)"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "학습 기반 방법 SPHARM-Reg"
+   }
+  },
+  "480bb8dec2750b8a828fa90daabe7bb4": {
+   "optimization_or": {
+    "level": 2,
+    "evidence": "조합 최적화(combinatorial optimization)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "근사 알고리즘(approximation algorithms)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "수리 모델과 휴리스틱 기법을 개발"
+   },
+   "metals": {
+    "level": 1,
+    "evidence": "철강 제강-연속주조"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "The integration of CP, AI, and OR"
+   }
+  },
+  "484ada407cce53c151266995cec8e43b": {
+   "experiment": {
+    "level": 2,
+    "evidence": "X선 자유전자레이저(XFEL)를 이용해"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "상전이(phase transition)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습으로 회절 패턴의 위상을 실시간 복원"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "Quantum control of matters"
+   }
+  },
+  "48ab3d77da069de620678d533d334880": {
+   "experiment": {
+    "level": 2,
+    "evidence": "원자 수준의 구조를 전자현미경으로 직접"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "배터리 소재(battery materials)"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "자성·강유전 연구"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "이산화탄소 전기환원용 이원자 촉매"
+   }
+  },
+  "4991f96b4d883ab628a93c7a43e9a8e4": {
+   "theory": {
+    "level": 2,
+    "evidence": "재규격화군(renormalization group)"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Advanced Condensed Matter Physics"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 임계 현상(quantum criticality)"
+   }
+  },
+  "499feb96e02a16c6360a1bb6c89b326e": {
+   "experiment": {
+    "level": 2,
+    "evidence": "주사터널링현미경(STM)으로 전자 구조를 측정"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "강상관 전자계(strongly correlated system)"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "Twisted Quantum Materials & Devices"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "2D Semiconductors"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Twisted Quantum Materials & Devices"
+   }
+  },
+  "4ad952ffe572a3156f56802fc7647dbb": {
+   "simulation": {
+    "level": 1,
+    "evidence": "Mathematical & computational modeling"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "statistical analysis"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "behavioral experiment"
+   }
+  },
+  "4c994e2f02440d465318257356a4741c": {
+   "fab": {
+    "level": 2,
+    "evidence": "Micro/Nano Fabrication"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "미세·나노 제작(micro/nano fabrication)"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "웨어러블 센서, 생체 전극"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "미세 바늘을 이용한 약물 전달"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "생명공학과 의료 분야에 적용"
+   }
+  },
+  "4c9c8ae6c2753608d1d0c9b19778d051": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "분자 설계·합성"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "Polymer Donors: Design & Synthesis"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "분자 설계·합성부터 소자 분석과 응용까지"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "유기 반도체(organic semiconductor) 소재"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "대면적 소자와 초박형 유연 소자"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "유기 트랜지스터(OFET)"
+   }
+  },
+  "4ca8ad7508926891e100437c7817f303": {
+   "experiment": {
+    "level": 2,
+    "evidence": "레이저 분광학(laser spectroscopy)"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "저차원 물질에서 일어나는 화학 원리"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Photophysics and Photochemistry"
+   }
+  },
+  "4d32b3de303245ffc0951efccf1da2d5": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "혈장 소포와 바이러스를 농축"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "다색 형광 이미징"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "세포외 소포, extracellular vesicles"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "전립선암 진단과 전이 진단에 응용"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "세포를 이용해 바이러스를 모사하는 나노소포"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "급성 신장 손상 모델에서 치료 효과"
+   }
+  },
+  "4e244bd053fe4ca49e1d5d52f21abfdc": {
+   "theory": {
+    "level": 2,
+    "evidence": "이론 컴퓨터과학 학회에 발표"
+   }
+  },
+  "50705cf571ba48309476bb553c2356b8": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "세포막 단백질을 정제(purification)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "극저온 전자현미경(cryo-EM)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "세포막 수송체(membrane transporter)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "약물의 표적이 되는 세포막 단백질"
+   }
+  },
+  "5222f40ea8b1b572af7d81cdcfdd2870": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "막 재구성(membrane reconstitution), 생화학"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "저온 전자현미경(cryo-EM)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "감각 수용체(sensory receptor)"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Discovering molecules that tune receptor"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 접근을 함께 사용"
+   }
+  },
+  "52ae979e5a521ff22239a968c4281903": {
+   "robotics": {
+    "level": 2,
+    "evidence": "자율주행 로봇 SLAM"
+   },
+   "control": {
+    "level": 2,
+    "evidence": "단일·다중 드론 제어"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "강화학습(reinforcement learning) 알고리즘"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "자체 센서 모듈 하드웨어 개발"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온 배터리의 전기화학 모델링"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "sim2real 기술"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "3D Object Detection"
+   }
+  },
+  "537bec3b2e35d774cf892c88ca3255cb": {
+   "animal": {
+    "level": 2,
+    "evidence": "쥐를 대상으로 뉴로픽셀(Neuropixels)"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "고차 인지 기능의 신경 메커니즘"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "칼슘 이미징(calcium imaging), 광유전학"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "광유전학(optogenetics)"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "고차 인지 기능의 신경 메커니즘"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "척수손상, 뇌졸중, 루게릭병 환자"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "뇌 활동을 기록하고 분석"
+   }
+  },
+  "543ee1b67121080f7ed4304b31bde36a": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "세포 수준에서 밝히는 것이 목표"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "장 오가노이드(intestinal organoid)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "장 오가노이드(intestinal organoid)를 사용"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "장내 미생물이 만들어 내는 대사산물"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "대사질환 치료제 개발"
+   }
+  },
+  "54847f8af8af755d701d642eb2889ce1": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "환자 신선 조직(fresh tissue)"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "유전자 조작 마우스와 수술 마우스 모델"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "생체 내(in vivo)에서 핵심 대사 기전을 확인"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "Cancer Metabolism"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "암 대사 억제 기술 개발"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "다중 오믹스(multi-omics)로 관찰"
+   }
+  },
+  "554745a64ecd29c66377f62d19f49169": {
+   "circuit": {
+    "level": 2,
+    "evidence": "아날로그 집적회로(analog integrated circuit)"
+   }
+  },
+  "554a685e4f5958e2476403f7d3e3633b": {
+   "hardware": {
+    "level": 2,
+    "evidence": "초음파 트랜스듀서(ultrasound transducer)를 직접 설계하"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "직접 설계하고 제작하며"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "영상과 치료를 함께 하는 의료 시스템"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Cellular Mechanics and Interactions"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "암세포의 변형능 등 세포의 물리적 특성"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "endoscopy in live pigs"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습을 활용한 세포 분석"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "인체 부착형 장비도 만든다"
+   }
+  },
+  "558d09ffc6d39954834975a364d10013": {
+   "vision": {
+    "level": 2,
+    "evidence": "영상 복원(image restoration)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "확산 모델(diffusion model)을 활용한"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Priors and Neural Network Frameworks"
+   }
+  },
+  "57060a1ca8292869afb633bb00ce7204": {
+   "simulation": {
+    "level": 2,
+    "evidence": "원자 단위 시뮬레이션(atomistic simulation)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "시뮬레이션 코드 KISSMD·KISSMC"
+   },
+   "metals": {
+    "level": 2,
+    "evidence": "마그네슘 합금과 저밀도 강의 변형 메커니즘"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "A neural network model for high entropy"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온전지 음극(Si)과 양극 재료"
+   }
+  },
+  "5830da08c1f40c9cff0b8804c57bef29": {
+   "fab": {
+    "level": 2,
+    "evidence": "Nanofabrication and Lithography"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "유연 전자소자도 설계·제작한다"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "에너지 하베스터와 움직임 센서"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "반도체 패키징"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "마이크로 LED 집적"
+   }
+  },
+  "59095330cef9138909ad7c37a95e7e55": {
+   "network": {
+    "level": 2,
+    "evidence": "5G와 6G 같은 이동통신망"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "소프트웨어 구현과 테스트베드 실험"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 캐싱과 스케줄링"
+   },
+   "xr": {
+    "level": 1,
+    "evidence": "실감형 서비스(VR, XR, 360° 영상, 증강현실)"
+   }
+  },
+  "59855345351d569dbbbbc668df19a512": {
+   "coding": {
+    "level": 1,
+    "evidence": "운영체제(operating system)"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "NAND 플래시 메모리(NAND flash memory)"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "시스템 보안(system security)"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "실제 칩으로 실험해 분석"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "긴 문맥 LLM 추론(LLM inference)"
+   }
+  },
+  "5a6db25479631b2084f1250f7d373391": {
+   "cryogenic": {
+    "level": 2,
+    "evidence": "나노켈빈(nK) 수준으로 아주 차갑게 식힌"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "양자 상태를 실험으로 확인"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Cold Atom Physics and Bose-Einstein"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "Quantum computing with polar molecules"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "Na-K 분자 생성 장치"
+   }
+  },
+  "5ae5e95e6245f2e51b32f1805bc466cf": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "Plant Molecular Biology Research"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "병 저항성을 유도하는 천연 물질"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "식물의 체관"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "차세대 염기서열분석"
+   }
+  },
+  "5b4904a849d4cce159abc577f0b063a4": {
+   "coding": {
+    "level": 2,
+    "evidence": "Efficient LLM Serving Systems"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Large-Scale Distributed Training"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대규모 언어모델(LLM) 추론 서빙 시스템"
+   }
+  },
+  "5be8ee6e811d1f31cb53ea777bb36148": {
+   "experiment": {
+    "level": 2,
+    "evidence": "시차주사열량계 DSC 분석"
+   },
+   "metals": {
+    "level": 2,
+    "evidence": "Controlling Solidification Structures"
+   },
+   "nuclear": {
+    "level": 1,
+    "evidence": "방사성 폐기물 관리"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "전산 재료과학 시뮬레이션"
+   }
+  },
+  "5f198105100143316777af8a3c5e6d4b": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "유전자 교정(genome editing) 기술"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "분자 수준에서 연구"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "Plant-Microbe Interactions and Immunity"
+   }
+  },
+  "5f98bc730b823c152bc3ad20680294bf": {
+   "theory": {
+    "level": 2,
+    "evidence": "주기 함수, 크로네커 급수, 코호몰로지"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "순수 수학 연구 중심으로 보인다"
+   }
+  },
+  "5fadaf538b1b61f0c8cb44687f67608d": {
+   "simulation": {
+    "level": 2,
+    "evidence": "제일원리 계산으로 새로운 소재를 설계"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Superconductivity and Magnetism"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "위상 밴드 분류, 강상관계"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "물성과 화학적 성질을 예측"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "머신러닝으로 물질 데이터베이스에서"
+   }
+  },
+  "5fd10c8b473c70cb02ac7d60c72c2a39": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "데이터를 분석하는 통계 방법을 개발"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "이론으로 뒷받침하는 것을 목표"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "딥러닝을 통계적 관점에서 이해하기"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "대장암 수술 후 합병증 위험 예측"
+   }
+  },
+  "61be35a942c7654bbed63bcdb44f3e70": {
+   "fab": {
+    "level": 2,
+    "evidence": "원자층 증착(ALD)으로 3차원 소자 공정"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "광시냅스 소자를 만들어"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "차세대 메모리와 뉴로모픽 반도체"
+   }
+  },
+  "629ca3005e7550e2e8d2cc633f182a47": {
+   "theory": {
+    "level": 2,
+    "evidence": "모델 검사, SMT 기반 검증, 정형 의미론"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "Maude와 K-Framework 같은 도구를 활용"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "보안 소프트웨어의 신뢰성 확보"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망의 점진적 검증"
+   }
+  },
+  "62a096b8508acdab34ad790fe6e3ec86": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "하이드로젤 기반 플랫폼"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "줄기세포 분화 유도, 심근세포 성숙"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "장기칩(organ-on-a-chip)을 개발"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "생체재료가 만나는 계면"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "조직공학과 재생의학"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "바이오프린팅 기술"
+   }
+  },
+  "66a27767c0f502b1ea8462004ebb21f7": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "실험동물과 줄기세포로 질병 모델"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "실험동물과 줄기세포로 질병 모델"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "줄기세포로 질병 모델을 만들어"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실험동물과 줄기세포로 질병 모델"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "유전 요인으로 생기는 신경발달질환"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "뇌 발달 과정에서 질환"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "난치성 뇌전증, Glioma Diagnosis"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "단일세포 수준에서 분석하는 연구"
+   }
+  },
+  "6838c45a05cd625d0fb7e987fbcf7805": {
+   "experiment": {
+    "level": 2,
+    "evidence": "THz 근접장 현미경으로 ... 영상화"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "나노 간섭 리소그래피로 만들어"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Nanophotonics"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "THz Biomedical Application"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "박테리아 세포 ... 영상화"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "역설계와 강화학습"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "입자군집 최적화 같은 계산 방법"
+   }
+  },
+  "6842f7d1d8cb3fcb0a90d165ca486c0a": {
+   "theory": {
+    "level": 2,
+    "evidence": "주된 연구 방법은 수학적 증명과 분류 이론"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "저차원 위상수학"
+   }
+  },
+  "69a14bca4d6c9bfd397ddd014cafb63c": {
+   "experiment": {
+    "level": 2,
+    "evidence": "레이저로 금속·세라믹·고분자를 정밀하게 가공"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "잔류응력, 용융풀을 시뮬레이션으로 분석"
+   },
+   "metals": {
+    "level": 1,
+    "evidence": "Metal 3D printing"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "응용 분야는 MEMS, 미세유체, 반도체"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "반도체, 디스플레이 등"
+   }
+  },
+  "6adff5a3efe38e59669333a47d29f2b6": {
+   "ml": {
+    "level": 2,
+    "evidence": "신호 처리와 기계 학습으로 진단"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "딥러닝 기반 영상 분석"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온 배터리 상태 진단"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "스위칭 시스템의 안정성과 안정화 제어기"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "스위칭 시스템의 안정성"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "시뮬레이션, 실험 장비"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "시뮬레이션, 실험 장비"
+   }
+  },
+  "6b6d785944d0b63e339c6ee33809e6bb": {
+   "ml": {
+    "level": 2,
+    "evidence": "Model Reduction and Neural Networks"
+   },
+   "simulation": {
+    "level": 2,
+    "evidence": "신경망으로 편미분방정식(PDE)을 풀거나"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "수치해석, 최적화, 머신러닝의 기초"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Mathematical Biology Tumor Growth"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "의료 영상과 암 예측 모델"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "대규모 데이터의 패턴 찾기"
+   }
+  },
+  "6b79f8637dad5c7a27a9e0b5d2798e56": {
+   "hardware": {
+    "level": 2,
+    "evidence": "밀리미터파 안테나 ... 빔조향 평면 안테나"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "레이돔 결함을 ... 영상으로 찾는 기술"
+   },
+   "network": {
+    "level": 2,
+    "evidence": "5G/6G 이동 단말"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "Phased Array Antenna Module"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "팬아웃 웨이퍼 레벨 패키징(FoWLP)"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "디스플레이 위 안테나"
+   }
+  },
+  "6cacc6370a18f07c0792abb36b37679f": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "새 분리막 소재를 개발"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "인공 물 통로를 만들어"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "분자체 분리막, 블록 공중합체"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "분자 수송 현상 이해"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온전지 양극 소재를 개선"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "폐타이어 탄소 소재를 연료전지 지지체로"
+   }
+  },
+  "6dda7a495187db5785ed7f2f11e30511": {
+   "vision": {
+    "level": 2,
+    "evidence": "컴퓨터비전을 연구합니다"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "등변 학습, 관계 표현 학습"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Open-Vocabulary 3D Instance Segmentation"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 손으로 물체를 집고 조작"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "언어로 지시를 받아"
+   }
+  },
+  "6e6098f39a29a429994ee9927724254d": {
+   "control": {
+    "level": 2,
+    "evidence": "제어 이론을 바탕으로"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "안정성 분석과 안정화"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 매니퓰레이터의 L∞ 제어"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "통신 지연이 있는 네트워크 제어 시스템"
+   }
+  },
+  "700a6fac11e8c86b953724e4774a8728": {
+   "hardware": {
+    "level": 2,
+    "evidence": "부드러운 센서를 만든다"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "웨어러블, 체내 삽입형, 조직 부착형 센서"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "유연 전자소자를 목표로"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "연성 로봇 기반 감지 플랫폼"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "웨어러블 건강 모니터링, 질병 진단"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "through reinforcement learning"
+   }
+  },
+  "70a61fac052c6b5ddcd0a4fa6afe342f": {},
+  "70abd7783b52e6b717497551092700f7": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "미생물이 유기물을 분해하는 혐기성 소화"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "반응기의 운전 성능과 메탄 생성"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "분자생물학적 접근도 시도"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "공정 제어와 인공지능으로 강우·수위"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "강우·수위·수자원을 예측"
+   },
+   "civil_arch": {
+    "level": 1,
+    "evidence": "소규모 댐의 홍수 조절"
+   }
+  },
+  "71348edd001017b9579a1eb54375ad06": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "에피택시 합성으로 ... 새로운 이차원 물질"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "Modular van der Waals MOSFETs"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "이차원 반도체 전자 소자 및 광반도체 소자"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "지능형 이차원 반도체 전자 소자"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "반데르발스 양자 소자의 물리"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "반데르발스 양자 소자 물리"
+   }
+  },
+  "715a1142968969cc852f18f49a024d7d": {
+   "biology": {
+    "level": 2,
+    "evidence": "다중 장기 오가노이드"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "정밀한 분자 진단 기술을 개발"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "오가노이드, 세포 치료제와 유전자 치료"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "실험실에서 키운 미니 장기"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "분자 탐침과 형광 영상"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "바이오 집적회로"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "바이오 집적회로"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 현상을 이용한 초고감도 바이오 센싱"
+   }
+  },
+  "749a9f72399d0927583407259ca8bd7f": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "체외와 생체 내에서 어떤 기능을 하는지 실험"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "Study of EV functions in vitro"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "Mouse Tumor Tissue‐Derived Extracellular"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실험으로 확인하며"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "세포간 정보교환을 연구"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "암 등 여러 질병과의 관련성"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "체계적으로 모은 데이터베이스"
+   }
+  },
+  "7831e17ceaa2e98fd6f9e8b10f512140": {
+   "fab": {
+    "level": 2,
+    "evidence": "펄스 레이저 증착(PLD)과 스퍼터"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "구조·전기·자기·광학 특성을 조절"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "강상관계 물질"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "멤리스터, 차세대 전자 소자"
+   }
+  },
+  "78459b9623eba5320f5e35f2002375a9": {
+   "coding": {
+    "level": 2,
+    "evidence": "자동으로 설계·검증하는 소프트웨어 도구"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "기계학습과 강화학습을 ... 적용"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "아날로그 회로 최적화, 표준 셀 생성"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "설계-공정 공동 최적화(DTCO)"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "설계 공간 최적화(DSO)"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM-Based Verilog Code Generation"
+   }
+  },
+  "7a7c467993216b7295462d37b1953ba9": {
+   "quantum": {
+    "level": 2,
+    "evidence": "양자컴퓨팅과 양자 시뮬레이션 실험"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "양자 시뮬레이션 실험을 한다"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Quantum optics and atomic interactions"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "나노공정으로 확장 가능한 양자 소자"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "초전도 큐비트"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "CMOS 기반 양자 소자, 뉴로모픽 반도체"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "양자 네트워크 노드"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "Quantum Information and Cryptography"
+   }
+  },
+  "7b54cef564a233d179c3af95248a4f40": {
+   "simulation": {
+    "level": 2,
+    "evidence": "제1원리 계산(DFT)과 간단한 물리 모형"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "전자-포논 상호작용"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망 기반 원자간 퍼텐셜"
+   }
+  },
+  "7bdd625d5a73bc4567d09c77c088a478": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "대용량 데이터로 ... 분석"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "물리학의 복잡계 이론"
+   }
+  },
+  "7c0d812e4d700c7e56af778d3a824e29": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "수학, 통계, 계산 방법으로 금융시장"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "실현 변동성을 기계학습으로 예측"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "Stochastic processes"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "Risk and Portfolio Optimization"
+   }
+  },
+  "7c29325e40e0eb662e7629967b633a0a": {
+   "experiment": {
+    "level": 2,
+    "evidence": "열전달 성능을 실험으로 분석"
+   },
+   "nuclear": {
+    "level": 2,
+    "evidence": "Advanced Nuclear Reactors"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "격자볼츠만법과 CFD 같은 수치 모사"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "원전 안전 분석용 자체 시스템 코드"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "딥러닝을 이용한 비등 현상 예측"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "뇌혈관 혈류 분석"
+   }
+  },
+  "7c88bde56638bce57265ef84445e62c6": {
+   "theory": {
+    "level": 2,
+    "evidence": "상대 트레이스 공식 접근법"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "정수론과 산술기하"
+   }
+  },
+  "7e21ea71de8805264e1b2355ef104dee": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "시험관 선택 기법으로 만들어"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "화학적으로 합성 가능한 DNA/RNA 효소"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "시험관 선택(in vitro selection)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "서열이 정해진 생체고분자"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "합성 효소(synthetic enzyme)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "진단과 표적 약물 전달"
+   }
+  },
+  "7e4f2bebec89f3ea03a3fb6e0f8bbd36": {
+   "theory": {
+    "level": 2,
+    "evidence": "전자가 어떻게 흐르는지를 이론으로 계산"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "스핀 홀 효과(spin Hall effect)"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "이론으로 계산한다"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "위상 물질(topological materials)"
+   }
+  },
+  "7e746d81c803067409011645d23fd0f1": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "Gold and Silver Nanoparticles Synthesis"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "용액 반응(solution reaction)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "나노입자 크기와 분리된 상태를 유지하는 방법"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "나노 반응기, nanoreactor"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수소 발생 반응 같은 전기촉매"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "자기공명영상(MRI) 조영제"
+   }
+  },
+  "800292c887b4b94b4e93979d95f14239": {
+   "experiment": {
+    "level": 2,
+    "evidence": "투과전자현미경(TEM)"
+   },
+   "metals": {
+    "level": 2,
+    "evidence": "강철과 합금의 성능"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습과 AI 기반 이미지 분석"
+   }
+  },
+  "801d8483ec7fd757cf6199bf99e1c5aa": {
+   "theory": {
+    "level": 2,
+    "evidence": "끈이론(string theory)과 M-이론"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "초대칭 양자장론"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자중력 이론"
+   }
+  },
+  "81c1c810531f1c7da7a18f9809b6c448": {
+   "hydrogen_fuelcell": {
+    "level": 2,
+    "evidence": "화학적 수소 저장"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "수소화·탈수소화 반응에 쓰는 촉매"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "새로운 LOHC 물질을 합성한다"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "homogeneous catalyst)를 개발하고"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "새로운 LOHC 물질을 합성한다"
+   }
+  },
+  "81c7c0d97f02350ecb115624fc80c5d2": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "2차원 반도체의 전기·광학 소자 응용"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "양자 수송, 열 수송"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "Quantum Transport"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "제일원리(first principle) 기반"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "그래핀 가장자리 전계방출 음극"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Nano vacuum devices"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "머신러닝과 FPGA를 이용한 온칩 열 예측"
+   }
+  },
+  "81e7d48be2e4126739d27db2f002e383": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "고품질 그래핀을 합성"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "전달 현상을 관찰한다"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "물과 이온이 좁은 공간을 통과하는"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "표면증강라만분광법"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Raman spectroscopy and deep"
+   }
+  },
+  "820d6eb33837425aab1270d236524366": {
+   "vision": {
+    "level": 1,
+    "evidence": "레이더 신호에서 영상을 만들고 표적을 알아보는"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Video-RF Fusion Transformer"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "Simulation of Ground Clutter"
+   }
+  },
+  "8296556464bdebca77b25830678fd37b": {
+   "biology": {
+    "level": 2,
+    "evidence": "단백질을 컴퓨터로 설계"
+   },
+   "simulation": {
+    "level": 2,
+    "evidence": "전산설계(computational design)"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "재조합 단백질을 만들어 실험"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "실험(synthetic biology)으로 검증"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습(machine learning)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "전산설계(computational design)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "바이오메디컬 응용"
+   }
+  },
+  "82f66a732f5b0cd33bb18370b079d6ba": {
+   "experiment": {
+    "level": 1,
+    "evidence": "소재 발굴부터 소자와 시스템 설계까지"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "topology-optimized heat sinks"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "열화학 수소 생산용 페라이트 탐색"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 온도 분포 예측"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "반도체 소자 열관리"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "High‐Throughput Thermodynamic"
+   }
+  },
+  "83ce9f7fb2aee838302ceebb7e9a8845": {
+   "human_subjects": {
+    "level": 1,
+    "evidence": "evidence from four countries"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "성격과 문화가 결합된 행동을 분석"
+   }
+  },
+  "852b3d30f3ef3488e21f540f2bbeccea": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "사교 위상수학(symplectic topology)"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "플로어 이론(Floer theory)"
+   }
+  },
+  "8574a1da5bda264766c8cf4ecfd83694": {
+   "circuit": {
+    "level": 2,
+    "evidence": "Analog and Mixed-Signal Circuit Design"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "큐비트를 제어하는 양자 컴퓨팅 하드웨어"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "극저온에서 동작하는 CMOS 회로"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "생체 의료 회로"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "하드웨어 보안 회로"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "8K-Spin Ising Machine IC"
+   }
+  },
+  "86b6cc6dac0b7793853eff49fe69c0ee": {
+   "biology": {
+    "level": 2,
+    "evidence": "표현형 이질성(phenotypic heterogeneity)"
+   },
+   "data_stats": {
+    "level": 2,
+    "evidence": "단일세포 RNA 시퀀싱(scRNA-seq)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습(machine learning)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "군집화 신뢰도 평가 방법"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "유전자 편집(genome editing)"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "닭 생식세포 추적"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "폐선암의 조직학적 아형 규명"
+   }
+  },
+  "86fc88408c8d1893e56ce738dfd115a7": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "고차원 데이터(변수가 아주 많은 자료)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "벌점화 추정"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "최적화(optimization) 알고리즘"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "유전체 통계학(statistical genomics)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "의료 전자건강기록"
+   }
+  },
+  "884a9749b730dbd52a38156208defe69": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "분자생물학·세포생물학 방법"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "생쥐 유전학(in vivo mouse genetics)"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "세포생물학 방법"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "다양한 실험 도구를 사용합니다"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "림프구(lymphocyte) 발달"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "치료법 개발에 기여"
+   }
+  },
+  "89315275387a6abd10753adf25862997": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "반도체 소자(나노소자)를 설계"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "ISFET·산화아연 나노선 가스 센서"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "실리콘 나노선(silicon nanowire)"
+   }
+  },
+  "89a355028e05f37b704bf98340f6f769": {
+   "nuclear": {
+    "level": 2,
+    "evidence": "방사성 폐기물을 다루며"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Radioactive element chemistry"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "요오드, 삼중수소, 우라늄을 선택적으로 포집"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Chemical Synthesis and Characterization"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "Chemical Synthesis and Characterization"
+   },
+   "civil_arch": {
+    "level": 1,
+    "evidence": "Concrete and Cement Materials Research"
+   }
+  },
+  "8a89fd3c5bc81918486a8ef633c47d51": {
+   "experiment": {
+    "level": 1,
+    "evidence": "실험, 이론 모델링, 수치 시뮬레이션"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "이론 모델링"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "수치 시뮬레이션(numerical simulation)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "소프트 로봇(soft robotics)"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "multimode morphing machines"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Model Reduction and Neural Networks"
+   }
+  },
+  "8ad648173a74311bbdf5fd7872955c27": {
+   "coding": {
+    "level": 2,
+    "evidence": "MLIR·LLVM 기반 컴파일러 백엔드"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "NPU 시뮬레이터(simulation framework)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Systems for machine learning"
+   }
+  },
+  "8b7abdfbebe2b7d0941be32a15739e90": {
+   "theory": {
+    "level": 2,
+    "evidence": "물리학 이론으로 설명하는 연구"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "비평형 통계 물리학"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "염색체의 구조와 역학"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "시뮬레이션 등을 쓴다"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "궤적 데이터를 분석하는 이론"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "베이지안 모델링, 딥러닝"
+   }
+  },
+  "8de45719ab2b8fce6893b83f3aa3300b": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "콜로이드 잉크(colloidal ink)를 만들고"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "압출식 3D 프린팅"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "표면 화학(surface chemistry)"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "무기 재료를 용액에 녹이는 방법"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Solution-processed Thin Films"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "Topology optimization"
+   }
+  },
+  "8defaf16156f18a548b41c58b006cc88": {
+   "theory": {
+    "level": 2,
+    "evidence": "정보 시스템의 이론적 한계와 최적 설계"
+   },
+   "network": {
+    "level": 2,
+    "evidence": "6G 무선 통신"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망 디코더(neural decoder)"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "동형암호(homomorphic encryption)"
+   }
+  },
+  "8e3d7359b1fc03935e7015c5d01075b3": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "확률론과 확률해석"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "수학적으로 분석한다"
+   }
+  },
+  "8fef185c8c9752d23ba2ac8b83b51ca4": {
+   "experiment": {
+    "level": 2,
+    "evidence": "광학 특성을 분광 기법으로 분석"
+   },
+   "display": {
+    "level": 2,
+    "evidence": "차세대 디스플레이용 나노소재"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "SEMICONDUCTOR Photophysics"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "페로브스카이트 태양전지"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "소자 모델링(device modeling)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공지능으로 광전소자 설계를 돕는"
+   }
+  },
+  "904a2fb1494123a4b9be99844f3d823c": {
+   "ml": {
+    "level": 2,
+    "evidence": "머신러닝·컴퓨터 비전 연구실"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Machine Learning and Data Classification"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "vision-based robot manipulation"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대형 언어 모델(LLM)"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇이 카메라 영상을 보고 물체를 다루는"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "블랙박스 최적화"
+   }
+  },
+  "913f3673099de6be55cf19a16b59522e": {
+   "fab": {
+    "level": 2,
+    "evidence": "원자층 증착 atomic layer deposition"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "에너지 소자와 반도체 소자를 만드는 연구"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "고니켈 양극재 분말"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "고체산화물 연료전지(SOFC)"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "DRAM 등 차세대 메모리"
+   }
+  },
+  "92d7e9607dd4b52271832307356acdf9": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "안구 추적(eye-tracking) 실험"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "안구 추적(eye-tracking) 실험"
+   }
+  },
+  "92f8e8cdf44ea24fa8ef01f7fdb7cc7f": {
+   "physics": {
+    "level": 2,
+    "evidence": "가속기 물리(beam physics)"
+   },
+   "nuclear": {
+    "level": 1,
+    "evidence": "미래 원자력 응용을 위한 고강도 가속기"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "플라즈마와 빔 물리를 실험하며"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "Design and beam dynamics"
+   }
+  },
+  "937965033892745d797d9ea70473f6a7": {
+   "robotics": {
+    "level": 2,
+    "evidence": "대리 로봇(surrogate robot)"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "Robot fabrication and hardware"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "하드웨어 제작"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "Robot control and manipulation"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "로봇 의수(robotic prosthetics)"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "신경 인터페이스(neural interface)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "시연 학습(learning from demonstration)"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "iPS 세포 기반 오가노이드"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "쥐 발목 외골격 재활 시스템"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "fMRI 호환 햅틱 디스플레이"
+   }
+  },
+  "946c050fc9fa8acaa8ce95b6dcc2144a": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "박막 합성과 전자 수송"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "파이 공액 분자"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "유기 반도체(organic semiconductors) 결정을 만들고"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "화학 기상 증착(CVD)"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "용액에서 화학 도핑"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "Organic semiconductors"
+   }
+  },
+  "953898cd997f22be7dced291ed7c848e": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "실리콘 MOSFET과 고유전율 절연막"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "스트레스를 가하는 측정"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "Processes to enable hysteresis-free"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "저잡음 신호처리 회로"
+   }
+  },
+  "967c529b18fde0ca165565b028340c30": {
+   "security": {
+    "level": 2,
+    "evidence": "보안과 신뢰성을 높이는 기법"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "퍼징(fuzzing)과 정적·동적 분석"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "드론과 이동 로봇을 대상으로"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "드론 군집 테스트베드(swarm testbed)를 구축"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "LLM과 멀티모달 모델의 보안 취약점"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM 기반 테스트 생성"
+   }
+  },
+  "9696f4ab695c3ea4d975561822b6c1ad": {
+   "quantum": {
+    "level": 2,
+    "evidence": "양자 광집적회로"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "나노광학(nano-photonics)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "광자쌍 광원을 찾는다"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Etch Rate Dependence of Optical Loss"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "장거리 양자통신과 양자 네트워크"
+   }
+  },
+  "972ca939d654fbf945a78039e38af29b": {
+   "simulation": {
+    "level": 2,
+    "evidence": "제일원리계산과 분자동역학 시뮬레이션"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "촉매 표면에서 일어나는 화학반응"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "새로운 계산 방법을 개발"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "물 전기분해, 연료전지"
+   }
+  },
+  "9791d5d87862c58a75052a9509f1c56d": {
+   "biology": {
+    "level": 2,
+    "evidence": "막 결합 생체분자 응축물"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "분자 수준에서 밝히는 것"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "세포 소기관끼리 맞닿는 접촉"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "소포체 스트레스 반응, 자가포식"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "유전자·세포치료제(CGT)"
+   }
+  },
+  "988399351b6bf6a86c4760b438cc6a99": {
+   "chemistry": {
+    "level": 2,
+    "evidence": "분자 하나하나의 표면 위 화학 현상"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "주사터널현미경(STM) 같은 탐침"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "진공 표면에서 열 대신 빛을"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "표면 위 광합성"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "탐침증강 라만분광법"
+   }
+  },
+  "9c2741540c4286d26221b8f2701304f2": {
+   "ml": {
+    "level": 2,
+    "evidence": "신뢰할 수 있는 머신러닝"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "Trustworthy Learning Theory"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM의 환각(hallucination) 줄이기"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "탈옥(jailbreaking) 연구와 AI 레드팀"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "실용적인 학습 알고리즘을 설계"
+   }
+  },
+  "9cc5de834480380b39a9ba040ea333ed": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "에르고딕 이론"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "Wiener-Wintner 에르고딕 정리"
+   }
+  },
+  "9df1028a57aaf356f41af2fa99a0a606": {
+   "math_pure": {
+    "level": 2,
+    "evidence": "Algebraic Geometry and Number Theory"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "쌍유리 기하, 복소 대수기하"
+   }
+  },
+  "a0077af62c6f63c9154fbfb3318181c1": {
+   "nlp_llm": {
+    "level": 2,
+    "evidence": "자연어처리(Natural Language Processing)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "사람과 컴퓨터가 말과 글로 소통하는 인공지능"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "대화 상태 추적 모듈"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "AI 생성 영상 탐지"
+   }
+  },
+  "a02cc371fd9ee9e0d19b7208562a7a5d": {
+   "chemistry": {
+    "level": 2,
+    "evidence": "연성 물질(soft materials)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "이론, 실험, 시뮬레이션으로 함께 분석"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "식품 방부제 검출 센서"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "Controlled Synthesis of Perovskite"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "분자동역학 시뮬레이션"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "세균 자기조립 기반 마이크로 로봇"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "소프트 로보틱스(soft robotics)"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "AR/VR 디스플레이"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "약물 전달 시스템"
+   }
+  },
+  "a03cbb75ef2410c17ff3bbee7cb0a455": {
+   "circuit": {
+    "level": 2,
+    "evidence": "무선 집적회로(RFIC)를 설계"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "6G 및 차세대 레이더, 5G 무선통신"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자컴퓨터 제어와 읽기 회로"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "Quantum Computer at mK Temperature"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "D-band 위상배열(phased-array) 모듈"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "Design and Implementation of CMOS-based"
+   }
+  },
+  "a0b09bd0d8be40c9663143589c83803e": {
+   "battery": {
+    "level": 2,
+    "evidence": "리튬이온배터리의 음극 소재"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실험과 이론을 함께 써서 분석"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "새 소재를 설계"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "무기 고체 전해질"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "실험과 이론을 함께 써서"
+   }
+  },
+  "a32ceefae328d34c087687edfcb376c0": {
+   "theory": {
+    "level": 2,
+    "evidence": "수학적으로 분석하는 데 초점"
+   },
+   "math_pure": {
+    "level": 1,
+    "evidence": "해의 정칙성(Hölder regularity)"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "운동론(kinetic theory) 모델"
+   }
+  },
+  "a36563bc435cf11368744c6f77218529": {
+   "chemistry": {
+    "level": 2,
+    "evidence": "화학 반응이나 광물리 과정"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "시간분해 분광법"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "진동 파동 묶음"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "quantum mechanics/molecular dynamics si"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "측정 기법과 광원을 직접 개발"
+   }
+  },
+  "a45028e4d02086882e8f135701fbedaa": {
+   "biology": {
+    "level": 2,
+    "evidence": "면역 항상성을 유지하는 전사인자"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "유전체·단백질체 분석"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "유전자 조작 마우스"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "CNS-9 결핍 마우스를 만들어"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "조절성 수지상세포(regulatory DC)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "점막 면역 조절제 개발"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "Network-based machine learning"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Network-based machine learning"
+   }
+  },
+  "a4c93740ea4fea145a9ee1eafc8d3e85": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "고분자 나노입자, 금 나노입자"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "의료용 고분자"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "운반체를 만들고"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "운반체를 만들고"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "암 면역치료(cancer immunotherapy)"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "유전자 전달(gene delivery)"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "Engineering T Cells"
+   }
+  },
+  "a5c96b621480618492d6ab4d2e19a965": {
+   "chemistry": {
+    "level": 2,
+    "evidence": "표면을 바꾸는 화학 방법"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "나노입자를 합성"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "나노입자를 합성하고 표면을 바꾸는"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "흡수·발광 분광법, 투과전자현미경"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "바이오 이미징과 암 진단"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "바이오 이미징"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "QLED 디스플레이 소재"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "양자점을 이용한 신경 신호 관찰"
+   }
+  },
+  "a79d15cffa0894704db905e541a8363f": {
+   "vision": {
+    "level": 2,
+    "evidence": "컴퓨터비전(computer vision)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "딥러닝을 바탕으로"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "모델을 연구합니다"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "Language-Driven Robot Manipulation"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "시각-언어 모델(VLM)"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "이미지 편집을 막는 이미지 보호 기술"
+   }
+  },
+  "a868304f06c2b9b99fd2c99232e036da": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "인터뷰, 설문, 로그 분석"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "공중보건 모니터링, 정신건강"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM 기반 챗봇"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "로그 분석"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "Social Robot Interaction and HRI"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "프로토타입을 만들어"
+   }
+  },
+  "a884b1d54c2547e8e5d55978297cbf47": {
+   "ml": {
+    "level": 2,
+    "evidence": "딥러닝 기술"
+   },
+   "data_stats": {
+    "level": 2,
+    "evidence": "다변량 시계열 데이터를 분석"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "다국어 LLM 지식 편집"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "Wi-Fi 기반 실내 위치 측위"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "Transformer-Based Framework"
+   }
+  },
+  "a8cb0eda141ab875fe52fa52eab88340": {
+   "simulation": {
+    "level": 2,
+    "evidence": "육지 표면 수문 모델링"
+   },
+   "data_stats": {
+    "level": 2,
+    "evidence": "구글 트렌드 같은 빅데이터"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 모델의 설명 가능성 평가"
+   },
+   "civil_arch": {
+    "level": 1,
+    "evidence": "저수지 댐 붕괴 상황을 시각화"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "무인 잠수정(ROV)으로 하천 수심을 측정"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "수량·수질을 함께 모니터링하는 기술"
+   }
+  },
+  "aa1cf9eed82e59584bfc0d4dd65c5364": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "메모리 소자(memory device)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "variable temperature Hall measurements"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "130-nm CMOS technology–based RRAM"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "아날로그 신경망 학습 알고리즘"
+   }
+  },
+  "ac5babc34e4e3e5206b8cd23b74f3948": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "차세대 반도체 재료"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "저온·저비용 공정"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Vapour-deposited high-performance tin"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "금속 할라이드 페로브스카이트"
+   }
+  },
+  "ad505cb08e854896e57bd47b92850efd": {
+   "hydrogen_fuelcell": {
+    "level": 2,
+    "evidence": "연료전지, 물 전기분해(수소 생산)"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "배터리, 폐배터리 재활용"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "전기화학 기반 에너지·소재 문제"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "포항가속기(PLS)를 활용해"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "습식 야금 공정 기술"
+   },
+   "metals": {
+    "level": 1,
+    "evidence": "합금 조성 조절, 내식성"
+   }
+  },
+  "adf0ab4b14195342b91f258f17a6c087": {
+   "physics": {
+    "level": 2,
+    "evidence": "Advanced Condensed Matter Physics"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "방사광 X선 분광, 스핀 분해 ARPES"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 자성체(quantum magnets)"
+   }
+  },
+  "aebe9a6ddab8c971ffecbd53eb58270e": {
+   "simulation": {
+    "level": 2,
+    "evidence": "공정 모사(process simulation)"
+   },
+   "optimization_or": {
+    "level": 2,
+    "evidence": "최적화"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "인공지능 기반 데이터 예측"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공지능 기반 데이터 예측"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "화학공정을 설계"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "이산화탄소와 수소를 연료·화학물질로"
+   }
+  },
+  "b19c909a5a99b205393fba060354fabd": {
+   "biology": {
+    "level": 2,
+    "evidence": "대사공학(metabolic engineering)"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "미생물을 설계해"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "고속 스크리닝을 통한 고효율 균주"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "UTR Designer"
+   }
+  },
+  "b247094125c58d6a164c12f74277b33f": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "이벤트 데이터(event data)로부터"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "시간 그래프 신경망"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대규모 언어 모델(LLM)"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "프로세스 디지털 트윈과 시뮬레이션"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "process optimization"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "병원 진료 경로·환자 흐름"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "Automatic Generation of Open Data-Based"
+   }
+  },
+  "b308f0521f94a234c1ff582231c722ab": {
+   "simulation": {
+    "level": 2,
+    "evidence": "고해상도 수치 시뮬레이션"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Flow physics"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망과 머신러닝으로 난류를 예측"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 컴퓨팅을 이용한 유동 수치"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "강화학습 기반 피치·요 제어"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수소 연료전지 차량의 다공성 수송층"
+   }
+  },
+  "b30c08316784cceb807e5a7670575269": {
+   "biology": {
+    "level": 2,
+    "evidence": "감수분열 때 상동 염색체 사이"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "면역세포학(immunocytology)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "돌연변이를 형광 종자·꽃가루 리포터"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "롱리드 시퀀싱으로 유전체 수준"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "딥러닝 이미지 분석(DeepTetrad)"
+   }
+  },
+  "b3983f02edcf344a30396594b9eb0fca": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전기 수송 특성을 측정하는 것이 기본 방법"
+   },
+   "cryogenic": {
+    "level": 2,
+    "evidence": "저온에서 네 개의 탐침을 쓰는 4탐침"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "나노 구조와 원자 크기 물질의 전자 성질"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "위상 가장자리 상태(topological edge states)"
+   }
+  },
+  "b3c9f2a39c5fb0200ee018c401cc39fb": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "Chemical Synthesis and Analysis"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "Chemical Synthesis and Analysis"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "초고효율 스크리닝과 차세대 염기서열 분석"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "화학생물학 연구실"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "단백질에 결합하는 신약후보물질"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "표적 단백질을 세포 안에서 분해"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "암과 비만 등 난치성 질환 치료제"
+   }
+  },
+  "b5530a33695bde14489bda40c348531b": {
+   "experiment": {
+    "level": 2,
+    "evidence": "넓은 면적에 균일하게 키우고"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "원자층 트랜지스터"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "준안정상(metastable phase) 물질 합성"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "2차원 반도체"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "화학적으로 민감한 전자·광학 물질"
+   }
+  },
+  "b59a79cbe921942c5d3909da04708904": {
+   "simulation": {
+    "level": 2,
+    "evidence": "원자력 열수력 시스템과 난류 유동을 수치적으로"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "물리 정보 신경망(physics-informed neural"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "신경망과 유한차분법(FDM) 결합"
+   },
+   "nuclear": {
+    "level": 2,
+    "evidence": "소형 모듈형 원자로(SMR)"
+   }
+  },
+  "b812e6346b5770c7ed8ebee2e604c589": {
+   "battery": {
+    "level": 2,
+    "evidence": "리튬 이차전지와 소듐 이차전지의 양극·음극"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "X선과 중성자 같은 빔 광원을 이용해"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "Electrochemistry of Materials"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "전극 활물질을 새로 설계하고 찾아내며"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "전기화학 반응 원리"
+   }
+  },
+  "b8974c5afcf836280e0cc027f4883b7d": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "단백질 결정화(crystallization)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "극저온 전자현미경(cryo-EM) 구조 연구"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "면역 수용체(immune receptor)의 신호전달"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "패혈증, 바이러스 감염, 암을 억제하는 항체 신약"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "expressed on CT26 tumor cells"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "분자 모델링(molecular modeling)에 활용"
+   }
+  },
+  "b9952d0611c5c0a4a350a434b644cf48": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "Industrial Data Analytics"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "deep learning-based vision"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "데이터 수집, 저장, 처리 등 데이터 엔지니어링"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "Synthetic Defect Image Generation"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "model predictive control for LPBF"
+   }
+  },
+  "ba11daf52cb269136ee35ff559d1a99d": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "현장 적외선 분석(in-situ IR 등)"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "나노촉매(nanocatalyst)를 설계해"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "반응 속도론과 현장 적외선 분석"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Catalysis and Oxidation Reactions"
+   },
+   "hydrogen_fuelcell": {
+    "level": 2,
+    "evidence": "Clean hydrogen production & storage"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "머신러닝(machine learning)으로 촉매 성능을 예측"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "AspenTech와 MATLAB을 이용한 공정 모사"
+   }
+  },
+  "bac613d80b091997629849fcf905e65c": {
+   "fab": {
+    "level": 2,
+    "evidence": "전자빔 리소그래피(EBL), 집속이온빔(FIB)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Nanofabrication and Nanomanufacturing"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "위상 광학(topological photonics)"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 포토닉스(quantum photonics)"
+   },
+   "xr": {
+    "level": 1,
+    "evidence": "AR/VR용 메타렌즈와 홀로그램"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Machine Learning, Deep Learning"
+   }
+  },
+  "bbb232e44fc51ffa9667b632efee3648": {
+   "battery": {
+    "level": 2,
+    "evidence": "차세대 배터리의 전극 소재와 계면"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "공침법(co-precipitation)으로 전구체"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "합성, 표면 코팅, 탈수, 전해질 조성 최적화"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "사이클 안정성을 개선"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "합성, 표면 코팅, 탈수, 전해질 조성"
+   }
+  },
+  "bbb84aca00701a4b4d29c69ae6ff2a8a": {
+   "theory": {
+    "level": 2,
+    "evidence": "비섭동적 현상을 엄밀하게 분석"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "끈이론(string theory)과 M-이론"
+   }
+  },
+  "bd50e21be3088f6bb6b690cf272c8d5a": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "세포 없이 시험관에서 단백질을 만드는"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "자동화 액체 처리 장비로 빠르게 준비"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "RNA and protein synthesis mechanisms"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "고리형 골격(cyclic backbone)을 가진 분자를"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "화학생물학 연구실"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "펩타이드 약물"
+   }
+  },
+  "bd6528b8c777c23bf9cc24efa89579b1": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "쓸모 있는 유기 분자를 만드는 방법"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "유기합성 반응을 효율적이고 지속가능하게"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Electrosynthesis of 1,1-Bis"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Fluorine in Organic Chemistry"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "유기계 배터리 소재 개발"
+   }
+  },
+  "c083729fa52ba4adc51b03ca7251a645": {
+   "simulation": {
+    "level": 2,
+    "evidence": "제일원리(first-principles) 계산으로 연구"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "다체 섭동 이론(many-body perturbation theory)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "계산 코드 Perturbo를 개발"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "전자-포논 상호작용"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "양자물질 속 전자와 격자 진동"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "반도체·상관전자계 물질"
+   }
+  },
+  "c1111180290fc3a3f6ef78b9cfbe9b35": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "항체 기반 치료제와 mRNA 기반 신약 후보"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "T 세포(T cell)를 활성화해"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "신약 후보를 직접 발굴"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "세포면역학 연구실"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "항암 면역치료(cancer immunotherapy)"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "Inhibits Tumor Progression"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "임상·생물정보학 연구자와 함께 분석"
+   }
+  },
+  "c174028db6bfa33551de1ecbf77feb6e": {
+   "simulation": {
+    "level": 2,
+    "evidence": "전산역학(computational mechanics)"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "심층 재료 네트워크(deep material network)"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "데이터 기반 모델링(data-driven modeling)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "연속체역학(continuum mechanics) 기반 모델"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "U-net architected deep material network"
+   }
+  },
+  "c1e42f4dae5e42465ef090fda69e81f3": {
+   "biology": {
+    "level": 2,
+    "evidence": "단백질의 구조와 기능"
+   },
+   "data_stats": {
+    "level": 2,
+    "evidence": "공개된 오믹스(omics) 데이터와 임상"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "생물정보학(bioinformatics) 도구"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "Medical bioinformatics"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "network-based deep learning model"
+   }
+  },
+  "c34e2b4ba9291346e5527d8fc2379ffb": {
+   "experiment": {
+    "level": 2,
+    "evidence": "정량적으로 측정한다"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "직접 설계·제작해서"
+   },
+   "cryogenic": {
+    "level": 2,
+    "evidence": "극저온과 자기장 조건에서"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Superconductivity"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "위상 초전도체와 관련된 물리"
+   }
+  },
+  "c36bdd99f8ce66c4a4ab7258d257c8a8": {
+   "experiment": {
+    "level": 2,
+    "evidence": "초고속 레이저 분광·이미징으로 실시간 관찰"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "나노 팹 공정으로 LED, 레이저"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "Light-matter interactions"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "vdW 양자소재의 빛-물질 상호작용"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "전계효과 트랜지스터 같은 소자"
+   }
+  },
+  "c4770c1e9d12ac61199d6e738b54115d": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "An Empirical Study of User Interventions"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "시각 분석 시스템(Visual Analytics)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "Human-AI Interaction"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "대형 언어 모델(Large Language Model, LLM)"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "DeepFake text/image/video detection"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "Human-Robot Interaction"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "에이전트 보안과 딥페이크 탐지"
+   }
+  },
+  "c55f3ac184b92d8a222a1dd536c7718e": {
+   "ml": {
+    "level": 2,
+    "evidence": "시계열 학습(time series learning) 기술"
+   },
+   "data_stats": {
+    "level": 2,
+    "evidence": "데이터 과학 연구"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "LLM 에이전트(LLM agent) 개발"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM 에이전트(LLM agent) 개발"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "산업 및 의료 AI 개발에 응용"
+   }
+  },
+  "c70973972fcfb5ab095e561d6fd81fe0": {
+   "experiment": {
+    "level": 2,
+    "evidence": "빛의 방출 시간과 스펙트럼을 측정"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Fusion plasma physics"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "이론과 실험을 함께 다룬다"
+   },
+   "nuclear": {
+    "level": 1,
+    "evidence": "핵융합 플라즈마(fusion plasma)"
+   }
+  },
+  "c7a6b2d266a4031eea305d16f9cb4c38": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "Heterocycle Synthesis"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "화합물 라이브러리 합성"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "Organic Chemistry Synthesis Methods"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "유기합성반응연구실"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "신약 후보 물질을 최적화"
+   }
+  },
+  "c7cdff754981e682e5f71a4e7426e599": {
+   "display": {
+    "level": 2,
+    "evidence": "차세대 디스플레이 기술"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "나노광학 시뮬레이션(hybrid optical"
+   },
+   "xr": {
+    "level": 1,
+    "evidence": "국방용 XR HMD"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "마이크로파·밀리미터파 통신 소자"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "Inkjet-Printed Cholesteric"
+   }
+  },
+  "ca582d6a0b812ba87c27f95338ba11dd": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "다색 유세포분석(multicolor flow cytometry)"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "유전자 조작 생쥐 모델"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "생체 내 이광자 현미경"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "면역세포와 혈관, 신경세포"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "뇌와 망막의 면역 관용"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "다색 유세포분석"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "자가면역 질환의 새로운 치료법"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "시공간 단일세포 시퀀싱"
+   }
+  },
+  "cc0b8c1255af89743b434a9a8edef471": {
+   "theory": {
+    "level": 2,
+    "evidence": "소프트웨어의 올바름을 증명"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "PyTorch, JAX, Pyro, Stan 같은 소프트웨어"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "신경망의 자동 미분"
+   },
+   "math_pure": {
+    "level": 1,
+    "evidence": "확률론과 실해석을 도구로"
+   }
+  },
+  "cc1629b654bce21536b3c021d12dfddf": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "콜로이드 입자(colloidal particles"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "합성하고 스스로 조립시켜"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "자기조립(self-assembly)시키거나"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "콜로이드 시스템 집적 연구실"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온전지의 고체 전해질"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "약물 전달이나 생체접착제에 응용"
+   }
+  },
+  "cc1d600a3f6a859f24fb5b91d04320d3": {
+   "experiment": {
+    "level": 2,
+    "evidence": "현장에서 장기 연속 관측한다"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "해양 관측 자료와 장기 연속 현장 측정"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "In Situ Carbonate Parameter Measurements"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Marine and coastal ecosystems"
+   }
+  },
+  "cca7b82b6abb2e60476e1c524a39770e": {
+   "experiment": {
+    "level": 2,
+    "evidence": "전기·스핀 수송 특성을 측정"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "단결정(single crystal)을 플럭스 성장법"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "집속이온빔과 전자빔 리소그래피로"
+   },
+   "cryogenic": {
+    "level": 2,
+    "evidence": "희석냉동기, 20 T 초전도 자석"
+   },
+   "physics": {
+    "level": 2,
+    "evidence": "Advanced Condensed Matter Physics"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "양자 물질의 새로운 물성"
+   }
+  },
+  "ccd3a21a7a4efd2d952fb45c2796c869": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "수열법, 화학 기상 증착(CVD), 전기도금"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "전이금속 나노소재 촉매를 수열법"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "태양광만으로 물을 분해하는 시스템"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "Electrochemical Nitrate Reduction"
+   },
+   "hydrogen_fuelcell": {
+    "level": 2,
+    "evidence": "Electrochemical Hydrogen Production"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "자가구동 센서도 개발"
+   }
+  },
+  "cd440bdd4e15a1ce3482a489f21f04ba": {
+   "ml": {
+    "level": 2,
+    "evidence": "인공지능 모델을 실제로 빠르고 효율적으로"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Performant System Design for AI"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "Large Language Model Optimization"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "Visual Generative Model Acceleration"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "로봇 학습과 제어의 효율화"
+   }
+  },
+  "cd66c5491d166dd5690e0e9191a58145": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "관련 유전자가 세포골격과 세포 신호전달을 어떻게"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "Ratiometric measurement of MAM Ca2+ dyna"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "during corticogenesis"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "세포 신호전달을 어떻게 조절하는지 실험한다"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "신경발달(neurodevelopment) 과정의 분자 기전"
+   },
+   "neuroscience": {
+    "level": 2,
+    "evidence": "신경발달(neurodevelopment) 과정의 분자 기전"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "Schizophrenia research and treatment"
+   }
+  },
+  "ce14ddfa72c13a81b7f8874e46c4ff7b": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "Human Performance and Workload Evaluatio"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "손 힘 측정 시스템을 개발해"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "손 힘 측정 시스템을 개발해"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "가상 인체 모델(humanoid)을 디지털 환경에서"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "간 영상 분할 딥러닝"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "간 영상 분할 딥러닝"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "간 영상 분할 딥러닝"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "헤드폼과 귀 형상 인체측정"
+   }
+  },
+  "cfb371b02971dcfe4c15bc09a01f6057": {
+   "control": {
+    "level": 2,
+    "evidence": "전력 변환기(power converter)를 제어하는 기술"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "FPGA를 이용한 제어 구현"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "FPGA를 이용한 제어 구현"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "Ge-Se 기반 선택자 메모리 소자 연구"
+   }
+  },
+  "d06da72ee798f4ba4518f6fec27c1924": {
+   "battery": {
+    "level": 2,
+    "evidence": "리튬이온전지(lithium-ion battery)의 고성능 전극"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "고분자 바인더(polymeric binder), 고분자 전해질"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "전지 안의 고분자 소재를 설계합니다"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "아가로스(agarose)를 탄화시킨 친환경 전극 소재"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "음극 소재를 개발하고"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "ZrO 2 Atomic Layer Deposition"
+   }
+  },
+  "d12e80aff84ef9dc0c0938fdbb05d8f7": {
+   "biology": {
+    "level": 2,
+    "evidence": "세포 표면 수용체(GPCR, receptor tyrosine kinase"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "막단백질 공학(membrane protein engineering)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "시간 분해 X선 결정학"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "효소의 반응 중간체와 반응 동역학"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "신약 후보를 만드는 것을 연구한다"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "시료 전달 장치(마이크로유체 칩"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "GPCR 활성을 측정하는 분석법(GPCR assay)"
+   }
+  },
+  "d178f8bb037de92f38e521ea0d0dae36": {
+   "ml": {
+    "level": 2,
+    "evidence": "임베디드 시스템 설계(embedded system design)와 딥러닝"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "신경망 하드웨어 가속기(hardware accelerator)"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "FPGA 기반 키워드 스포팅"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "병렬·분산 컴퓨팅(parallel and distributed compu"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "3D 적층 DRAM 및 다중 코어(many-core)용 메모리"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "분석적 성능 추정(analytical performance estimat"
+   }
+  },
+  "d1f96c8ff42d822dcf0489d32e075877": {
+   "fab": {
+    "level": 2,
+    "evidence": "잉크젯 인쇄 공정을 합쳐"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "3D 바이오프린팅(3D bioprinting)으로 인공피부"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "유연·신축성 반도체(flexible/stretchable semicond"
+   },
+   "display": {
+    "level": 2,
+    "evidence": "잉크젯 프린팅 디스플레이"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "맞춤형 세포 스티커로 세포 시트를 환부에 이식"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "3D 바이오프린팅(3D bioprinting)으로 인공피부"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Tissue Engineering and Bioprinting"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "재생 의료 연구도 합니다"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "고분자와 TADF 등 유기 발광 소재"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "픽셀 회로 설계를 연구합니다"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습 예측도 활용하며"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "바이오센서"
+   }
+  },
+  "d2196f415985858dcd486e6170603e16": {
+   "metals": {
+    "level": 2,
+    "evidence": "Iron and Steelmaking Processes"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "유동층 반응기를 이용한 다단계 수소 환원 실험"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "황산화 배소-침출(sulfation roasting leaching)"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "황산화 배소-침출(sulfation roasting leaching)"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수소(H2)와 수소 플라즈마를 환원제로"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "NOx 생성을 예측하는 연구"
+   }
+  },
+  "d24584a20a99a64f57a9eec4be893b96": {
+   "circuit": {
+    "level": 2,
+    "evidence": "고속 아날로그·혼합신호(analog/mixed-signal) 회로"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "FeFET-Based Neuromorphic CIM Macro"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "인체 통신(human body communication, HBC)"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "Measurement-Driven"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "레이아웃 자동 생성(layout automation)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "A CNN-Based Technique to Assist Layout"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "회로도 최적화(schematic optimization)"
+   }
+  },
+  "d70c4a6844cff7f924b9dcccee67c11b": {
+   "nuclear": {
+    "level": 2,
+    "evidence": "원자력 연료와 구조 합금 표면"
+   },
+   "metals": {
+    "level": 2,
+    "evidence": "구조 합금 표면에 얇은 막을 입히는 코팅 기술"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "조사(irradiation) 실험도 수행한다"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "cold spray, PVD, friction surfacing"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "과도 상태 안전성 해석"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "비등 열전달 분야"
+   }
+  },
+  "d794eff109e15491cfd73de56d033e3b": {
+   "network": {
+    "level": 2,
+    "evidence": "차세대 통신 파형 설계(waveform design)"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "Information Theory"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "등화기(equalizer) 설계"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "파일럿 및 위상 최적화"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공지능 기반 신호처리를"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "MIMO 채널 측정기(channel sounder)"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "금융 신호처리"
+   }
+  },
+  "d8d260d0955f816557ae98e50b287133": {
+   "simulation": {
+    "level": 2,
+    "evidence": "수치해석(numerical analysis)과 과학계산"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "Approximation theory"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "미분방정식을 컴퓨터로 정확하고 빠르게 푸는"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "위상 데이터 분석(topological data analysis)과 머신"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "이상 탐지(anomaly detection), 시계열 분석"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "혈관 흐름(vascular flow) 시뮬레이션"
+   }
+  },
+  "d914e9c6ec5c366b4347b5bb7cff8940": {
+   "physics": {
+    "level": 2,
+    "evidence": "전자들이 만드는 특이한 상태를 원자 수준에서"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "Topological Materials and Phenomena"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "ARPES, STM으로 살펴보며"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "ARPES, STM으로 살펴보며"
+   }
+  },
+  "dbfe206e4e741d56dd4362b1259c6d1f": {
+   "physics": {
+    "level": 2,
+    "evidence": "Advanced Condensed Matter Physics"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "Quantum magnetism"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "결정 성장 장치와 합성 방법을 직접 개발해"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "결정 성장 장치와 합성 방법을 직접 개발해"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "결정 성장 장치와 합성 방법을 직접 개발해"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "군론 분석"
+   }
+  },
+  "dca0e6345b09bf0340fc1f8c7b7f0417": {
+   "theory": {
+    "level": 2,
+    "evidence": "편미분방정식(partial differential equations, P"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "해의 존재성·유일성·정칙성(regularity)"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "블라소프-맥스웰 시스템(Vlasov-Maxwell system)"
+   }
+  },
+  "df4bd10ef0d157c94cc1d0af5af628d5": {
+   "ml": {
+    "level": 2,
+    "evidence": "여러 종류의 정보를 함께 이해하는 인공지능"
+   },
+   "vision": {
+    "level": 2,
+    "evidence": "시각 구조 학습(visual structure)"
+   },
+   "nlp_llm": {
+    "level": 2,
+    "evidence": "대규모 언어모델(LLM)의 계산량을 줄이고"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "시각-언어-행동 모델(VLA)"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Multimodal Dataset Distillation"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "EIT) 기반 촉각 센서를 위한 신경망"
+   }
+  },
+  "dfd0272d5b2f41688fbd0812344ec4b5": {
+   "theory": {
+    "level": 2,
+    "evidence": "논리학(logic)과 형이상학(metaphysics)"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "물리철학(philosophy of physics)"
+   }
+  },
+  "e064ea8da3398b079defc8179040f838": {
+   "ml": {
+    "level": 2,
+    "evidence": "학습 알고리즘과 시스템 효율을 함께 다룬다"
+   },
+   "nlp_llm": {
+    "level": 2,
+    "evidence": "대형 언어 모델(LLM)을 여러 GPU에서 효율적으로"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "Mixture-of-Experts), 다중 에이전트"
+   },
+   "theory": {
+    "level": 1,
+    "evidence": "알고리즘 성능을 이론적으로 분석한다"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "이미지·영상을 원하는 대로 편집하는"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "자기 진화형 로봇 계획(robotic planning)"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "신약 발굴(drug discovery)에 적용"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "프라이버시를 고려한"
+   }
+  },
+  "e291b6441c095e7ceb3d0ec36e3a38b6": {},
+  "e31d4bcbaa05eebde016e26cd1b7ea17": {
+   "control": {
+    "level": 2,
+    "evidence": "강건 제어(robust control) 이론을 연구한다"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "LMI(선형행렬부등식, linear matrix inequality) 기"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "지연 신경망과 다중 에이전트 합의"
+   }
+  },
+  "e3554116e5076775c6dbc677a3a3eb8b": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "위성 원격탐사(satellite remote sensing)"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "Atmospheric chemistry and aerosols"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "대기오염의 건강 영향"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "미래 오존 농도를 예측합니다"
+   },
+   "nuclear": {
+    "level": 1,
+    "evidence": "Environmental radiation"
+   }
+  },
+  "e361c364c0a48eb856377542256ad718": {
+   "physics": {
+    "level": 2,
+    "evidence": "양자 물질(quantum materials) 속에서 전자가"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "Ultrafast dynamics and microscopic inter"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "2차원 광학 분광(2D optical spectroscopy)을 개발해"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "2차원 광학 분광(2D optical spectroscopy)을 개발해"
+   }
+  },
+  "e38229000b5001fe589061680c785785": {
+   "chemistry": {
+    "level": 2,
+    "evidence": "유기 반도체와 고분자 소재를 중심으로"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "합성 유기 기능성 소재"
+   },
+   "semiconductor": {
+    "level": 2,
+    "evidence": "지능형 반도체 소재 플랫폼"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "새로운 소재와 소자를 만드는 연구"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "고분자 기반 반도체 웨이퍼 세정법"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "3차원 집적(monolithic 3D integration)"
+   },
+   "display": {
+    "level": 1,
+    "evidence": "늘어나는 디스플레이처럼"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "Photocatalytic Hydrogen Evolution"
+   }
+  },
+  "e3a8aed8c0f0fb63d1ec3aecddc8ebe1": {
+   "ml": {
+    "level": 2,
+    "evidence": "컴퓨터 비전과 머신러닝 알고리즘을 연구"
+   },
+   "vision": {
+    "level": 2,
+    "evidence": "의료 영상을 읽고 생성하고 해석하는"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "질병 진단과 선별 검사"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "머신러닝 알고리즘을 연구합니다"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "시각-언어 모델(vision-language models)"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "Brain-Computer Interface & Neural Signal"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "Computational Pathology"
+   }
+  },
+  "e584c5fda2b5a7b646fbf64dea55f225": {
+   "circuit": {
+    "level": 2,
+    "evidence": "CMOS 전custom 방식으로 설계한다"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "NAND 플래시, 멀티드롭 메모리 인터페이스"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "칩 안팎을 잇는 고속·저전력 데이터 연결 회로"
+   },
+   "network": {
+    "level": 1,
+    "evidence": "고속·저전력 데이터 연결 회로"
+   }
+  },
+  "e5c123f6913071fecdf558f7ee9cc4ca": {
+   "vision": {
+    "level": 2,
+    "evidence": "이미지와 영상을 더 선명하게 복원하고 편집"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "확산 모델(diffusion model) 같은 생성 사전 지식"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "학습 기반 ISP로 대체하는 방법"
+   },
+   "xr": {
+    "level": 1,
+    "evidence": "Light Field Displays"
+   }
+  },
+  "e5c3fc5f5173e1479fd4e72edd9c0599": {
+   "xr": {
+    "level": 2,
+    "evidence": "가상현실(VR/XR)과 사람-컴퓨터 상호작용"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "전기근육자극(EMS) 웨어러블, 스마트 링 같은 촉각 장치"
+   },
+   "human_subjects": {
+    "level": 2,
+    "evidence": "Perceptual Alignment of Spatial Auditory"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "촉각 장치를 설계한다"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI로 촉각을 합성하는 생성형 촉각"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "효과를 자동으로 만들어내는 4D 효과 생성"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "원격 로봇 조작"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "Haptic Augmented Reality & Medical Palpa"
+   }
+  },
+  "e647186e20b50a963bbca9c030e31a1f": {
+   "medical": {
+    "level": 2,
+    "evidence": "당뇨, 신경 질환 등을 관리하는 생체전자공학"
+   },
+   "ml": {
+    "level": 2,
+    "evidence": "강화학습(reinforcement learning) 기반 인공췌장"
+   },
+   "hardware": {
+    "level": 2,
+    "evidence": "이식형 의료기기(implantable devices)"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "장기 동물 실험용 이식형 의료기기"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "유연 다채널 전극(flexible multi-channel electro"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Wafer‐Scale Dendritic Nanoporous Platinu"
+   },
+   "neuroscience": {
+    "level": 1,
+    "evidence": "신경조절(neuromodulation) 시스템"
+   },
+   "control": {
+    "level": 1,
+    "evidence": "폐루프 제어(closed-loop) 기술"
+   },
+   "human_subjects": {
+    "level": 1,
+    "evidence": "Detecting Work-Related Stress Using Mult"
+   },
+   "vision": {
+    "level": 1,
+    "evidence": "컴퓨터 비전(computer vision)으로 식단을 분석"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "거대 언어 모델(LLM)"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "경량 온디바이스 AI(on-device AI) 시스템"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "Electrophysiological Research Platform f"
+   }
+  },
+  "e7305fdca54f5dcbc37b520ce8d41adf": {
+   "medical": {
+    "level": 2,
+    "evidence": "진단과 치료를 함께 하는 테라노시스"
+   },
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "Hydrogels: synthesis, properties, applic"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "히알루론산 기반 나노입자"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "생체재료를 만든다"
+   },
+   "animal": {
+    "level": 1,
+    "evidence": "생체 내 다광자 현미경(intravital"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "히알루론산 기반 나노입자"
+   },
+   "biology": {
+    "level": 1,
+    "evidence": "조직 재생(regenerative medicine)"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "스마트 콘택트렌즈(smart contact lens)"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "Metallic Nanowire-Film Hierarchical Stru"
+   },
+   "robotics": {
+    "level": 1,
+    "evidence": "Micro and Nano Robotics"
+   }
+  },
+  "e8e9c9ec81986f8f38a8b1f430a52b9f": {
+   "biology": {
+    "level": 2,
+    "evidence": "합성생물학(synthetic biology)을 연구합니다"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "대장균(Escherichia coli) 같은 세포 내 합성 회로"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "토홀드 스위치(toehold switch) 같은 조절 소자를 개발"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "Programming bacterial cells"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "전립선암 진단 연구"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계학습 분류기로 분석하는"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "Gene Regulatory Network Analysis"
+   }
+  },
+  "e9a460d2006f46bff940e54e8733b5b5": {
+   "optimization_or": {
+    "level": 2,
+    "evidence": "차량 경로 문제(Vehicle Routing Problem, VRP)"
+   },
+   "coding": {
+    "level": 2,
+    "evidence": "다양한 경로 최적화 알고리즘을 개발하고"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "시뮬레이션(Simulation)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "강화학습(Reinforcement Learning)을 쓴다"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수소 충전소 입지 최적화"
+   }
+  },
+  "eb842e7485c31dfa96029d1f659bf3b0": {
+   "physics": {
+    "level": 2,
+    "evidence": "하이브리드 양자 소자(hybrid quantum devices)"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "초전도 큐비트(superconducting qubit)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "힘을 정밀하게 측정하는 양자 강화 힘 센싱"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "초전도 광기계(superconducting optomechanics)"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "양자 소자 제작 연구실"
+   }
+  },
+  "eeeef3347c5bcbce52bfcf9c92531736": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "최적 지문(optimal fingerprinting) 같은 통계 기법"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "여러 지역기후모델로 비교한다"
+   }
+  },
+  "ef2b65fbe4750e574fff67eceab7d2f3": {
+   "theory": {
+    "level": 2,
+    "evidence": "계산 기하학(computational geometry) 알고리즘"
+   }
+  },
+  "ef49083053b3df4911a73fab1620e391": {
+   "theory": {
+    "level": 2,
+    "evidence": "심플렉틱 기하학(symplectic geometry)"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "라그랑주 교차 플로어 호몰로지"
+   }
+  },
+  "f037b4e02b5c35c9f16c8d2732c074b4": {
+   "data_stats": {
+    "level": 2,
+    "evidence": "copula를 이용한 의존성 모델링"
+   },
+   "security": {
+    "level": 1,
+    "evidence": "사이버 공격과 AI로 생기는 위험"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 위험 모델링"
+   }
+  },
+  "f084dcb5042b262e11b36063619dbeaf": {
+   "simulation": {
+    "level": 2,
+    "evidence": "컴퓨터 시뮬레이션으로 계산하는 전산 전자기학"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "pix2pix GAN 같은 기계학습 방법"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "CPU·GPU 병렬화로 가속한다"
+   },
+   "quantum": {
+    "level": 1,
+    "evidence": "양자 전자기 동역학"
+   }
+  },
+  "f2967b2a18bfe887c3948c9cdaa19e9f": {
+   "ml": {
+    "level": 1,
+    "evidence": "AI 음성 향상(AI speech enhancement) 모델"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "커패시터 없는 2T DRAM"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "트랜지스터의 구조와 공정을 개선"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "신뢰성(reliability)을 측정·분석"
+   }
+  },
+  "f372936f59308e64db6b1705c2085ba3": {
+   "network": {
+    "level": 2,
+    "evidence": "차세대 대규모 MIMO(Post Massive MIMO)"
+   },
+   "theory": {
+    "level": 2,
+    "evidence": "정보 전송 한계를 분석"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "AI 기반 자기 간섭 제거"
+   },
+   "optimization_or": {
+    "level": 1,
+    "evidence": "사용자 선택을 함께 최적화하는 빔포밍"
+   }
+  },
+  "f4492b80c937a00d16f88950a62351c0": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "반도체 칩을 여러 개 묶어 하나의 패키지로"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실시간·현장(in-situ) 측정"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "전기도금(electroplating) 공정"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "칩 발열을 줄이는 열 모델링"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "전기화학(electrochemistry) 기반 나노기술"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "이차전지"
+   }
+  },
+  "f48dfb2c8fdd898e352b5feec266a40d": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "3D NAND 플래시 메모리, DRAM"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "반도체 소자의 특성을 실제 측정하고 분석"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "TCAD(반도체 공정·소자 시뮬레이션)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "인공신경망(neural network) 기반 모델링"
+   },
+   "cryogenic": {
+    "level": 1,
+    "evidence": "77 K 극저온 특성 평가"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "누락값 추정(missing-value imputation)"
+   }
+  },
+  "f4c5dbf22bfa21aa4931aa7aa0faa830": {
+   "human_subjects": {
+    "level": 1,
+    "evidence": "아이의 어휘력 평가와 중재"
+   },
+   "coding": {
+    "level": 1,
+    "evidence": "LLM 기반 시스템, 수면 계획 시스템"
+   },
+   "xr": {
+    "level": 1,
+    "evidence": "모바일 확장현실(XR)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "개인화된 AI(hyper-personalization)"
+   },
+   "nlp_llm": {
+    "level": 1,
+    "evidence": "LLM 기반 시스템"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "스마트 신발로 말초 관류 모니터링"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "말초 관류 모니터링"
+   }
+  },
+  "f5d5875b5c523c59f197eb4a1b955321": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "줄기세포의 증식과 분화를 조절"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "만능줄기세포(pluripotent stem cells, PSCs)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "새로운 분자 및 세포 기전을 찾는 것"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "만능줄기세포 연구실"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "노화 억제 치료제 개발"
+   }
+  },
+  "f5debb6e781d2d6656b184ddfbbe5e41": {
+   "metals": {
+    "level": 2,
+    "evidence": "철강을 더 깨끗하고 적은 탄소로 만드는"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "실험과 열역학 예측으로 함께 봅니다"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "고온 재료 화학"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "깨끗한 수소 생산을 위한 메탄 열분해"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "폐리튬이온 배터리에서 니켈·코발트·리튬을 회수"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "Thermodynamic Modeling"
+   }
+  },
+  "f6eab148298d59247c161e08e218e116": {
+   "metals": {
+    "level": 2,
+    "evidence": "고강도·고성형성 철강(advanced steels"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "열역학과 속도론(kinetics)을 활용한"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "이중상 스테인리스강의 부식 저항"
+   }
+  },
+  "f861170d3a401a9ed8b9b591854b2888": {
+   "theory": {
+    "level": 2,
+    "evidence": "표현론(representation theory)"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "p진군(p-adic groups)"
+   }
+  },
+  "f92e9c5e032784c769136a0644be552c": {
+   "simulation": {
+    "level": 2,
+    "evidence": "대규모 시뮬레이션으로 예측"
+   },
+   "metals": {
+    "level": 2,
+    "evidence": "전기강판(electrical steel)"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "배터리 양극재(cathode)"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "기계 학습(machine learning)으로 기계적 성질"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "실험과 시뮬레이션으로 연구"
+   }
+  },
+  "f9669f40ae5aba8c9c82eb4080558182": {
+   "human_subjects": {
+    "level": 2,
+    "evidence": "사용자 경험(user experience)을 설계하고 평가"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "Using Linear Regression"
+   }
+  },
+  "f99a04f1c7ba3fe4f420c343e9c9a1ca": {
+   "physics": {
+    "level": 2,
+    "evidence": "상관 전자 상(correlated phases)"
+   },
+   "quantum": {
+    "level": 2,
+    "evidence": "위상 초전도체(topological superconductivity)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "주사터널링현미경(STM)으로 관찰"
+   },
+   "cryogenic": {
+    "level": 2,
+    "evidence": "꼬인 다층 그래핀의 비통상 초전도 관찰"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "깨끗한 소자의 거시적 전송 특성"
+   }
+  },
+  "fab2f0738d4022749d0bdc3d62f2c52a": {
+   "biology": {
+    "level": 2,
+    "evidence": "DNA 복구와 세포 내 동역학"
+   },
+   "wetlab": {
+    "level": 2,
+    "evidence": "DNA 불일치 복구(DNA mismatch repair"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "단일분자 형광 현미경"
+   },
+   "cell_culture": {
+    "level": 1,
+    "evidence": "터널링 나노튜브(tunneling nanotube"
+   },
+   "physics": {
+    "level": 1,
+    "evidence": "단일분자 생물물리 연구실"
+   },
+   "ml": {
+    "level": 1,
+    "evidence": "딥러닝 기반 형광 신호 분류"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "베이지안 궤적 모델링"
+   }
+  },
+  "fb2fac5a80ef2282b3e28bfef45b66ac": {
+   "theory": {
+    "level": 2,
+    "evidence": "양자장 이론(quantum field theory)의 수학적 기초"
+   },
+   "math_pure": {
+    "level": 2,
+    "evidence": "범주론(category theory) 주제"
+   }
+  },
+  "fd02e4de7fb8f6a4cf14050de68bca2a": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "탈세포화 조직(decellularized ECM) 기반 잉크"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "사람 조직을 만드는 연구"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "3D 프린팅(바이오프린팅, bioprinting)"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "조직 재생용 바이오잉크(bioink)"
+   },
+   "medical": {
+    "level": 2,
+    "evidence": "재생의학을 목표로 한다"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "바이오 조직과 전자 소자를 결합"
+   }
+  },
+  "fde3d0b0ec143ddc8a0d9f6fba9c40c8": {
+   "battery": {
+    "level": 2,
+    "evidence": "리튬이온 배터리와 나트륨이온 배터리의 양극"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "방사광(synchrotron) 기반의 다중 스케일 분석"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "계면 화학(interphase)"
+   },
+   "chem_synthesis": {
+    "level": 1,
+    "evidence": "새로운 양극 화학을 다루며"
+   }
+  },
+  "fdf7c49c167de224cc78528fcfdcfbe8": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "T 세포·항체 반응의 관계"
+   },
+   "animal": {
+    "level": 2,
+    "evidence": "무균 마우스(germ-free mouse)"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "무항원 마우스 모델로 비교해 규명"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "장 속 공생 미생물(gut microbiota)과 면역"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "염증성 장질환(inflammatory bowel disease"
+   }
+  },
+  "lab:sites.google.com/site/postechpolymer/home": {
+   "chem_synthesis": {
+    "level": 2,
+    "evidence": "고분자(polymer)와 소재를 합성"
+   },
+   "chemistry": {
+    "level": 2,
+    "evidence": "smart conducting small molecules"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "레이저 분광법(laser spectroscopic techniques)"
+   },
+   "wetlab": {
+    "level": 1,
+    "evidence": "고분자(polymer)와 소재를 합성"
+   },
+   "hydrogen_fuelcell": {
+    "level": 1,
+    "evidence": "수전해용 음이온 교환막(anion exchange"
+   },
+   "battery": {
+    "level": 1,
+    "evidence": "리튬이온 배터리 바인더"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "페로브스카이트 태양전지(perovskite solar"
+   }
+  },
+  "lab:www.cslab.postech.ac.kr": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "차세대 메모리 소자(next-generation memory"
+   },
+   "fab": {
+    "level": 2,
+    "evidence": "원자층 증착(ALD)으로 칼코지나이드 OTS"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "그 특성을 분석한다"
+   },
+   "circuit": {
+    "level": 1,
+    "evidence": "다중 센서 SoC 플랫폼"
+   }
+  },
+  "name:Seung Park": {
+   "wetlab": {
+    "level": 2,
+    "evidence": "시험관 재구성(in vitro reconstitution)"
+   },
+   "cell_culture": {
+    "level": 2,
+    "evidence": "살아있는 세포 영상"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "전자현미경 기법"
+   },
+   "biology": {
+    "level": 2,
+    "evidence": "막 소포 이동(membrane trafficking)"
+   },
+   "medical": {
+    "level": 1,
+    "evidence": "난치암 진단 마커를 찾고"
+   }
+  },
+  "name:Sw Chung": {
+   "semiconductor": {
+    "level": 2,
+    "evidence": "차세대 메모리 반도체 소자/공정 연구실"
+   },
+   "fab": {
+    "level": 1,
+    "evidence": "새로운 소재에 맞는 원자층 공정을 개발"
+   },
+   "experiment": {
+    "level": 1,
+    "evidence": "MoO2 박막을 만드는 연구"
+   },
+   "simulation": {
+    "level": 1,
+    "evidence": "TCAD 시뮬레이션으로 설계"
+   },
+   "data_stats": {
+    "level": 1,
+    "evidence": "제품 수율(yield)의 관계를 통계적으로 분석"
+   }
+  },
+  "name:조길원": {
+   "fab": {
+    "level": 2,
+    "evidence": "유연하고 값싼 유기 전계효과 트랜지스터"
+   },
+   "experiment": {
+    "level": 2,
+    "evidence": "용매증기 어닐링으로 소자 성능"
+   },
+   "semiconductor": {
+    "level": 1,
+    "evidence": "π-공액 유기 반도체"
+   },
+   "chemistry": {
+    "level": 1,
+    "evidence": "분자를 자기조립(self-assembly)시키는"
+   },
+   "hardware": {
+    "level": 1,
+    "evidence": "피부형 센서"
+   }
+  }
+ }
+}
