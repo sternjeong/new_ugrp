@@ -283,6 +283,15 @@ FEW_RELATED = '입력과 가까운 연구실이 많지 않아 관련도가 높�
 # Course labs the search itself did not find: at most this many cards (course-led, otherwise), and outside a
 # course-led query their list counts half in the fusion.
 COURSE_ONLY_CARDS, COURSE_WEIGHT = (4, 2), 0.5
+# Team feedback 2026-11-29 (docs/plans/2026-11-28-engine-rnd.md, R14): a lab the reranker reads as about a disliked
+# subject (probability >= AVOID_EXCLUDE, and above its probability for the likes) is left out, not only discounted; and
+# a course link adds COURSE_BONUS (COURSE_BONUS_LED when every liked phrase names a class) to the lab's reranker
+# probability instead of its own list. Course-led reading also catches topics that share a class title ('HCI',
+# 'rl', '원전 데이터에 딥러닝'), where the doubled course list put class cards above labs researching the topic.
+# Chosen on dev (623 queries), held-out test (364, Opus grades with a per-lab dislike check): the bonus nDCG@10
+# +0.0051 [+0.0014, +0.0089]; the exclusion dislike-violating labs per query -0.063 [-0.117, -0.020] at nDCG
+# -0.0012 [-0.0043, +0.0017]. A higher threshold excluded fewer violating labs at no gain in nDCG.
+AVOID_EXCLUDE, COURSE_BONUS, COURSE_BONUS_LED = 0.2, 0.05, 0.1
 EVIDENCE_SHOWN, SEARCH_MEMO, QUOTABLE_TEXT = 3, 64, 40
 CHUNK_SECTION = {'paper': 'representative_paper', 'intro': 'research_intro', 'profile': 'research_area'}
 CHUNK_LABEL = {'paper': '논문', 'intro': '연구소개', 'profile': '연구 분야'}  # a lab summary (R2) is never shown
@@ -322,6 +331,8 @@ class RagQueryEngine(CuratedQueryEngine):
         self.rerank_floor = True        # hide labs under RERANK_FLOOR when the reranker is confident
         self.badge_floor = True         # '관심과 일치' needs BADGE_FLOOR
         self.lexical_gate = True        # skip the worker's off-topic check for <= 3 words found in lab material
+        self.dislike_exclude = True     # leave out labs the reranker reads as about a dislike (AVOID_EXCLUDE)
+        self.course_bonus = True        # a course link is COURSE_BONUS(_LED) on the reranker probability, not its own list
 
     def search(self, text, allow_remote=True, rewrite=True):
         """rewrite=False: no new R7 rewrite (a client over its hourly limit); rewrites already made are still used."""
@@ -363,20 +374,26 @@ class RagQueryEngine(CuratedQueryEngine):
         from .rag.remote import Refused
         try:
             # Course labs are judged by the reranker too, so the floor and the dislikes apply to them as well.
-            ranking, cards, judged = self.ranked(likes or [norm], dislikes, remote, gate, rewrite,
-                                                 extra=tuple(linked) if self.course_judging else ())
+            ranking, cards, judged, excluded = self.ranked(likes or [norm], dislikes, remote, gate, rewrite,
+                                                           extra=tuple(linked) if self.course_judging else ())
         except Refused as refusal:
             intent, message = REFUSALS.get(refusal.args[0], REFUSALS['off_topic'])
             result.update(intent=intent, message=message, mode='embedding')
             return result
+        linked = {lid: link for lid, link in linked.items() if lid not in excluded}
+        if excluded:
+            result['excluded'] = len(excluded)
         confident = self.rerank_floor and bool(judged) and max(judged.values()) >= CONFIDENT
         if self.course_judging:
             if confident:
                 linked = {lid: link for lid, link in linked.items() if lid in cards or judged.get(lid, 0.0) >= RERANK_FLOOR}
             course_only = [lid for lid in self.rag_fuse(linked, led, []) if lid not in cards][:COURSE_ONLY_CARDS[0 if led else 1]]
             linked = {lid: link for lid, link in linked.items() if lid in cards or lid in course_only}
-        fused = [lid for lid in self.rag_fuse(linked, led, ranking, COURSE_WEIGHT if self.course_judging else 1.0)
-                 if not self.conflicts_with_dislikes(lid, dislikes)]
+        if self.course_bonus and judged:
+            fused = self.course_plus(linked, ranking, judged, COURSE_BONUS_LED if led else COURSE_BONUS)
+        else:
+            fused = self.rag_fuse(linked, led, ranking, COURSE_WEIGHT if self.course_judging else 1.0)
+        fused = [lid for lid in fused if not self.conflicts_with_dislikes(lid, dislikes)]
         out = []
         for lid in fused[:TOP_N]:
             card = cards.get(lid)
@@ -403,8 +420,9 @@ class RagQueryEngine(CuratedQueryEngine):
         return leads, [f for f in out.get('facets', []) if f not in leads]
 
     def ranked(self, likes, dislikes, remote=True, gate=None, rewrite=True, extra=()):
-        """(lab ids best first, {lab id: card}, {lab id: reranker probability}) for the liked and disliked phrases;
-        memoized per phrase set. extra: labs the reranker judges even outside the first candidates (course labs)."""
+        """(lab ids best first, {lab id: card}, {lab id: reranker probability}, {lab ids left out for a dislike}) for the
+        liked and disliked phrases; memoized per phrase set. extra: labs the reranker judges even outside the first
+        candidates (course labs)."""
         # The phrases as written go first, with the worker's refusal check: an off-topic query costs no rewrite.
         found = self.retriever.lab_scores(list(likes) + list(dislikes), remote=remote, gate=gate)
         groups = [self.group(p, remote and rewrite) for p in likes]
@@ -419,7 +437,7 @@ class RagQueryEngine(CuratedQueryEngine):
         # rewrite's, whichever matches the lab better) and the weakest condition's (AND).
         labs = [lid for lid in found[likes[0]] if lid in self.catalog.profiles]
         if not labs:
-            return [], {}, {}
+            return [], {}, {}, set()
         score = lambda p, lid: found[p].get(lid, (0.0, []))[0]
         both = lambda values: values[0] if len(values) == 1 else (values[0] + min(values[1:])) / 2
         combine = lambda values: values[0] if len(values) == 1 else self.combiner(values)
@@ -436,7 +454,10 @@ class RagQueryEngine(CuratedQueryEngine):
         # Professors sharing a lab homepage (meta.group) are one card at the best member's rank (D2).
         ranking, members = self.fold(penalized(mean_z, penalties, raw if self.dislike_gate else None), chunks)
         english = [leads[1] for leads, _ in groups if len(leads) > 1] if self.rerank_english else []
-        judged = self.rerank(likes, dislikes, ranking, members, chunks, remote, english, extra, labs, penalties) if self.reranker else {}
+        judged, excluded = self.rerank(likes, dislikes, ranking, members, chunks, remote, english, extra, labs, penalties) if self.reranker else ({}, set())
+        ranking = [lid for lid in ranking if lid not in excluded]  # before MIN_CARDS and MIN_SHOWN: no exception keeps them
+        if not ranking:
+            return [], {}, judged, excluded
         if judged:
             ranking = sorted((lid for lid in judged if lid in ranking), key=lambda lid: -judged[lid]) + [lid for lid in ranking if lid not in judged]
         best = max(raw.values())
@@ -453,14 +474,15 @@ class RagQueryEngine(CuratedQueryEngine):
                 if self.badge_floor and judged[lid] < BADGE_FLOOR:
                     cards[lid]['matched_topics'] = []
         if judged or not self.reranker:  # a first pass the reranker missed is not kept: the next search tries again
-            self._memo[key] = (kept, cards, judged)
+            self._memo[key] = (kept, cards, judged, excluded)
             if len(self._memo) > SEARCH_MEMO:
                 self._memo.popitem(last=False)
-        return kept, cards, judged
+        return kept, cards, judged, excluded
 
     def rerank(self, likes, dislikes, ranking, members, chunks, remote, english=(), extra=(), labs=(), penalties=()):
-        """{lab id: cross-encoder probability, discounted by how surely the lab is about a disliked subject} for the
-        first candidates and `extra` (R5); {} when the worker does not answer (the first-pass order stays).
+        """({lab id: cross-encoder probability, discounted by how surely the lab is about a disliked subject} for the
+        first candidates and `extra` (R5), {lab ids left out for a dislike}); ({}, set()) when the worker does not answer
+        (the first-pass order stays).
         The reranker also reads the dislikes as a query of their own: '웻랩은 싫고', '동물실험은 꺼려져' are about how a
         lab works, which a similarity penalty on the first pass cannot see."""
         from .rag import rerank
@@ -474,15 +496,16 @@ class RagQueryEngine(CuratedQueryEngine):
             probs = self.reranker.score(join([*likes, *english]), docs, likes, remote=remote)
             avoid = self.reranker.score(join(dislikes), docs, likes, remote=remote) if dislikes and self.dislike_rerank else [0.0] * len(top)
         except Unavailable:
-            return {}
+            return {}, set()
         if not self.dislike_rerank:  # the earlier penalty: probability off per unit of the dislike's z-score above average
             penalty = {lid: 0.0 for lid in top}
             for table in penalties:
                 z = dict(zip(labs, zscores([table.get(lid, 0.0) for lid in labs])))
                 for lid in top:
                     penalty[lid] += rerank.DISLIKE_Z * max(0.0, z.get(lid, 0.0))
-            return {lid: p - penalty[lid] for lid, p in zip(top, probs)}
-        return {lid: p * (1 - rerank.DISLIKE * a) for lid, p, a in zip(top, probs, avoid)}
+            return {lid: p - penalty[lid] for lid, p in zip(top, probs)}, set()
+        excluded = {lid for lid, p, a in zip(top, probs, avoid) if self.dislike_exclude and a >= AVOID_EXCLUDE and a > p}
+        return {lid: p * (1 - rerank.DISLIKE * a) for lid, p, a in zip(top, probs, avoid) if lid not in excluded}, excluded
 
     def summaries(self):
         """{lab id: its summary chunk (R2)}, from the chunk file the retriever loaded."""
@@ -517,6 +540,14 @@ class RagQueryEngine(CuratedQueryEngine):
         for i, lid in enumerate(courses):
             weight[lid] += (2 if led else weight_beside) / (RRF_K + i + 1)
         return sorted(weight, key=lambda lid: -weight[lid])
+
+    @staticmethod
+    def course_plus(linked, ranking, judged, bonus=None):
+        """One order for the search's labs and the course labs, by the reranker probability on their research material;
+        a course link adds `bonus` (COURSE_BONUS). Labs the reranker did not judge keep their order after the rest."""
+        bonus = COURSE_BONUS if bonus is None else bonus
+        plus = lambda lid: judged.get(lid, -1.0) + (bonus if lid in linked else 0.0)
+        return sorted(dict.fromkeys([*ranking, *linked]), key=lambda lid: -plus(lid))
 
     def rag_card(self, lab_id, score, chunks, variants, avoided=None):
         """avoided: {chunk id: score for a disliked phrase}; a chunk at least that close to a dislike is dropped."""

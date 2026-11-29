@@ -236,6 +236,27 @@ class RagEngineTests(unittest.TestCase):
         ids = [c['id'] for c in engine.search('단백질 구조는 좋은데 로봇은 싫어')['labs']]
         self.assertNotEqual(ids[0], self.labs[4])
 
+    def test_a_lab_about_a_dislike_is_left_out_even_from_the_first_three(self):
+        disliked = self.catalog.profiles[self.labs[4]]['lab_name']
+
+        def rerank(q):
+            if q['query'] == '로봇':
+                return [0.95 if d.startswith(disliked) else 0.0 for d in q['documents']]
+            return [0.8 if d.startswith(disliked) else 0.001 for d in q['documents']]
+        engine, _ = self.engine({'단백질 구조': self.flat(self.labs[4], 0.5), '로봇': {lid: 0.1 for lid in self.labs}}, rerank=rerank)
+        result = engine.search('단백질 구조는 좋은데 로봇은 싫어')
+        self.assertNotIn(self.labs[4], [c['id'] for c in result['labs']])
+        self.assertEqual(result['excluded'], 1)
+        engine._memo.clear()
+        engine.dislike_exclude = False
+        self.assertIn(self.labs[4], [c['id'] for c in engine.search('단백질 구조는 좋은데 로봇은 싫어')['labs']])  # off: discounted only
+
+    def test_a_course_link_is_a_small_plus_on_the_reranker_probability(self):
+        linked = {'x': (0.9, None, 'teaches')}
+        judged = {'a': 0.9, 'b': 0.3, 'x': 0.25, 'c': 0.01}
+        self.assertEqual(RagQueryEngine.course_plus(linked, ['a', 'b', 'c', 'd'], judged, bonus=0.1), ['a', 'x', 'b', 'c', 'd'])
+        self.assertEqual(RagQueryEngine.course_plus(linked, ['a', 'b', 'c', 'd'], judged, bonus=0.0)[:3], ['a', 'b', 'x'])
+
     def test_a_broad_dislike_only_costs_labs_closer_to_it_than_to_the_likes(self):
         from curri.curated_query_engine import penalized_z
         scores, dislike = {'a': 0.9, 'b': 0.5, 'c': 0.4}, {'a': 0.8, 'b': 0.7, 'c': 0.1}
@@ -278,7 +299,8 @@ class RagEngineTests(unittest.TestCase):
             validate({}, {'likes': [], 'intent': 'maybe'})
 
     def test_each_quality_switch_can_be_turned_off_for_measurement(self):
-        switches = ('dislike_gate', 'dislike_rerank', 'course_judging', 'clean_rerank_query', 'rerank_floor', 'badge_floor')
+        switches = ('dislike_gate', 'dislike_rerank', 'course_judging', 'clean_rerank_query', 'rerank_floor', 'badge_floor',
+                    'dislike_exclude', 'course_bonus')
         sent = []
         engine, _ = self.engine({'단백질 구조': self.flat(self.labs[3], 0.9), '로봇': self.flat(self.labs[4], 0.1)},
                                 rerank=lambda q: sent.append(q['query']) or [0.9] + [0.001] * (len(q['documents']) - 1))

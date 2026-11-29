@@ -145,7 +145,7 @@ async function runSearch(payload) {
     }
   }
   state.results = r.labs;
-  state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || [], mirror: r.mirror || null};
+  state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || [], mirror: r.mirror || null, excluded: r.excluded || 0};
   mirrorInit(r.mirror);
 }
 
@@ -202,6 +202,7 @@ function searchInfoHTML() {
   const likes = (i.interpretation && i.interpretation.likes) || [], dislikes = (i.interpretation && i.interpretation.dislikes) || [];
   const parts = [];
   if (i.intent === 'search' && (likes.length || dislikes.length)) parts.push(`<div class="interest-line"><span class="micro">이렇게 이해했어요</span>${likes.map(x => `<span class="pill">${h(x)}</span>`).join('')}${dislikes.map(x => `<span class="pill method">제외 · ${h(x)}</span>`).join('')}</div>`);
+  if (i.intent === 'search' && i.excluded) parts.push(`<p class="micro">제외하고 싶다고 한 분야가 주된 연구인 연구실 ${i.excluded}곳은 목록에서 뺐어요.</p>`);
   if (i.intent === 'search') parts.push(mirrorHTML());
   if (i.intent === 'search' && i.message && (state.results || []).length) parts.push(`<div class="notice">${h(i.message)}</div>`);
   if (i.uncertain) parts.push('<div class="notice">관심을 정확히 이해했는지 확실하지 않아요. 위에 이해한 내용이 맞는지 확인하고, 아니라면 다른 표현으로 다시 적어 보세요.</div>');
