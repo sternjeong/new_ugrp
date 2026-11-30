@@ -17,7 +17,7 @@ from .mailer import Mailer
 from .notifier import Notifier
 from .privacy import load_slots
 from .qna import LabQnA
-from .research_guide import LabPapers, ResearchGuide
+from .research_guide import Chunks, LabPapers, ResearchGuide, WikiTerms
 from .watch import LabWatch
 
 
@@ -51,9 +51,13 @@ class Platform:
         self.feedback = Feedback(store, catalog, self.secret, cfg('expansions.json'))
         self.llm = LLMJobs(store, _read(cfg('llm_worker_token')))
         papers = LabPapers(Path(data_dir) / 'papers.jsonl') if data_dir else LabPapers(Path('/nonexistent'))
-        self.guide = ResearchGuide(catalog, papers)
+        self.guide = ResearchGuide(catalog, papers, Chunks(Path(data_dir) / 'search_chunks.jsonl' if data_dir else None))
         self.llm.register('guide', self.guide.validate)
+        self.guide.terms = WikiTerms(store)
         self.llm.register('summary', self.guide.validate_summary)
+        self.llm.register('wiki', self.guide.validate_wiki)
+        self.llm.register('wiki_pre', self.guide.validate_wiki)
+        self.llm.register('evidence', self.guide.validate_evidence)
         self.watch = LabWatch(store, catalog, papers, self.mailer, site.get('openalex_mailto'))
         self.qna = LabQnA(store, catalog)
         self.notifier = Notifier(store, self.mailer)

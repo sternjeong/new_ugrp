@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400}
+DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400}
 
 
 class QuotaExceeded(RuntimeError):
@@ -86,6 +86,11 @@ class LLMJobs:
             self.cond.notify_all()
         return self._public(row)
 
+    def bump(self, key, kind):
+        """A student asked for a job that was only queued ahead of time: move it up to the kind a waiting student gets."""
+        with self.store.db() as db:
+            db.execute("UPDATE llm_jobs SET kind=? WHERE cache_key=? AND status='queued'", (kind, key))
+
     def get(self, job_id=None, key=None):
         with self.store.db() as db:
             row = (db.execute('SELECT * FROM llm_jobs WHERE id=?', (job_id,)) if job_id is not None else
@@ -97,7 +102,9 @@ class LLMJobs:
         with self.store.db() as db:
             db.execute('BEGIN IMMEDIATE')
             db.execute("UPDATE llm_jobs SET status='queued' WHERE status='running' AND started<?", (now - LEASE,))
-            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY (kind!='query'), (kind='summary'), id LIMIT 1").fetchone()
+            # A student is waiting on query, guide and a clicked wiki page; summaries, evidence notes and pre-made wiki pages are made ahead of time.
+            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY CASE kind WHEN 'query' THEN 0 WHEN 'guide' THEN 1 WHEN 'wiki' THEN 2 "
+                             "WHEN 'summary' THEN 3 WHEN 'evidence' THEN 4 ELSE 5 END, id LIMIT 1").fetchone()
             if row is None:
                 return None
             db.execute("UPDATE llm_jobs SET status='running', started=?, attempts=attempts+1 WHERE id=?", (now, row['id']))

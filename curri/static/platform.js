@@ -93,16 +93,46 @@ function platformSidebarHTML(lab) {
 }
 function platformAfterDetail() {
   const id = state.lab?.id; if (!id) return;
-  loadSummary(id); loadWatch(id); loadQna(id);
+  loadSummary(id); loadEvidence(id); loadWatch(id); loadQna(id);
   if (['queued', 'running'].includes(state.guide?.ai?.status)) pollGuide(id, Date.now());
+}
+// A short plain-language note under each highlighted passage. The server starts writing them the moment the lab is opened.
+async function loadEvidence(labId, tries = 0, chunk = '') {
+  // chunk: the passage this student's search matched (its note is made on its own); otherwise the lab page's own passages.
+  const mine = b => chunk ? b.dataset.eid === 'c:' + chunk : !b.dataset.eid.startsWith('c:');
+  const boxes = () => [...document.querySelectorAll('.ev-explain')].filter(mine);
+  if (!boxes().length) return;
+  if (tries === 0) {
+    boxes().forEach(b => { if (!b.dataset.done) b.innerHTML = '<p class="micro ev-wait">쉬운 설명을 준비하고 있어요…</p>'; });
+    if (!chunk) { const c = document.querySelector('.ev-explain[data-eid^="c:"]'); if (c) loadEvidence(labId, 0, c.dataset.eid.slice(2)); }
+  }
+  const r = await api(`evidence?lab_id=${encodeURIComponent(labId)}${chunk ? '&chunk=' + encodeURIComponent(chunk) : ''}`).catch(() => null);
+  if (!r || state.lab?.id !== labId) return;
+  if (r.status === 'done') {
+    boxes().forEach(b => {
+      const n = r.items[b.dataset.eid];
+      b.dataset.done = '1';
+      b.innerHTML = n ? `<p class="ev-explain-label">쉬운 설명</p><p>${h(n.plain)}</p>${n.connection ? `<p class="ev-connection"><b>이어지는 점</b> ${h(n.connection)}</p>` : ''}` : '';
+    });
+  } else if (['queued', 'running'].includes(r.status) && tries < 30) { setTimeout(() => loadEvidence(labId, tries + 1, chunk), 4000); }
+  else boxes().forEach(b => { if (!b.dataset.done) b.innerHTML = ''; });
 }
 async function loadSummary(labId, tries = 0) {
   const box = el('easy-summary'); if (!box) return;
   const r = await api(`summary?lab_id=${encodeURIComponent(labId)}`).catch(() => null);
   if (!r || state.lab?.id !== labId || !el('easy-summary')) return;
-  if (r.status === 'done') { el('easy-summary').innerHTML = summaryHTML(r.summary) + citedHTML(r.cited); api('event', {name: 'summary_view'}).catch(() => {}); }
-  else if (['queued', 'running'].includes(r.status) && tries < 25) { el('easy-summary').innerHTML = '<p class="micro">연구실 자료를 쉬운 말로 정리하고 있어요…</p>' + citedHTML(r.cited); setTimeout(() => loadSummary(labId, tries + 1), 8000); }
-  else el('easy-summary').innerHTML = citedHTML(r.cited);
+  const papersBox = el('easy-papers');
+  if (r.status === 'done') {
+    const parts = summaryParts(r.summary);
+    el('easy-summary').innerHTML = parts.intro;
+    if (parts.focus && el('focus-rows')) el('focus-rows').innerHTML = parts.focus;
+    if (papersBox) papersBox.innerHTML = parts.papers + citedHTML(r.cited);
+    api('event', {name: 'summary_view'}).catch(() => {});
+  } else if (['queued', 'running'].includes(r.status) && tries < 25) {
+    el('easy-summary').innerHTML = '<p class="d3-muted">연구실 자료를 쉬운 말로 정리하고 있어요…</p>';
+    if (papersBox) papersBox.innerHTML = '<p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p>' + citedHTML(r.cited);
+    setTimeout(() => loadSummary(labId, tries + 1), 8000);
+  } else { el('easy-summary').innerHTML = ''; if (papersBox) papersBox.innerHTML = citedHTML(r.cited) || '<p class="d3-muted">지금은 논문 설명을 만들 수 없어요.</p>'; }
 }
 // "<교수> 교수님 연구실은 …" for every lab: the AI sentence sometimes opens with its own subject ("이 연구실은"), which is
 // replaced by the lab's name so all one-liners read the same way.
@@ -120,10 +150,11 @@ function onelinerHTML(text, lab) {
   const particle = own && !['은', '는'].includes(own[1]) ? own[1] : topic;
   return `<strong class="lab-subject">${h(subject)}</strong>${particle} ${h(own ? text.slice(own[0].length) : text)}`;
 }
-function summaryHTML(s) {
-  const focus = (s.focus || []).length ? `<div class="easy-focus"><p class="ev-title">중점 연구 주제</p>${s.focus.map(f => `<p><b>${h(f.title)}</b> ${h(f.plain)} <span class="micro">근거: ${h(f.basis)}</span></p>`).join('')}</div>` : '';
-  const papers = s.papers.length ? `<p class="micro easy-basis">초록이 공개된 이 연구실 논문 가운데 가장 최근에 나온 ${s.papers.length}편을 쉽게 풀었어요.</p>${s.papers.map((p, i) => `<div class="easy-paper"><p class="ev-title"><span class="easy-num">${i + 1}.</span> ${h(p.title)}</p><p class="micro easy-venue">${h([p.venue, p.year].filter(Boolean).join(' · '))}</p><p>${h(p.plain)}</p>${p.terms.length ? `<dl class="terms">${p.terms.map(t => `<div><dt>${h(t.term)}</dt><dd>${h(t.meaning)}</dd></div>`).join('')}</dl>` : ''}<a class="small-link" href="${h(p.url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a></div>`).join('')}` : '';
-  return `<details class="easy-summary" open><summary>이 연구실은 어떤 곳인가요 <span class="pill neutral">AI 요약</span></summary><p class="oneliner">${onelinerHTML(s.lab_oneliner, state.lab)}</p>${focus}${papers}<p class="micro">연구실 자료와 초록을 바탕으로 AI가 풀어 쓴 설명이에요. 정확한 내용은 원문을 확인하세요. 교수님의 지도 방식이나 연구실 분위기는 공개 자료에 없어 다루지 않았어요. 선배 후기를 참고해 주세요.</p></details>`;
+function summaryParts(s) {
+  const intro = `<section class="d3-sec easy-summary"><p class="d3-kicker">AI 요약</p><p class="oneliner">${onelinerHTML(s.lab_oneliner, state.lab)}</p><p class="micro">연구실 자료와 초록을 바탕으로 AI가 풀어 쓴 설명이에요. 정확한 내용은 원문을 확인하세요. 교수님의 지도 방식이나 연구실 분위기는 공개 자료에 없어 다루지 않았어요.</p></section>`;
+  const focus = (s.focus || []).length ? `<ul class="d3-rows">${s.focus.map(f => `<li><button type="button" class="d3-row" data-action="wiki" data-term="${h(f.title)}"><span><b>${h(f.title)}</b><small>${h(f.plain)}</small></span><i class="chev" aria-hidden="true">›</i></button></li>`).join('')}</ul>` : '';
+  const papers = s.papers.length ? `<p class="micro easy-basis">초록이 공개된 이 연구실 논문 가운데 가장 최근에 나온 ${s.papers.length}편을 쉽게 풀었어요.</p>${s.papers.map((p, i) => `<div class="easy-paper"><p class="ev-title"><span class="easy-num">${i + 1}.</span> ${h(p.title)}</p><p class="micro easy-venue">${h([p.venue, p.year].filter(Boolean).join(' · '))}</p><p>${h(p.plain)}</p>${p.terms.length ? `<dl class="terms">${p.terms.map(t => `<div><dt><button type="button" class="wiki-term" data-action="wiki" data-term="${h(t.term)}">${h(t.term)}</button></dt><dd>${h(t.meaning)}</dd></div>`).join('')}</dl>` : ''}<a class="small-link" href="${h(p.url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a></div>`).join('')}` : '';
+  return {intro, focus, papers};
 }
 function citedHTML(c) {
   if (!c || (!c.papers.length && !c.note)) return '';
@@ -147,10 +178,46 @@ function qnaHTML(q) {
   return `<section id="qna" class="community"><h2>익명 질문</h2><p class="sub">질문자는 ‘익명 학생’으로만 보여요. 이 연구실 인증 선배가 답해요.</p>${ask}${items || '<div class="empty small"><p>아직 질문이 없어요. 첫 질문을 남겨 보세요.</p></div>'}</section>`;
 }
 
+// ---- wiki pages: tap a hard word in the guide and read an explainer written for a newcomer ----
+// The server marks hard words as [[word]]; only words the model itself wrote can be opened (GET /api/wiki).
+function wikiText(text) {
+  return h(text).replace(/\[\[([^\[\]|]{2,20})\]\]/g, (_, w) => `<button type="button" class="wiki-term" data-action="wiki" data-term="${w}">${w}</button>`);
+}
+function exploreHTML(t) {
+  const items = (t.explore || []).filter(e => e.term);
+  return items.length ? `<div class="wiki-explore"><p class="micro">더 궁금해진다면</p>${items.map(e => `<button type="button" class="wiki-chip" data-action="wiki" data-term="${h(e.term)}"><b>${h(e.term)}</b><span>${h(e.teaser)}</span></button>`).join('')}</div>` : '';
+}
+function wikiPageHTML(page, back) {
+  const body = page.sections.map(s => `<section><h3>${h(s.heading)}</h3><p>${wikiText(s.body)}</p></section>`).join('');
+  const link = page.lab_link ? `<blockquote class="wiki-lab"><p class="micro">이 연구실 자료에서</p><p>“${h(page.lab_link.quote)}”</p><p>${h(page.lab_link.note)}</p>${page.lab_link.url ? `<a class="micro" href="${h(page.lab_link.url)}" target="_blank" rel="noopener noreferrer">원문 보기 · ${h(page.lab_link.kind)} ↗</a>` : ''}</blockquote>` : '';
+  const next = page.next.length ? `<div class="wiki-explore"><p class="micro">이어서 궁금해진다면</p>${page.next.map(e => `<button type="button" class="wiki-chip" data-action="wiki" data-term="${h(e.term)}"><b>${h(e.term)}</b><span>${h(e.teaser)}</span></button>`).join('')}</div>` : '';
+  return `<article class="wiki">${back}<h2 id="sheet-title">${h(page.title)}</h2><p class="wiki-hook">${h(page.hook)}</p>${body}${link}${page.think ? `<p class="wiki-think"><b>생각해 보기</b> ${h(page.think)}</p>` : ''}${next}<p class="micro">연구실 자료와 일반 지식을 바탕으로 AI가 쓴 설명이에요. 연구실 관련 문장은 원문과 대조했지만, 그 밖의 내용은 직접 확인해 보세요.</p></article>`;
+}
+async function openWiki(term, fromBack = false) {
+  const labId = state.lab?.id; if (!labId || !term) return;
+  state.wiki = state.wiki || {stack: []};
+  if (!fromBack && state.wiki.stack[state.wiki.stack.length - 1] !== term) state.wiki.stack.push(term);
+  const stack = state.wiki.stack, back = stack.length > 1 ? `<button type="button" class="text-button" data-action="wiki-back">← ${h(stack[stack.length - 2])}</button>` : '';
+  const dialog = $('#sheet-dialog');
+  if (!dialog.open) dialog.showModal();
+  $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p class="micro"><span class="spinner" aria-hidden="true"></span> 처음 보는 사람도 읽을 수 있게 설명을 쓰고 있어요. 처음 여는 말은 10~40초쯤 걸려요.</p></article>`;
+  for (let i = 0; i < 40; i++) {
+    const r = await api(`wiki?lab_id=${encodeURIComponent(labId)}&term=${encodeURIComponent(term)}`).catch(e => ({status: 'error', error: e.message}));
+    if (state.wiki.stack[state.wiki.stack.length - 1] !== term || !dialog.open) return;
+    if (r.status === 'done') { $('#sheet-body').innerHTML = wikiPageHTML(r.page, back); $('#sheet-body').scrollTop = 0; api('event', {name: 'wiki_view'}).catch(() => {}); return; }
+    if (!['queued', 'running'].includes(r.status)) {
+      const why = {limited: '요청이 많아 잠시 멈췄어요. 조금 뒤에 다시 눌러 주세요.', offline: 'AI 작업자가 잠시 쉬고 있어요. 조금 뒤에 다시 눌러 주세요.', unavailable: '지금은 설명을 만들 수 없어요.'}[r.status] || r.error || '설명을 만들지 못했어요. 다시 눌러 주세요.';
+      $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p>${h(why)}</p></article>`; return;
+    }
+    await new Promise(res => setTimeout(res, 3000));
+  }
+  $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p>아직 설명이 만들어지는 중이에요. 잠시 뒤에 다시 눌러 주세요.</p></article>`;
+}
+
 // ---- AI research guide ----
 function aiGuideHTML(guide) {
   const ai = guide.ai; if (!ai) return '';
-  if (ai.status === 'done') return `<section class="ai-guide"><div class="ai-head"><h3>AI가 고른 학부생 연구 주제</h3><span class="pill neutral">AI 제안 · 근거 인용은 원문과 대조했어요</span></div><div class="ai-topics">${ai.topics.map((t, i) => `<article class="topic-card ai"><span class="pill neutral">${h(t.difficulty)}</span><h4>${h(t.title)}</h4><p class="question">${h(t.question)}</p><p>${h(t.interest_link)}</p>${t.courses.length ? `<div class="course-mini"><p>내가 수강한 과목과의 연결</p>${t.courses.map(c => `<p><b>${h(c.name)}</b> — ${h(c.concept)}: ${h(c.how_used)}</p>`).join('')}</div>` : ''}${t.gaps.length ? `<p class="micro">더 배우면 좋은 것: ${t.gaps.map(h).join(', ')}</p>` : ''}<p class="first-step"><b>첫 단계</b> ${h(t.first_step)}</p><details><summary>이 주제의 근거</summary>${evidence(t.evidence)}</details><div class="feedback" data-topic="${i}"><span class="micro">이 제안이 도움이 됐나요?</span><button class="fb-btn" data-action="guide-feedback" data-topic="${i}" data-helpful="1">도움 됐어요</button><button class="fb-btn" data-action="guide-down" data-topic="${i}">아쉬워요</button></div></article>`).join('')}</div>${ai.next_courses.length ? `<div class="ai-next"><h4>다음에 수강해 볼 과목</h4>${ai.next_courses.map(c => `<p><b>${h(c.name)}</b> <span class="micro">${h(c.code)}</span> — ${h(c.reason)}</p>`).join('')}</div>` : ''}${ai.caution ? `<p class="micro">${h(ai.caution)}</p>` : ''}${guide.ai_previous?.length ? `<p class="micro">이전 제안(${guide.ai_previous.map(t => h(t.title)).join(' · ')})과 다른 방향으로 다시 받은 결과예요.</p>` : ''}</section>`;
+  if (ai.status === 'done') return `<section class="ai-guide"><div class="ai-head"><h3>AI가 고른 학부생 연구 주제</h3><span class="pill neutral">AI 제안 · 근거 인용은 원문과 대조했어요</span></div>${ai.topics.some(t => t.plain) ? '<p class="micro wiki-tip">밑줄 친 말을 누르면 처음 보는 사람도 읽을 수 있는 설명이 열려요.</p>' : ''}<div class="ai-topics">${ai.topics.map((t, i) => `<article class="topic-card ai"><h4>${h(t.title)}</h4>${t.hook ? `<p class="hook">${wikiText(t.hook)}</p>` : ''}${t.plain ? `<p class="plain">${wikiText(t.plain)}</p>` : ''}${exploreHTML(t)}<p class="first-step"><b>첫 단계</b>${wikiText(t.first_step)}</p><details class="topic-more"><summary>연구 질문과 근거 더 보기</summary><div class="more-body"><p class="lbl">연구 질문</p><p>${wikiText(t.question)}</p>${t.interest_link ? `<p class="lbl">내 관심과의 연결</p><p>${h(t.interest_link)}</p>` : ''}${t.courses.length ? `<p class="lbl">내가 수강한 과목과의 연결</p>${t.courses.map(c => `<p><b>${h(c.name)}</b> — ${h(c.concept)}: ${h(c.how_used)}</p>`).join('')}` : ''}${t.gaps.length ? `<p class="lbl">더 배우면 좋은 것</p><ul>${t.gaps.map(g => `<li>${h(String(g).replace(/[.,\s]+$/, ''))}</li>`).join('')}</ul>` : ''}<p class="lbl">이 주제의 근거</p>${evidence(t.evidence)}</div></details><div class="feedback" data-topic="${i}"><span class="micro">이 제안이 도움이 됐나요?</span><button class="fb-btn" data-action="guide-feedback" data-topic="${i}" data-helpful="1">도움 됐어요</button><button class="fb-btn" data-action="guide-down" data-topic="${i}">아쉬워요</button></div></article>`).join('')}</div>${ai.next_courses.length ? `<div class="ai-next"><h4>다음에 수강해 볼 과목</h4>${ai.next_courses.map(c => `<p><b>${h(c.name)}</b> <span class="micro">${h(c.code)}</span> — ${h(c.reason)}</p>`).join('')}</div>` : ''}${ai.caution ? `<p class="micro">${h(ai.caution)}</p>` : ''}${guide.ai_previous?.length ? `<p class="micro">이전 제안(${guide.ai_previous.map(t => h(t.title)).join(' · ')})과 다른 방향으로 다시 받은 결과예요.</p>` : ''}</section>`;
   if (['queued', 'running'].includes(ai.status)) return '<section class="ai-guide pending"><p><span class="spinner" aria-hidden="true"></span> AI가 이 연구실의 최근 논문과 내 관심·수강 과목을 보고 주제를 고르고 있어요. 보통 30초쯤 걸려요.</p></section>';
   if (ai.status === 'no_consent') return `<section class="ai-guide muted"><p>AI 연구 가이드는 해외 처리 동의가 있어야 만들 수 있어요. <button class="text-button inline" data-action="toggle-overseas">동의하고 AI 가이드 받기</button></p></section>`;
   if (ai.status === 'limited') return '<section class="ai-guide muted"><p>AI 가이드 요청이 많아 잠시 멈췄어요. 아래 기본 가이드를 먼저 보고, 나중에 다시 눌러 주세요.</p></section>';
@@ -211,6 +278,8 @@ function reviewReportHTML(r) {
 function platformClick(name, button) {
   if (feedbackClick(name, button)) return true;
   const id = Number(button.dataset.id);
+  if (name === 'wiki') { openWiki(button.dataset.term); return true; }
+  if (name === 'wiki-back') { const st = state.wiki.stack; st.pop(); openWiki(st[st.length - 1], true); return true; }
   if (name === 'forgot') { openForgot(); return true; }
   if (name === 'coffeechat') { openCoffeeChat(id); return true; }
   if (name === 'report') { openReport(button.dataset.kind, id); return true; }

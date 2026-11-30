@@ -104,7 +104,7 @@ function evidenceList(list) {
     if (!e.kind) return `<div class="evidence"><p>${h(e.text)}</p>${(e.urls||[]).map((url,i) => `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">원문 ${e.urls.length > 1 ? i+1 : ''} ↗</a>`).join('')}</div>`;
     const kind = `<span class="ev-kind">${h(e.kind)}${e.year?` · ${h(e.year)}`:''}</span>`;
     if (e.tags) return `<div class="evidence">${kind}<p class="ev-tags">${e.tags.map(h).join(' · ')}</p>${sourceLinks(e)}</div>`;
-    return `<div class="evidence">${kind}${e.title && e.section!=='research_intro' ? `<p class="ev-title">${h(e.title)}</p>` : ''}${e.snippet ? `<p class="ev-snippet">${marked(e.snippet, e.marks)}</p>` : ''}${sourceLinks(e)}${e.full ? `<details class="ev-full"><summary>${e.section==='representative_paper'?'초록 전체':'전체 보기'}</summary><p>${h(e.full)}</p></details>` : ''}</div>`;
+    return `<div class="evidence">${kind}${e.title && e.section!=='research_intro' ? `<p class="ev-title">${h(e.title)}</p>` : ''}${e.snippet ? `<p class="ev-snippet">${marked(e.snippet, e.marks)}</p>` : ''}${e.eid && e.snippet ? `<div class="ev-explain" data-eid="${h(e.eid)}"></div>` : ''}${sourceLinks(e)}${e.full ? `<details class="ev-full"><summary>${e.section==='representative_paper'?'초록 전체':'전체 보기'}</summary><p>${h(e.full)}</p></details>` : ''}</div>`;
   }).join('');
 }
 function steps(active) { return `<ol class="steps" aria-label="진행 단계">${['연구실 고르기','수강한 과목 표시','연구 가이드'].map((label,n)=>`<li${active===n+1?' aria-current="step"':''}>${label}</li>`).join('')}</ol>`; }
@@ -218,7 +218,7 @@ function renderResults() {
 function courseLinkHTML(course) {
   const l = course.link;
   if (!l) return `<div class="evidence"><span class="ev-kind">과목 소개</span>${(course.intro&&course.intro.length?course.intro:[course.evidence]).map(x=>`<p class="ev-snippet">${h(x)}</p>`).join('')}<p class="micro">과목 설명과 연구실 자료가 전체적으로 비슷하다는 자동 계산 결과예요. 실제로 이어지는지는 강의계획서에서 확인해 주세요.</p></div>`;
-  return `<div class="evidence"><span class="ev-kind">이 과목에서</span><p class="ev-snippet">${marked(l.course_line, l.course_marks)}</p>${l.course_full?`<details class="ev-full"><summary>전체 보기</summary><p>${h(l.course_full)}</p></details>`:''}</div><div class="evidence"><span class="ev-kind">연구실 자료 · ${h(l.lab_kind)}</span><p class="ev-title">${h(l.lab_title)}</p>${l.lab_snippet?`<p class="ev-snippet">${marked(l.lab_snippet, l.lab_marks)}</p>`:''}${l.lab_full?`<details class="ev-full"><summary>전체 보기</summary><p>${h(l.lab_full)}</p></details>`:''}</div><p class="micro">겹치는 표현으로 찾은 연결이에요. 공식 선수과목은 아니에요.</p>`;
+  return `<div class="evidence"><span class="ev-kind">이 과목에서</span><p class="ev-snippet">${marked(l.course_line, l.course_marks)}</p>${l.course_full?`<details class="ev-full"><summary>전체 보기</summary><p>${h(l.course_full)}</p></details>`:''}</div><div class="evidence"><span class="ev-kind">연구실 자료 · ${h(l.lab_kind)}</span><p class="ev-title">${h(l.lab_title)}</p>${l.lab_snippet?`<p class="ev-snippet">${marked(l.lab_snippet, l.lab_marks)}</p>`:''}${l.lab_full?`<details class="ev-full"><summary>전체 보기</summary><p>${h(l.lab_full)}</p></details>`:''}</div>${l.eid?`<div class="ev-explain" data-eid="${h(l.eid)}"></div>`:''}<p class="micro">겹치는 표현으로 찾은 연결이에요. 공식 선수과목은 아니에요.</p>`;
 }
 function courseItem(course) {
   return `<article class="course-item" data-course-search="${h([course.name,course.code,...(course.other_codes||[])].join(' ').toLowerCase())}"><label><input type="checkbox" data-course-id="${h(course.id)}" ${state.selected.has(course.id)?'checked':''}><div><span class="course-name">${h(course.name)}</span><span class="course-code">${h([course.code,...(course.other_codes||[])].join(' · '))}</span><p class="course-reason">${h(course.reason)}</p></div></label><details><summary>${course.link?'어떤 내용이 이어지나요?':'과목 소개 보기'}${course.quality_flags.includes('compound_course_code_not_split')?' · 복합 코드 확인 필요':''}</summary>${courseLinkHTML(course)}</details></article>`;
@@ -235,14 +235,58 @@ function researchResultHTML(research) {
   const related=(research.related || []).map(p=>`<li><a href="${h(p.url)}" target="_blank" rel="noopener noreferrer">${h(p.title)}</a> (${h(p.year || '연도 미확인')})</li>`).join('');
   return `<section class="guide-column"><h3>선택한 연구와 참고 논문</h3>${chosen?`<ul>${chosen}</ul>`:'<p>선택한 논문이 없어요. 연구실의 연구 내용부터 살펴볼 수 있어요.</p>'}${research.unavailable?'<p>참고 논문을 지금 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>':(refs?`<p>선택한 논문이 직접 인용한 논문 중 인용 수가 높은 후보예요. 연구의 기초 논문인지와 학습 적합성은 확인이 필요해요.</p><ul>${refs}</ul>`:(chosen?'<p>확인된 참고 논문이 없어요.</p>':''))}${related?`<p>같은 교수의 논문 중 제목 단어가 겹치는 연구예요. 연결은 원문을 확인해 주세요.</p><ul>${related}</ul>`:''}</section>`;
 }
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 12v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z" class="bm" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+const TABS = [['overview', '개요'], ['papers', '연구·논문'], ['courses', '관련 과목'], ['reviews', '후기'], ['guide', '내 가이드']];
+function rowsOf(items) { return `<ul class="d3-rows">${items.map(x => `<li><span class="d3-row plain">${h(x)}</span></li>`).join('')}</ul>`; }
+function reviewRowHTML() {
+  const s = state.community?.summary;
+  return `<section class="d3-sec"><div class="d3-line"><h2>연구참여 후기</h2><button type="button" class="d3-more" data-action="tab" data-tab="reviews">전체 보기 <i aria-hidden="true">›</i></button></div><p class="d3-muted">${s && s.count ? `후기 ${s.count}개 · 평균 ${s.overall.toFixed(1)}점` : '아직 후기가 없어요. 첫 후기를 남겨 보세요.'}</p></section>`;
+}
 function renderDetail() {
-  setView('detail'); const lab=state.lab;
-  const concerns = lab.quality_flags.filter(f => !['collection_date_unknown','recruitment_status_unverified'].includes(f));
-  main.innerHTML = `${pageTop(state.guide?3:2)}<div class="detail-layout"><aside class="lab-sidebar"><h2>${h(nameOf(lab))}</h2>${subtitleOf(lab)?`<p class="micro">${h(subtitleOf(lab))}</p>`:''}<p class="professor">${h(lab.department)}</p>${overviewHTML(lab,6,true)}${lab.overview?(lab.overview.classification.length?`<p class="micro">대표 논문의 OpenAlex 주제 분류</p>${tags(lab.overview.classification.map(label=>({label})))}`:''):tags(lab.topics.filter(t=>t.weight!=='secondary'))}<a class="small-link" href="${h(lab.url)}" target="_blank" rel="noopener noreferrer">홈페이지에서 더 알아보기 ↗</a>${platformSidebarHTML(lab)}<details><summary>연구 내용과 출처</summary>${evidence(lab.evidence)}</details><details><summary>추천을 읽기 전에</summary><p class="micro">현재 모집 여부와 연구실 분위기는 확인되지 않았어요. ${concerns.length ? '일부 자료는 내용이 부족하거나 추가 확인이 필요합니다.' : ''} 교수별 자료가 공동 홈페이지를 공유할 수 있어요.</p></details><p class="micro">${state.session.user?'로그인한 계정에 탐색을 이어갑니다.':'첫 연구실은 로그인 없이 끝까지 볼 수 있어요.'}</p></aside><section class="detail-main"><h2>이 연구실과 이어지는 과목</h2><p class="sub">수강한 과목에 표시하면 가이드에 반영돼요. 아직 수강한 과목이 없어도 가이드를 볼 수 있어요.</p>${researchSelectionHTML(lab.research_papers)}<div class="selection-head"><input id="course-filter" type="search" aria-label="연관 과목 찾기" placeholder="과목명·코드로 찾기"><span class="selection-count"><b id="selected-count">${state.selected.size}</b>개 수강 표시</span></div><p class="micro">연관 과목 ${lab.courses.length}개 · 공식 필수과목 목록이 아닙니다.</p><div class="course-list">${lab.courses.length ? lab.courses.map(courseItem).join('') : '<div class="empty"><p>보유한 자료에서 연관 과목을 찾지 못했어요. 수강 선택 없이 연구 내용부터 살펴볼 수 있습니다.</p></div>'}</div><p id="course-filter-empty" class="micro" hidden>조건에 맞는 과목이 없어요.</p><div class="selection-actions"><p>수강 여부로 실력이나 지원 자격을 판단하지 않아요.</p><button class="primary" data-action="guide">${state.guide?'선택한 과목으로 다시 보기':'나의 연구 가이드 보기'}</button></div><p id="dirty-notice" class="dirty-notice" hidden>수강 선택이 바뀌었어요. 가이드를 다시 확인해 주세요.</p><div id="guide-content">${state.guide?guideHTML(state.guide):''}</div><section class="save-panel"><h3>후보로 저장하기</h3><p>이 연구실이 마음에 드는 이유나 더 알아볼 점을 적어 두면 ‘나의 탐색’에서 다시 볼 수 있어요.</p><label for="note">메모<textarea id="note" maxlength="2000" placeholder="이 연구실이 궁금한 이유는…">${h(state.note)}</textarea></label><div class="save-actions"><button class="secondary" data-action="save">${state.saved?'메모 저장하기':'후보와 메모 저장'}</button><button class="text-button" data-action="results">다른 연구실도 알아보기</button></div></section>${communityHTML()}<section id="qna" class="community"></section></section></div>`;
+  setView('detail'); const lab = state.lab;
+  if (!TABS.some(([k]) => k === state.tab) || (state.tab === 'guide' && !state.guide)) state.tab = 'overview';
+  const concerns = lab.quality_flags.filter(f => !['collection_date_unknown', 'recruitment_status_unverified'].includes(f));
+  const found = (state.results || []).find(r => r.id === lab.id), interest = state.session?.profile?.interests || '';
+  const q = found?.evidence?.[0], twin = q && lab.evidence.find(e => e.snippet && e.snippet === q.snippet);
+  const areas = (lab.overview?.items || lab.topics.filter(t => t.weight !== 'secondary').map(t => t.label)).slice(0, 6);
+  const why = found ? `<section class="d3-sec"><h2>내 관심과 연결되는 이유</h2>${interest ? `<p class="d3-interest">“${h(interest.length > 80 ? interest.slice(0, 80) + '…' : interest)}”</p>` : ''}<p>${h(found.reason || '')}</p>${q ? `<div class="d3-quote"><p class="ev-snippet">${marked(q.snippet, q.marks)}</p>${twin ? `<div class="ev-explain" data-eid="${h(twin.eid)}"></div>` : (q.chunk_id ? `<div class="ev-explain" data-eid="c:${h(q.chunk_id)}"></div>` : '')}<p class="micro">${h(q.kind || '연구실 자료')} · ${sourceLinks(q)}</p></div>` : ''}</section>` : '';
+  const tab = ([k, label]) => `<button type="button" role="tab" id="tab-${k}" class="d3-tab${state.tab === k ? ' on' : ''}" data-action="tab" data-tab="${k}" aria-selected="${state.tab === k}" ${k === 'guide' && !state.guide ? 'hidden' : ''}>${label}${k === 'courses' ? ` <b id="tab-course-count" ${state.selected.size ? '' : 'hidden'}>${state.selected.size}</b>` : ''}</button>`;
+  const panel = (k, body) => `<div class="d3-panel" role="tabpanel" data-panel="${k}" ${state.tab === k ? '' : 'hidden'}>${body}</div>`;
+  main.innerHTML = `<div class="d2 d3">
+    <div class="d3-bar"><button type="button" class="d3-icon" data-action="results" aria-label="연구실 목록으로">${ICON.back}</button><span class="d3-grow"></span><button type="button" class="d3-icon" data-action="share" aria-label="링크 복사">${ICON.share}</button></div>
+    <header class="d3-head"><p class="d3-dept">POSTECH ${h(lab.department)}</p><h1>${h(nameOf(lab))}</h1>${subtitleOf(lab) ? `<p class="d3-sub">${h(subtitleOf(lab))}</p>` : ''}${areas.length ? `<p class="d3-tagline">${areas.slice(0, 3).map(h).join(' · ')}</p>` : ''}<p class="d3-links"><a href="${h(lab.url)}" target="_blank" rel="noopener noreferrer">연구실 홈페이지 ↗</a><span id="watch-box"></span></p></header>
+    <nav class="d3-tabs" role="tablist" aria-label="연구실 정보">${TABS.map(tab).join('')}</nav>
+    ${panel('overview', `${why}<div id="easy-summary"></div><section class="d3-sec"><h2>주요 연구 분야</h2><div id="focus-rows">${areas.length ? rowsOf(areas) : '<p class="d3-muted">연구실 자료에서 분야를 찾지 못했어요.</p>'}</div></section>${reviewRowHTML()}<section class="d3-sec save-panel"><h2>내 메모</h2><p class="d3-muted">이 연구실이 궁금한 이유를 적어 두면 ‘나의 탐색’에서 다시 볼 수 있어요.</p><label class="sr-only" for="note">메모</label><textarea id="note" maxlength="2000" placeholder="이 연구실이 궁금한 이유는…">${h(state.note)}</textarea><button class="secondary" data-action="save">${state.saved ? '메모 저장하기' : '후보와 메모 저장'}</button></section><p class="micro d3-foot">${state.session.user ? '로그인한 계정에 탐색을 이어갑니다.' : '첫 연구실은 로그인 없이 끝까지 볼 수 있어요.'}</p>`)}
+    ${panel('papers', `${researchSelectionHTML(lab.research_papers)}<section class="d3-sec"><h2>최근 논문</h2><div id="easy-papers"><p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p></div></section><section class="d3-sec"><h2>연구실 자료와 출처</h2>${evidence(lab.evidence)}${lab.overview?.classification?.length ? `<details class="class-tags"><summary>대표 논문의 주제 분류</summary>${tags(lab.overview.classification.map(label => ({label})))}</details>` : ''}</section><details class="d3-note"><summary>추천을 읽기 전에</summary><p class="micro">현재 모집 여부와 연구실 분위기는 확인되지 않았어요. ${concerns.length ? '일부 자료는 내용이 부족하거나 추가 확인이 필요합니다.' : ''} 교수별 자료가 공동 홈페이지를 공유할 수 있어요.</p></details>`)}
+    ${panel('courses', `<section class="d3-sec course-block"><h2>이 연구실과 이어지는 과목</h2><p class="d3-muted">수강한 과목에 표시하면 가이드에 반영돼요. 아직 수강한 과목이 없어도 가이드를 만들 수 있어요.</p><div class="selection-head"><input id="course-filter" type="search" aria-label="연관 과목 찾기" placeholder="과목명·코드로 찾기"><span class="selection-count"><b id="selected-count">${state.selected.size}</b>개 수강 표시</span></div><p class="micro">연관 과목 ${lab.courses.length}개 · 공식 필수과목 목록이 아닙니다. 수강 여부로 실력이나 지원 자격을 판단하지 않아요.</p><div class="course-list">${lab.courses.length ? lab.courses.map(courseItem).join('') : '<div class="empty"><p>보유한 자료에서 연관 과목을 찾지 못했어요. 수강 선택 없이 연구 내용부터 살펴볼 수 있습니다.</p></div>'}</div><p id="course-filter-empty" class="micro" hidden>조건에 맞는 과목이 없어요.</p><p id="dirty-notice" class="dirty-notice" hidden>수강 선택이 바뀌었어요. 가이드를 다시 만들어 주세요.</p></section>`)}
+    ${panel('reviews', `${communityHTML()}<section id="qna" class="community"></section>`)}
+    ${panel('guide', `<div id="guide-content">${state.guide ? guideHTML(state.guide) : ''}</div>`)}
+    <div class="d3-cta"><button type="button" class="d3-bm${state.saved ? ' on' : ''}" data-action="bookmark" aria-label="후보로 저장" aria-pressed="${state.saved}">${ICON.mark}</button><button class="primary" id="cta" data-action="guide">${state.guide ? '내 연구 가이드 보기' : '나의 연구 가이드 만들기'}</button></div>
+  </div>`;
   platformAfterDetail();
 }
+function showTab(name) {
+  if (!TABS.some(([k]) => k === name)) return;
+  state.tab = name;
+  document.querySelectorAll('.d3-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
+  document.querySelectorAll('.d3-tab').forEach(t => { const on = t.dataset.tab === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+  const bar = document.querySelector('.d3-tabs'); bar?.querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+// Keep the parts of the detail screen that depend on the course selection and the guide in step.
+function syncDetailChrome() {
+  const n = state.selected.size, badge = $('#tab-course-count');
+  if (badge) { badge.textContent = n; badge.hidden = !n; }
+  const cta = $('#cta'); if (cta) cta.textContent = state.guide ? '내 연구 가이드 보기' : '나의 연구 가이드 만들기';
+  const g = $('#tab-guide'); if (g) g.hidden = !state.guide;
+  if (!state.guide && state.tab === 'guide') showTab('courses');
+}
 function topicHTML(topic) {
-  return `<article class="topic-card"><span class="pill neutral">${h(topic.difficulty)}</span><h4>${h(topic.title)}</h4><p>${h(topic.basis)}</p><ol>${topic.steps.map(s=>`<li>${h(s)}</li>`).join('')}</ol>${topic.courses.length?`<div class="course-mini"><p>연결되는 학습 과목</p>${topic.courses.map(c=>`<span class="pill neutral">${h(c.name)}</span>`).join(' ')}</div>`:''}${topic.self_study?`<p>${h(topic.self_study)}</p>`:''}<details><summary>이 방향과 연결한 원문</summary>${evidence(topic.evidence)}</details></article>`;
+  return `<article class="topic-card"><h4>${h(topic.title)}</h4><p>${h(topic.basis)}</p><ol>${topic.steps.map(s=>`<li>${h(s)}</li>`).join('')}</ol>${topic.courses.length?`<div class="course-mini"><p>연결되는 학습 과목</p>${topic.courses.map(c=>`<span class="pill neutral">${h(c.name)}</span>`).join(' ')}</div>`:''}${topic.self_study?`<p>${h(topic.self_study)}</p>`:''}<details><summary>이 방향과 연결한 원문</summary>${evidence(topic.evidence)}</details></article>`;
 }
 function guideHTML(guide) {
   return `<section class="guide"><h2>연구 가이드</h2><div class="notice">${h(guide.notice)}</div>${researchResultHTML(guide.research)}${aiGuideHTML(guide)}<p class="micro">수강 표시: ${guide.selected_courses.length ? guide.selected_courses.map(c=>h(c.name)).join(' · ') : '없음 — 역량이 없다는 뜻은 아닙니다.'}</p>${guide.insufficient_evidence?'<div class="empty"><h3>구체적인 주제를 제안할 근거가 부족해요.</h3><p>연구실 원문과 관심 분야의 연결을 먼저 확인해 주세요. 자료에 없는 연구를 만들지는 않았습니다.</p></div>':`${guide.ai?.status==='done'?'<details class="basic-guide"><summary>기본 가이드 보기</summary>':''}<div class="guide-columns"><section class="guide-column"><h3>지금 시작할 탐색</h3>${guide.start_now.map(topicHTML).join('')}</section><section class="guide-column"><h3>더 준비하고 도전할 연구</h3>${guide.prepare_next.map(topicHTML).join('')}</section></div>${guide.ai?.status==='done'?'</details>':''}`}</section>`;
@@ -274,7 +318,7 @@ async function openLab(id, saveCurrent=true, meta=null) {
   if (saveCurrent) await persist();
   try {
     const result=await api('explore',{lab_id:id,...(meta||{})});
-    state.lab=result.lab; const existing=result.exploration;
+    state.lab=result.lab; state.tab='overview'; state.dirty=false; const existing=result.exploration;
     const offered=new Set(result.lab.courses.map(c=>c.id));
     state.selected=new Set((existing?.selected_ids || []).filter(id=>offered.has(id))); state.guide=existing?.guide || null; state.paperSelected=new Set((state.guide?.research?.selected || []).map(p=>p.id)); state.note=existing?.note || ''; state.saved=existing?.saved || false; state.dirty=false;
     if(existing?.stale_selection_dropped) toast(`이전에 표시한 수강 과목 ${existing.stale_selection_dropped}개는 현재 연관 과목 목록에 없어 해제했어요. 다시 확인해 주세요.`);
@@ -354,6 +398,7 @@ document.addEventListener('change',event=>{
   if(event.target.checked)state.selected.add(id);else state.selected.delete(id);
   $('#selected-count').textContent=state.selected.size;
   if(state.guide){state.guide=null;$('#guide-content').innerHTML='';$('#dirty-notice').hidden=false;}
+  syncDetailChrome();
   state.dirty=true; scheduleDraft();
 });
 document.addEventListener('click',event=>{
@@ -365,6 +410,7 @@ document.addEventListener('click',event=>{
   if(name==='toggle-auth'){state.register=!state.register;updateAuth();return;}
   if(name==='close-auth'){$('#auth-dialog').close();state.pendingLab=null;return;}
   if(name==='close-sheet'){$('#sheet-dialog').close();return;}
+  if(name==='tab'){showTab(button.dataset.tab);return;}
   if(name==='board-lab'){state.boardLab=state.boardLab===button.dataset.id?'':button.dataset.id;applyBoardFilter();return;}
   if(name==='write-review'){openReviewForm();return;}
   if(name==='contact'){openContact(Number(button.dataset.id));return;}
@@ -393,8 +439,10 @@ document.addEventListener('click',event=>{
       state.community=await api('review/delete',{lab_id:state.lab.id});refreshCommunity();toast('후기를 삭제했어요.');
     }
     else if(name==='guide'){
-      await persist();state.guide=(await api('guide',{lab_id:state.lab.id,selected_ids:[...state.selected],paper_ids:[...state.paperSelected]})).guide;state.dirty=false;await refreshSession();renderDetail();$('#guide-content').scrollIntoView({behavior:'smooth',block:'start'});
+      if(state.guide&&!state.dirty){showTab('guide');return;}
+      await persist();state.guide=(await api('guide',{lab_id:state.lab.id,selected_ids:[...state.selected],paper_ids:[...state.paperSelected]})).guide;state.dirty=false;await refreshSession();state.tab='guide';renderDetail();window.scrollTo({top:0,behavior:'instant'});
     }
+    else if(name==='bookmark'){await persist(!state.saved);button.classList.toggle('on',state.saved);button.setAttribute('aria-pressed',String(state.saved));toast(state.saved?'후보로 저장했어요. 나의 탐색에서 다시 볼 수 있어요.':'후보에서 뺐어요.');if(state.saved)askService('save');}
     else if(name==='save'){await persist(true);button.textContent='메모 저장하기';toast('후보와 메모를 저장했어요. 나의 탐색에서 다시 볼 수 있어요.');askService('save');}
     else if(name==='unsave'){
       const record=state.session.explorations.find(r=>r.lab_id===button.dataset.id);

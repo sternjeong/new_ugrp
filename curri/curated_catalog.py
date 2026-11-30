@@ -489,7 +489,11 @@ class CuratedCatalog:
         if lid in self._details:
             return self._details[lid]
         p = self.profiles[lid]
-        ranked = sorted(self.course_similarity.get(lid, {}).items(), key=lambda kv: -kv[1])[:20]
+        sims = self.course_similarity.get(lid)
+        if sims is None:  # a lab added after the similarity file was built: fall back to the courses its professor teaches
+            sims = {code: TEACHER_BASE for code, c in self.course_map.items()
+                    if any(x.get('lab_id') == lid and x.get('basis') != 'not_in_lab_data' for x in c.get('professors') or [])}
+        ranked = sorted(sims.items(), key=lambda kv: -kv[1])[:20]
         courses, by_title = [], {}
         for code, similarity in ranked:
             c = self.course_map.get(code)
