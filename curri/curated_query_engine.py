@@ -335,6 +335,10 @@ class RagQueryEngine(CuratedQueryEngine):
         self.dislike_exclude = True     # leave out labs the reranker reads as about a dislike (AVOID_EXCLUDE)
         self.course_bonus = True        # a course link is COURSE_BONUS(_LED) on the reranker probability, not its own list
         self.concept_exclude = True     # D3: leave out labs whose main way of working or field a dislike names (rag/concepts.py)
+        # P2 (HyDE): (text, remote) -> an English passage describing a lab that fits the query, or ''. The first pass
+        # scores it like one more liked phrase, with weight hyde_weight against the mean of the liked phrases; the
+        # reranker still reads only the likes. None: off.
+        self.hyde, self.hyde_weight = None, 0.5
         from .rag.concepts import LabConcepts
         self.lab_concepts = LabConcepts()
 
@@ -383,8 +387,9 @@ class RagQueryEngine(CuratedQueryEngine):
         from .rag.remote import Refused
         try:
             # Course labs are judged by the reranker too, so the floor and the dislikes apply to them as well.
+            hyde = (self.hyde(parsed['raw'], remote and rewrite) or '') if self.hyde else ''
             ranking, cards, judged, excluded = self.ranked(likes or [norm], dislikes, remote, gate, rewrite,
-                                                           extra=tuple(linked) if self.course_judging else ())
+                                                           extra=tuple(linked) if self.course_judging else (), hyde=hyde)
         except Refused as refusal:
             intent, message = REFUSALS.get(refusal.args[0], REFUSALS['off_topic'])
             result.update(intent=intent, message=message, mode='embedding')
@@ -430,13 +435,13 @@ class RagQueryEngine(CuratedQueryEngine):
             return leads, []
         return leads, [f for f in out.get('facets', []) if f not in leads]
 
-    def ranked(self, likes, dislikes, remote=True, gate=None, rewrite=True, extra=()):
+    def ranked(self, likes, dislikes, remote=True, gate=None, rewrite=True, extra=(), hyde=''):
         """(lab ids best first, {lab id: card}, {lab id: reranker probability}, {lab ids left out for a dislike}) for the
         liked and disliked phrases; memoized per phrase set. extra: labs the reranker judges even outside the first
-        candidates (course labs)."""
+        candidates (course labs). hyde: the P2 passage, the last group when given."""
         # The phrases as written go first, with the worker's refusal check: an off-topic query costs no rewrite.
         found = self.retriever.lab_scores(list(likes) + list(dislikes), remote=remote, gate=gate)
-        groups = [self.group(p, remote and rewrite) for p in likes]
+        groups = [self.group(p, remote and rewrite) for p in likes] + ([([hyde], [])] if hyde else [])
         key = (tuple(likes), tuple(dislikes), repr(groups), gate, tuple(extra))
         if key in self._memo:
             self._memo.move_to_end(key)
@@ -452,19 +457,25 @@ class RagQueryEngine(CuratedQueryEngine):
         score = lambda p, lid: found[p].get(lid, (0.0, []))[0]
         both = lambda values: values[0] if len(values) == 1 else (values[0] + min(values[1:])) / 2
         combine = lambda values: values[0] if len(values) == 1 else self.combiner(values)
-        raw = {lid: sum(both([max(score(p, lid) for p in leads)] + [score(f, lid) for f in facets]) for leads, facets in groups) / len(groups)
+        liked = groups[:len(likes)]  # raw scores, evidence and the reranker's passages come from the liked phrases only
+        raw = {lid: sum(both([max(score(p, lid) for p in leads)] + [score(f, lid) for f in facets]) for leads, facets in liked) / len(liked)
                for lid in labs}
         columns = []
         for leads, facets in groups:
             lead = [zscores([score(p, lid) for lid in labs]) for p in leads]
             member = [[max(col[n] for col in lead) for n in range(len(labs))]] + [zscores([score(f, lid) for lid in labs]) for f in facets]
             columns.append([combine([col[n] for col in member]) for n in range(len(labs))])
-        mean_z = {lid: sum(col[n] for col in columns) / len(columns) for n, lid in enumerate(labs)}
+        if hyde:
+            own = columns.pop()
+            mean_z = {lid: (1 - self.hyde_weight) * sum(col[n] for col in columns) / len(columns) + self.hyde_weight * own[n]
+                      for n, lid in enumerate(labs)}
+        else:
+            mean_z = {lid: sum(col[n] for col in columns) / len(columns) for n, lid in enumerate(labs)}
         penalties = [{lid: score(p, lid) for lid in labs} for p in dislikes]
-        chunks = {lid: [e for leads, facets in groups for p in leads + facets for e in found[p].get(lid, (0.0, []))[1]] for lid in labs}
+        chunks = {lid: [e for leads, facets in liked for p in leads + facets for e in found[p].get(lid, (0.0, []))[1]] for lid in labs}
         # Professors sharing a lab homepage (meta.group) are one card at the best member's rank (D2).
         ranking, members = self.fold(penalized(mean_z, penalties, raw if self.dislike_gate else None), chunks)
-        english = [leads[1] for leads, _ in groups if len(leads) > 1] if self.rerank_english else []
+        english = [leads[1] for leads, _ in liked if len(leads) > 1] if self.rerank_english else []
         # D3: labs whose main way of working or field is a disliked one leave before the reranker picks its candidates.
         tagged = set(self.lab_concepts.left_out(ranking, likes, dislikes)) if self.concept_exclude and dislikes else set()
         ranking = [lid for lid in ranking if lid not in tagged]

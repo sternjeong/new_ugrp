@@ -1,5 +1,7 @@
 # 3분커리 서비스 골격 및 코드 분석
 
+> 2026-12-01 P2 HyDE 실험(운영 동작 변화 없음): `RagQueryEngine.hyde`(질의 → 이상적인 연구실 소개 영어 문장, 기본 `None`)와 `hyde_weight`를 추가했다. 켜면 그 문장을 1차 검색에서 좋아함 구절 평균과 비중 `hyde_weight`로 섞고, 리랭커 입력·근거 문장·점수 기준선(`raw`)은 좋아함 구절만 쓴다. test nDCG +0.006(구간이 0 포함)으로 꺼 둔다. 리랭커 후보 100곳(`rerank_top`)은 nDCG +0.011이지만 싫어함 위반과 지연이 늘어 50곳 그대로다. 측정은 `docs/plans/2026-11-28-engine-rnd.md` §5.
+
 > 2026-11-30 같은 날 리랭커 4차(R8 2차, Opus 순위 증류): 워커 가중치를 R10 3차 가중치에서 Opus가 판정한 상위 20곳 등급으로 리스트 학습한 `woochuljeong/ugrp-rd-203-rd` 출력으로 바꿨다(`kernel_sources`, 코드 변경 없음). test nDCG@10 +0.007, 질의당 위반 −0.045. 리랭커 확률이 전체적으로 낮아졌다(등급3 평균 0.78 → 0.67). 측정은 같은 문서 §5.
 
 > 2026-11-30 리랭커 3차(R10 3차): 워커가 붙이는 가중치를 R8에서 좋아함·싫어함 채널을 함께 학습한 `woochuljeong/ugrp-dl-809-dl` 출력으로 바꿨다(서버 `.local/kaggle_launcher.json`의 `kernel_sources`, 코드 변경 없음). test nDCG@10 +0.026. 측정은 `docs/plans/2026-11-28-engine-rnd.md` §5.

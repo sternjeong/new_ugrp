@@ -193,6 +193,20 @@ class RagEngineTests(unittest.TestCase):
         engine.search('단백질 구조 연구')
         self.assertEqual(sent, ['단백질 구조 연구', '단백질 구조 연구, protein structure, folding'])
 
+    def test_the_hyde_passage_only_moves_the_first_pass(self):
+        passage = 'Protein folding and cryo-EM structure determination.'
+        hyde = {lid: 0.1 for lid in self.labs}
+        hyde[self.labs[5]] = 0.99
+        sent = []
+        engine, _ = self.engine({'x': self.flat(self.labs[3]), passage: hyde},
+                                rerank=lambda q: sent.append(q['query']) or [0.0] * len(q['documents']))
+        engine.rerank_floor = False
+        self.assertEqual(engine.search('단백질 구조 연구')['labs'][0]['id'], self.labs[3])
+        engine.hyde = lambda text, remote=True: passage
+        top = engine.search('단백질 구조 연구')['labs'][0]
+        self.assertEqual(top['id'], self.labs[5])
+        self.assertEqual(sent, ['단백질 구조 연구', '단백질 구조 연구'])  # the reranker never reads the passage
+
     def test_conditions_are_not_split_unless_asked(self):
         asked = []
         engine, broker = self.engine({'x': self.flat(self.labs[3])})
