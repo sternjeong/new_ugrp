@@ -1,6 +1,6 @@
 # 서비스 코드 작업의 기본 맥락
 
-현재 서비스 골격은 저장소 루트의 `curri/`(코드), `data/`(앱 데이터), `tests/`, `tools/`다. `data/raw/`는 앱 변환 전 원자료, `experiments/`는 앱에 반영하지 않은 실험, `archive/legacy_demo/`는 이전 정적 데모다. 2026-10-08에 기존 `2026-UGRP-sunwoo/` 폴더 내용을 루트로 옮겼다.
+현재 서비스 골격은 저장소 루트의 `curri/`(코드), `data/`(앱 데이터), `tests/`, `tools/`다. `data/raw/`는 앱 변환 전 원자료, `experiments/`는 앱에 반영하지 않은 실험, `archive/legacy_demo/`는 이전 정적 데모, `archive/fdv/`는 방향 전환 전의 FDV 설계 보관본이다. 2026-10-08에 기존 `2026-UGRP-sunwoo/` 폴더 내용을 루트로 옮겼다.
 
 코드 작업을 시작할 때 `docs/analysis/SERVICE_CODEBASE_ANALYSIS.md`를 먼저 읽고, 작업과 관련된 `docs/product/PRODUCT_PLAN.md` 및 실제 구현을 확인한다. 최신 사용자 지시는 기존 분석과 기획보다 우선한다.
 

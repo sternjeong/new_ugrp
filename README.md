@@ -37,6 +37,7 @@ python3 -m unittest discover -s tests -v
 | `experiments/` | 앱에 반영하지 않은 실험 (예: [bge-m3 연구실↔과목 매칭](experiments/bge_m3/README.md)) |
 | `surveys/` | 학부생·대학원생 커피챗 설문 |
 | `archive/legacy_demo/` | 이전 정적 데모(과목 매칭·선수과목 그래프). 현재 서비스와 별개 |
+| `archive/fdv/` | 방향 전환 전의 FDV(개인 성향 프로필) 설계 문서 보관본. 현재 서비스와 별개 ([설명](archive/fdv/README.md)) |
 
 ## MVP 흐름
 
