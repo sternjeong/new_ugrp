@@ -226,7 +226,6 @@ footer .footer-note { flex-basis: 100%; }
 .page-heading:first-child { padding-top: var(--s6); }
 .page-heading h1 { margin-bottom: var(--s2); }
 .page-heading > p { color: var(--text-2); }
-.interest-line { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; margin: var(--s4) 0; }
 .query-echo { margin: var(--s4) 0 0; padding-left: var(--s4); border-left: 3px solid var(--gold); color: var(--text-2); max-width: 40em; }
 
 /* ---- Results: two labs per row on a wide window (1000px and up), one per row below that ---- */
@@ -553,21 +552,6 @@ fieldset.meeting-slots { padding: 0; }
 
 /* ---- Mirror (what the service understood) ---- */
 /* One row per dimension: a bold name on the left, what the student wrote on the right, a rule between rows. */
-.mirror { border: 1px solid var(--line-strong); border-radius: var(--r2); padding: var(--s4) var(--s5); margin: var(--s4) 0; max-width: 52em; }
-.mirror summary { font-weight: 700; color: var(--text); font-size: var(--fs-md); }
-.mirror ul { list-style: none; margin: var(--s3) 0 var(--s4); padding: 0; border-bottom: 1px solid var(--line); }
-.mirror li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--s2) var(--s4); padding: var(--s4) 0; border-top: 1px solid var(--line); align-items: start; }
-.mirror li > * { grid-column: 2; }
-.mirror-label { grid-column: 1 !important; grid-row: 1 / span 3; font-weight: 700; color: var(--text); padding-top: 2px; }
-.mirror-values { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; min-height: 28px; }
-.mirror-values .micro { color: var(--text-3); }
-.mirror-values .pill { background: var(--mark); color: var(--text); padding: 2px var(--s2); }
-.mirror-quote { font-size: var(--fs-sm); color: var(--text-2); border-left: 3px solid var(--gold); padding-left: var(--s3); quotes: "“" "”"; }
-.mirror-x { margin-left: var(--s1); font-size: var(--fs-sm); line-height: 1; color: var(--text-3); padding: 0 2px; }
-.mirror-add { display: flex; gap: var(--s2); align-items: center; }
-.mirror-input { max-width: 220px; padding: var(--s1) var(--s3); font-size: var(--fs-sm); margin: 0; }
-.mirror-add .secondary { padding: var(--s1) var(--s3); font-size: var(--fs-sm); min-height: 32px; }
-.mirror-actions { margin: var(--s2) 0 var(--s3); }
 
 /* ---- Narrower screens ---- */
 /* 홈 화면에 추가 안내 (install.js): not modal, so it sits at the top and leaves the browser bar and the pointer free */
@@ -622,9 +606,6 @@ dialog.install .text-button { margin: var(--s3) auto 0; }
   .selection-actions, .save-actions { align-items: stretch; flex-direction: column; gap: var(--s3); }
   .course-code { display: block; margin: 2px 0 0; }
   .ai-topics, .form-grid, .form-grid.three { grid-template-columns: 1fr; }
-  .mirror { padding: var(--s4); }
-  .mirror li { grid-template-columns: 1fr; }
-  .mirror li > *, .mirror-label { grid-column: 1 !important; grid-row: auto; }
   .review-summary { grid-template-columns: 1fr; gap: var(--s3); }
   .review-ratings { grid-template-columns: 1fr; }
   .board-filters { flex-direction: column; width: 100%; }
@@ -1063,7 +1044,6 @@ dialog.ui-menu::backdrop { background: rgb(31 30 28 / .5); }
 /* confirm step */
 .ui-confirm { max-width: 640px; margin: 0 auto; padding-bottom: var(--s6); }
 .ui-confirm h1 { font-size: var(--fs-xl); margin-bottom: var(--s2); }
-.ui-confirm .mirror { margin: var(--s4) 0 var(--s5); }
 
 /* results: head and compact cards */
 .ui-results-head { padding-top: var(--s2); }
@@ -1073,7 +1053,7 @@ dialog.ui-menu::backdrop { background: rgb(31 30 28 / .5); }
 .ui-results-head .query-echo { border-left: 0; background: var(--surface); border-radius: 14px; padding: var(--s3) var(--s4); font-size: var(--fs-sm); }
 .results-toolbar { border-bottom: 1px solid var(--line); }
 .labs-grid:has(.ui-card) { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--s3); }
-.lab-card.ui-card { border: 0; border-bottom: 1px solid var(--line); background: transparent; border-radius: 0; padding: var(--s5) 0; cursor: pointer; gap: 0; }
+.lab-card.ui-card { border: 0; border-bottom: 1px solid var(--line); background: transparent; border-radius: 0; padding: var(--s5) 0; gap: 0; }
 .labs-grid > .ui-card:last-child { border-bottom: 0; }
 .ui-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
 .ui-card-title { min-width: 0; }

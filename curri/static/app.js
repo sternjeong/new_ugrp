@@ -207,7 +207,7 @@ function renderHome() {
 }
 
 function labCard(lab,index) {
-  // Compact: name, department, one quoted passage with the matched words marked, why, up to three chips, feedback. The whole card opens the lab.
+  // Compact: name, department, one quoted passage with the matched words marked, why, up to three chips, feedback. Only the button opens the lab: a tap on the text must not leave the list.
   const ev = groupEvidence(lab.evidence).slice(0,3), lead = ev.find(e => e.kind && !e.tags && e.snippet);
   const matchedIds = lab.matched_topics || [], hits = lab.topics.filter(t => matchedIds.includes(t.id)).map(t => t.label);
   const korean = x => /[가-힣]/.test(x);
@@ -382,12 +382,11 @@ function searchFlow(text, goal, fromConfirm) {
     try { await runSearch({interests: text, goal}); }
     catch (error) { clearInterval(state.tipTimer); if (state.confirm) renderConfirm(); else renderHome(); throw error; }
     clearInterval(state.tipTimer); await refreshSession();
-    state.confirm = null; state.mirrorSeen = (state.searchInfo || {}).intent === 'search';
+    state.confirm = null;
     renderResults();
   });
 }
 async function runSearch(payload) {
-  state.mirrorSeen = false;
   let r = await api('search', payload);
   if (r.mode === 'starting') {
     toast('의미 검색을 준비하고 있어요. 첫 검색은 1~3분 걸릴 수 있어요.');
@@ -403,67 +402,14 @@ async function runSearch(payload) {
     }
   }
   state.results = r.labs;
-  state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || [], mirror: r.mirror || null};
-  mirrorInit(r.mirror);
+  state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || []};
   state.searchInfo.reading = r.reading || null;
-}
-
-// Long text only: what the student said, grouped by dimension, with the sentence it came from.
-// The student can edit the list and confirm it; confirming is stored but does not change ranking.
-const MIRROR_DIMS = [['topic','관심 주제'],['style','하고 싶은 방식'],['output','만들고 싶은 결과'],['constraint','환경·조건']];
-function mirrorInit(m) {
-  const saved = (state.session.profile.confirmed_slots || []);
-  const source = saved.length ? saved : ((m && m.slots) || []);
-  state.mirror = {draft: Object.fromEntries(MIRROR_DIMS.map(([key]) => [key, ((source.find(s => s.key === key) || {}).values || []).slice()])),
-    quotes: Object.fromEntries(((m && m.slots) || []).map(s => [s.key, s.quote || ''])), confirmed: saved.length > 0};
-}
-function mirrorHTML() {
-  const m = (state.searchInfo || {}).mirror, d = state.mirror;
-  if (!m || !d) return '';
-  const avoid = (m.avoid || []).length ? `<li><span class="mirror-label">피하고 싶은 것</span><span class="mirror-values">${m.avoid.map(x => `<span class="pill method">제외 · ${h(x)}</span>`).join('')}</span></li>` : '';
-  const rows = MIRROR_DIMS.map(([key, label]) => {
-    const values = d.draft[key], quote = d.quotes[key];
-    const chips = values.map((v, i) => `<span class="pill neutral">${h(v)}${d.confirmed ? '' : `<button type="button" class="mirror-x" data-action="mirror-remove" data-key="${key}" data-index="${i}" aria-label="${h(v)} 지우기">×</button>`}</span>`).join('');
-    const add = d.confirmed ? '' : `<span class="mirror-add"><input class="mirror-input" id="mirror-add-${key}" data-key="${key}" maxlength="40" aria-label="${h(label)} 추가" placeholder="직접 적기"><button type="button" class="secondary" data-action="mirror-add" data-key="${key}">추가</button></span>`;
-    if (d.confirmed && !values.length) return '';
-    return `<li><span class="mirror-label">${h(label)}</span><span class="mirror-values">${chips || '<span class="micro">아직 적지 않으셨어요</span>'}</span>${quote && !d.confirmed ? `<q class="mirror-quote">${h(quote)}</q>` : ''}${add}</li>`;
-  }).join('') + avoid;
-  const foot = d.confirmed
-    ? `<p class="micro">확정했어요. 이 검색 내용에만 저장되고, 검색 순위에는 쓰이지 않아요.</p><button type="button" class="text-button" data-action="mirror-edit">고치기</button>`
-    : `<div class="mirror-actions"><button type="button" class="secondary" data-action="mirror-confirm">이대로 확정</button></div><p class="micro">적어 주신 문장에서 표현을 그대로 가져온 정리예요. 어떤 사람인지 판단한 것이 아니고, 틀린 건 지우거나 직접 고칠 수 있어요. 확정해도 검색 순위에는 쓰이지 않아요.</p>`;
-  return `<details class="mirror" id="mirror-box" open><summary>${state.mirrorSeen ? '하나씩 확인하고 고쳐 보세요' : '적어 주신 내용을 이렇게 정리해 봤어요'}</summary><ul>${rows}</ul>${foot}</details>`;
-}
-function renderMirror() { const box = $('#mirror-box'); if (box) box.outerHTML = mirrorHTML(); }
-async function mirrorAction(name, button) {
-  const d = state.mirror;
-  if (name === 'mirror-remove') d.draft[button.dataset.key].splice(Number(button.dataset.index), 1);
-  else if (name === 'mirror-add') {
-    const input = $(`#mirror-add-${button.dataset.key}`), value = input.value.replace(/\s+/g, ' ').trim();
-    if (!value) return;
-    if (value.length > 40) { toast('각 항목은 40자 이하로 적어 주세요.'); return; }
-    const list = d.draft[button.dataset.key];
-    if (list.length >= 8) { toast('항목은 8개까지 적을 수 있어요.'); return; }
-    if (!list.includes(value)) list.push(value);
-  } else if (name === 'mirror-edit') d.confirmed = false;
-  else if (name === 'mirror-confirm') {
-    const slots = MIRROR_DIMS.filter(([key]) => d.draft[key].length).map(([key]) => ({key, values: d.draft[key]}));
-    try {
-      const r = await api('mirror/confirm', {slots});
-      state.session.profile.confirmed_slots = r.confirmed_slots;
-      d.confirmed = r.confirmed_slots.length > 0;
-      toast(d.confirmed ? '정리한 내용을 확정했어요.' : '정리한 내용을 비웠어요.');
-    } catch (error) { toast(error.message); return; }
-  }
-  renderMirror();
 }
 
 function searchInfoHTML() {
   const i = state.searchInfo || {};
-  const likes = (i.interpretation && i.interpretation.likes) || [], dislikes = (i.interpretation && i.interpretation.dislikes) || [];
   const parts = [];
-  if (i.intent === 'search' && !state.mirrorSeen && (likes.length || dislikes.length)) parts.push(`<div class="interest-line"><span class="micro">이렇게 이해했어요</span>${likes.map(x => `<span class="pill">${h(x)}</span>`).join('')}${dislikes.map(x => `<span class="pill method">제외 · ${h(x)}</span>`).join('')}</div>`);
-  if (i.intent === 'search' && !state.mirrorSeen) parts.push(mirrorHTML());
-  if (i.uncertain) parts.push('<div class="notice">관심을 정확히 이해했는지 확실하지 않아요. 위에 이해한 내용이 맞는지 확인하고, 아니라면 다른 표현으로 다시 적어 보세요.</div>');
+  if (i.uncertain) parts.push('<div class="notice">관심을 정확히 이해했는지 확실하지 않아요. 결과가 맞지 않으면 ‘관심 수정하기’에서 다른 표현으로 다시 적어 보세요.</div>');
   if ((i.courses || []).length) parts.push(`<p class="micro">${coursesLine(i.courses)}</p>`);
   return parts.join('');
 }
@@ -681,7 +627,6 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button || busy)return;
   const name=button.dataset.action;
   if(platformClick(name,button))return;
-  if(name.startsWith('mirror-')){mirrorAction(name,button);return;}
   if(name.startsWith('confirm-') && confirmAction(name,button))return;
   if(name==='example'){homeExample(Number(button.dataset.i));return;}
   if(name==='toggle-auth'){state.register=!state.register;updateAuth();return;}
@@ -937,10 +882,6 @@ async function boot() {
   else renderHome();
 }
 boot().catch(error=>{main.innerHTML=`<div class="empty"><h3>연결을 확인해 주세요.</h3><p>${h(error.message)}</p><button class="secondary" data-action="retry">다시 시도</button></div>`;});
-document.addEventListener('keydown', event => {
-  const input = event.target.closest && event.target.closest('.mirror-input');
-  if (input && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); mirrorAction('mirror-add', {dataset: {key: input.dataset.key}}); }
-});
 
 // The lab sidebar scrolls on its own. Its height runs from wherever its top currently sits (below the header at the
 // top of the page, pinned near the top once scrolled) to the bottom of the window, so its end is never cut off.
@@ -991,7 +932,4 @@ function menuGo(button) {
 document.addEventListener('click', event => {
   if (event.target.closest('#menu-open')) { openMenu(); return; }
   if (event.target === $('#menu-dialog')) $('#menu-dialog').close();
-  // A whole lab card opens the lab; links, buttons and folded parts keep their own meaning.
-  const card = event.target.closest('.lab-card');
-  if (card && !event.target.closest('button, a, summary, details, input, textarea, label, .result-fb')) card.querySelector('[data-action=explore]')?.click();
 });

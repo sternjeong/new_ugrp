@@ -13,7 +13,7 @@ from . import errors
 from .community import Community, NotFound
 from .llm_jobs import QuotaExceeded, cache_key
 from .feedback import query_key
-from .intent_mirror import build_mirror, build_reading, clean_slots, course_names
+from .intent_mirror import build_reading, course_names
 from .meeting_links import MeetingLinkError
 from .platform import Platform
 from .privacy import consent_notice, policy
@@ -494,7 +494,6 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                         found['labs'] = [{**l, **({'oneliner': done[k]['oneliner'], 'areas_ko': done[k]['areas']} if (k := P.guide.oneliner_key(l['id'])) in done else {})} for l in found['labs']]
                     if found.get('intent') == 'search':
                         read = found.get('interpretation') or {}
-                        found['mirror'] = build_mirror(interests, read.get('likes', ()), read.get('dislikes', ()), always=True)
                         found['reading'] = build_reading(interests, read.get('likes', ()), read.get('dislikes', ()), catalog, found.pop('read_courses', ()), found.pop('read_unnamed', ()))
                     return self.respond(200, found)
                 if path == '/api/reading':
@@ -544,8 +543,6 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 if path == '/api/logout':
                     self.token = store.logout(self.token)
                     return self.respond(200, self.snapshot())
-                if path == '/api/mirror/confirm':
-                    return self.respond(200, {'confirmed_slots': store.confirm_slots(self.token, clean_slots(body.get('slots')))})
                 if path == '/api/account':
                     community.update_account(self.token, body)
                     return self.respond(200, self.snapshot())
