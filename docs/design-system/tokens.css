@@ -1,0 +1,68 @@
+/* 3분커리 디자인 시스템 — tokens.json에서 만든 값 */
+:root {
+  --bg: #ffffff;
+  --ground: #f4f5f7;
+  --card: #ffffff;
+  --surface: #f6f6f5;
+  --surface-strong: #ececea;
+  --line: #cfcfcb;
+  --line-strong: #c5c6ca;
+  --text: #1f1e1c;
+  --text-2: #4f4d49;
+  --text-3: #6b6863;
+  --accent: #a61955;
+  --accent-strong: #86123f;
+  --accent-soft: #f9ecf1;
+  --orange: #f6a700;
+  --orange-strong: #df9700;
+  --on-orange: #1f1e1c;
+  --mark: #fde6b0;
+  --gold: #daba65;
+  --gold-soft: #faf4e1;
+  --danger: #a3261b;
+  --danger-soft: #fbeceb;
+  --on-accent: #ffffff;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --r1: 4px;
+  --r2: 8px;
+  --r-btn: 16px;
+  --r-card: 20px;
+  --r-full: 999px;
+  --shadow-1: 0 2px 8px rgb(31 30 28 / .12);
+  --shadow-2: 0 12px 40px rgb(31 30 28 / .18);
+  --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-wordmark: "Noto Sans KR", Pretendard, "Apple SD Gothic Neo", sans-serif;
+  --loader-cycle: 2.4s;
+}
+:root[data-theme=dark] {
+  --bg: #171716;
+  --ground: #171716;
+  --card: #232322;
+  --surface: #222220;
+  --surface-strong: #2e2d2b;
+  --line: #3d3c39;
+  --line-strong: #55534f;
+  --text: #f1f0ee;
+  --text-2: #c4c2bd;
+  --text-3: #9f9c96;
+  --accent: #f27aa8;
+  --accent-strong: #ff9dc0;
+  --accent-soft: #3b1b29;
+  --orange-strong: #ffb92e;
+  --mark: #5a4300;
+  --gold: #b89a4e;
+  --gold-soft: #2c2715;
+  --danger: #f2877c;
+  --danger-soft: #3a1c19;
+  --on-accent: #1f1e1c;
+  --shadow-1: 0 2px 8px rgb(0 0 0 / .4);
+  --shadow-2: 0 12px 40px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}

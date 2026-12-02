@@ -3,7 +3,7 @@
 - 작성: 2026-12-02. 상태: **조사·설계 단계. 서비스 코드는 수정하지 않았다.** 사용자와 방향을 논의한 뒤 확정한다.
 - 근거: 브리프("3분커리 UI/UX Redesign Project", 2026-12-02), 팀 todo 문서의 UI/UX·로깅·설문 항목, 실제 렌더링 감사(아래 2절).
 - 감사 증거: [2026-12-ui-audit/](2026-12-ui-audit/) (스크린샷 12장과 측정값 `metrics.txt`).
-- 관련 문서: [DESIGN_GUIDE.md](../DESIGN_GUIDE.md)(2026-11-17), [PRODUCT_PLAN.md](../PRODUCT_PLAN.md), [SERVICE_CODEBASE_ANALYSIS.md](../../analysis/SERVICE_CODEBASE_ANALYSIS.md), [브랜드](../../brand/README.md).
+- 관련 문서: [DESIGN_GUIDE.md](../DESIGN_GUIDE.md)(2026-11-17), [PRODUCT_PLAN.md](../PRODUCT_PLAN.md), [SERVICE_CODEBASE_ANALYSIS.md](../../analysis/SERVICE_CODEBASE_ANALYSIS.md), [디자인 시스템](../../design-system/README.md)(작성 당시의 `docs/brand/README.md`는 2026-12-02에 지웠고, 로고 규칙은 디자인 시스템의 Logo·AppIcon에 있다).
 
 ## 0. 요약
 
@@ -358,7 +358,9 @@ flowchart TD
 - 문구는 토스 라이팅 원칙(예상 가능한 힌트, 핵심 메시지, 강요 대신 제안)으로 쓰고 "Failed to fetch" 같은 원문은 노출하지 않는다.
 - 로딩 안내는 "예상 시간"을 약속하지 않는다(실측 시간이 일정하지 않다).
 
-## 7. 디자인 시스템 변경 제안
+## 7. 디자인 가이드 변경 제안
+
+> 이 절이 고치려는 대상은 `docs/product/DESIGN_GUIDE.md`다. 디자인 시스템(`docs/design-system/`)은 이 계획서 뒤에 만들어졌고, 값이 다르면 디자인 시스템을 따른다.
 
 ### 7.1 보존한다
 
@@ -396,7 +398,7 @@ flowchart TD
 | P3 | 결과: 압축 카드, 더 보기, 필터 시트, 상단 구조 | `renderResults`, `labCard`, `cardOverview`, `searchInfoHTML` | 카드 클래스 `.lab-card`·버튼 이름 유지, 두 열(1000px 이상) 유지 |
 | P4 | 나의 탐색과 후기 | `renderSaved`, `renderBoard`, `reviewCard`, 후기 작성 `openReviewForm` | `.saved-card`, "이어서 보기", `#note` 흐름 |
 | P5 | MY: 프로필 행 목록, 알림, 쪽지함, 로그인 시트 | `platform.js`(`platformProfileHTML`), `renderInbox`, `threadHTML`, `showAuth`/`#auth-dialog` | 로그인 후 연구실 이어가기(`pendingLab`), 가입 필수 항목 검증 |
-| P6 | 마감: 320~1280px·다크 점검, 설문 초대 위치, 문서 갱신 | `survey.js`(초대 카드 위치), `DESIGN_GUIDE.md`, `SERVICE_CODEBASE_ANALYSIS.md`, `docs/brand/README.md` | |
+| P6 | 마감: 320~1280px·다크 점검, 설문 초대 위치, 문서 갱신 | `survey.js`(초대 카드 위치), `DESIGN_GUIDE.md`, `SERVICE_CODEBASE_ANALYSIS.md`, `docs/design-system/`(작성 당시 `docs/brand/README.md`) | |
 | 후속(별도) | `.d2`→`.d3`→새 규칙의 CSS 정리 | `styles.css` | 개편과 동시에 하지 않음 |
 
 - **반영 방식:** 단계마다 별도 커밋이다. 새 서버를 임시 포트(스테이징)로 띄워 사용자 폰으로 확인한 뒤 운영 서버에 반영한다. 문제가 생기면 해당 단계 커밋만 되돌린다.
@@ -410,7 +412,7 @@ flowchart TD
 - **이용 로그:** `platform.js` 끝의 추적 코드가 `data-action`, `data-id`, `data-tab`, `data-value`, `data-rating`, `data-helpful`을 기록하고 화면 이름은 `state.view`다. 새 마크업이 이 속성을 유지해야 admin의 이용 로그와 전후 비교가 끊기지 않는다.
 - **설문(`survey.js`)과 서비스 평점 팝업:** 하단 탭 바 위에 뜨도록 위치를 조정하고 한 번에 하나만 뜬다.
 - **PWA:** `manifest.webmanifest`의 `theme_color`·`background_color`(현재 흰색), 안전 영역, 스탠드얼론에서 상단 바 높이를 확인한다. iOS에서는 하단 탭 바가 홈 인디케이터를 가리지 않는지가 핵심이다.
-- **문서:** DESIGN_GUIDE(개정), SERVICE_CODEBASE_ANALYSIS(화면 구조), brand README(로고 사용처)를 개편 완료와 함께 갱신한다.
+- **문서:** DESIGN_GUIDE(개정), SERVICE_CODEBASE_ANALYSIS(화면 구조), 디자인 시스템(`docs/design-system/`, 작성 당시 brand README의 로고 사용처)을 개편 완료와 함께 갱신한다.
 
 ## 10. 단계별 검증과 완료 기준
 
