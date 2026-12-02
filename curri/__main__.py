@@ -51,9 +51,11 @@ def main():
     engine = None
     if not args.no_query_engine and args.search_engine == 'rag' and broker and (args.data_dir / 'search_chunks.jsonl').is_file():
         from .rag.query_llm import LlmQuery
+        from .rag.parse_llm import LlmParse
         from .rag.remote import RemoteReranker, RemoteRetriever
         engine = RagQueryEngine(catalog, broker, RemoteRetriever(broker, args.data_dir / 'search_chunks.jsonl', timeout=REMOTE_WAIT),
                                 reranker=RemoteReranker(broker, timeout=REMOTE_WAIT), rewriter=LlmQuery(platform.llm), launcher=launcher,
+                                parser=LlmParse(platform.llm) if os.environ.get('CURRI_LLM_PARSE') == '1' else None,
                                 rerank_top=os.environ.get('CURRI_RERANK_TOP'))  # default curri/rag/rerank.TOP
     elif not args.no_query_engine:
         engine = CuratedQueryEngine(catalog, broker, launcher=launcher)

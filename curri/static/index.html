@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="흩어진 POSTECH 연구실·논문·과목 정보를 쉽게 풀어, 막연한 관심을 진로 탐색으로 이어 주는 서비스예요.">
   <title>3분커리 · 관심 분야로 POSTECH 연구실 찾기</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="3분커리">
@@ -24,12 +25,13 @@
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
   <header class="header">
-    <button class="brand" data-action="home" aria-label="3분커리 처음으로"><svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 5H21M3 12H21M10 19H21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><b class="wordmark">3분커리</b></button>
+    <button class="brand" data-action="home" aria-label="3분커리 처음으로"><svg class="brand-mark" viewBox="0 0 111.11 100" aria-hidden="true"><path d="M30.56 11.11H100M52.78 50H100M11.11 88.89H100" fill="none" stroke="currentColor" stroke-width="22.22" stroke-linecap="round"/></svg><b class="wordmark">3분커리</b></button>
     <button id="menu-open" class="ui-menu-btn" type="button" aria-label="메뉴 열기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menu-dot" class="ui-dot" hidden></span></button>
     <div hidden><span id="saved-count">0</span><span id="unread-count">0</span><span id="account"></span><button id="theme-toggle" type="button" aria-pressed="false" tabindex="-1"><span class="theme-label">다크 모드</span></button></div>
   </header>
   <dialog id="menu-dialog" class="ui-menu" aria-labelledby="menu-title"></dialog>
-  <main id="main" tabindex="-1"><div class="loading" role="status">불러오는 중이에요…</div></main>
+  <main id="main" tabindex="-1"><div class="loading" role="status"><svg class="loader" viewBox="0 0 111.11 100" aria-hidden="true"><g class="g"><path d="M30.56 11.11H100"/><path d="M52.78 50H100"/><path d="M11.11 88.89H100"/></g><g class="a"><path pathLength="1" d="M30.56 11.11H100"/><path pathLength="1" d="M52.78 50H100"/><path pathLength="1" d="M11.11 88.89H100"/></g></svg>불러오는 중이에요…</div></main>
+  <div id="busy" class="busy" role="status" hidden><svg class="loader" viewBox="0 0 111.11 100" aria-hidden="true"><g class="g"><path d="M30.56 11.11H100"/><path d="M52.78 50H100"/><path d="M11.11 88.89H100"/></g><g class="a"><path pathLength="1" d="M30.56 11.11H100"/><path pathLength="1" d="M52.78 50H100"/><path pathLength="1" d="M11.11 88.89H100"/></g></svg>불러오는 중이에요</div>
   <footer><div class="footer-links"><button class="text-button" data-action="open-feedback">의견 보내기</button><button class="text-button" data-action="open-survey">설문 참여</button><button class="text-button" id="install-open" type="button">홈 화면에 추가</button><button class="text-button" data-action="privacy">개인정보 처리방침</button><a class="text-button" href="/journey">새 탐색 흐름 체험 (테스트)</a></div><p class="footer-note" id="footer-overseas"></p><p class="footer-note">POSTECH 학부생 연구프로그램(UGRP)을 진행하는 오뚜기부대 팀이 만든 시제품이며, 학교 공식 서비스는 아니에요.</p></footer>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <dialog id="auth-dialog" aria-labelledby="auth-title">
@@ -61,6 +63,6 @@
   </dialog>
   <div id="install-banner" class="install-banner" hidden><button type="button" class="install-banner-open" id="install-banner-open"><img src="/brand/icon-192.png" alt="" width="32" height="32"><span><b>앱처럼 쓰기</b><small>홈 화면에 추가하는 방법</small></span></button><button type="button" class="install-banner-x" id="install-banner-x" aria-label="다시 보지 않기">×</button></div>
   <div id="install-pointer" class="install-pointer" hidden aria-hidden="true">↓</div>
-  <noscript>이 서비스는 JavaScript를 켜야 사용할 수 있습니다.</noscript>
+  <noscript>이 서비스는 JavaScript를 켜야 사용할 수 있어요.</noscript>
 </body>
 </html>

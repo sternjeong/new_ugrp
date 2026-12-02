@@ -18,7 +18,7 @@ async function api(path, data) {
 }
 // Keep each phrase (text up to a comma or full stop) on one line, so lines break at punctuation instead of mid-phrase.
 // Applies to fixed guidance text only; lab, paper and course text keeps normal wrapping.
-const PHRASED = '.hero-intro p, .page-heading > p, .sub, .sheet-sub, .empty p, .notice, .scope, .overseas-note, .how-list li, .save-panel > p, .selection-actions p, dialog > p, .ai-guide.muted p, .ai-guide.pending p, .footer-note';
+const PHRASED = '.hero-intro p, .field-help, .slot-caveat, .page-heading > p, .sub, .sheet-sub, .empty p, .notice, .scope, .overseas-note, .how-list li, .save-panel > p, .selection-actions p, dialog > p, .ai-guide.muted p, .ai-guide.pending p, .footer-note';
 function phrase(root) {
   const targets = [...(root.matches?.(PHRASED) ? [root] : []), ...(root.querySelectorAll?.(PHRASED) || [])];
   targets.forEach(el => {
@@ -42,11 +42,12 @@ function toast(text) {
 async function action(work) {
   if (busy) return;
   busy = true; main.setAttribute('aria-busy', 'true');
+  const waiting = setTimeout(() => { if (!main.querySelector('.loader')) $('#busy').hidden = false; }, 400);
   const controls = [...document.querySelectorAll('button, input, textarea, select')].map(element => [element, element.disabled]);
   controls.forEach(([element]) => { element.disabled = true; });
   try { await work(); }
   catch (error) { toast(error.message || '연결을 확인하고 다시 시도해 주세요.'); }
-  finally { busy = false; main.removeAttribute('aria-busy'); controls.forEach(([element, disabled]) => { element.disabled = disabled; }); }
+  finally { clearTimeout(waiting); $('#busy').hidden = true; busy = false; main.removeAttribute('aria-busy'); controls.forEach(([element, disabled]) => { element.disabled = disabled; }); }
 }
 async function refreshSession() { state.session = await api('session'); header(); }
 function header() {
@@ -112,11 +113,97 @@ function evidenceList(list) {
 function steps(active) { return `<ol class="steps" aria-label="진행 단계">${['연구실 고르기','수강한 과목 표시','연구 가이드'].map((label,n)=>`<li${active===n+1?' aria-current="step"':''}>${label}</li>`).join('')}</ol>`; }
 function pageTop(active, label='연구실 목록으로', back='results') { return `<div class="page-top"><button class="back" data-action="${back}">← ${label}</button>${steps(active)}</div>`; }
 
+// Home input (2026-11-29 design, layout B): example sentences are typed into the box, and three rows show what the
+// sentence holds. The rows use a short copy of the search parser's wording rules (curri/query_engine.py,
+// curri/curated_query_engine.py), read on the screen only, so they are a hint and can differ from the search.
+// Each example names two classes, says why they were fun, then a concrete interest (and, in some, an area to leave out):
+// the three things the search reads. Checked against the search's own reading on 2026-12-02: a reason attached to the
+// area to leave out ("…는 계산이 길어서 별로예요") ends up inside the disliked phrase, so those stay plain.
+const HOME_EXAMPLES = [
+  {label: '컴퓨터 시스템', text: '운영체제와 컴퓨터구조 수업이 재밌었어요. 프로그램이 하드웨어 위에서 실제로 돌아가는 과정을 따라가 보는 점이 좋았어요. 서버 여러 대가 큰 계산을 나눠 처리하는 분산 시스템에 관심이 있어요.'},
+  {label: '로봇', text: '동역학과 자동제어공학개론 수업이 재밌었어요. 식으로 움직임을 예측하고 직접 제어해 보는 점이 좋았어요. 로봇 팔이 처음 보는 물건을 떨어뜨리지 않고 집는 연구에 관심이 있어요. 회로 설계는 별로예요.'},
+  {label: '반도체', text: '반도체 공학 개론과 고체물리 수업이 재밌었어요. 소자 안에서 전자가 움직이는 원리를 배우는 점이 좋았어요. 전기를 덜 쓰면서 정보를 오래 저장하는 차세대 메모리 소자에 관심이 있어요. 회로 설계는 별로예요.'},
+  {label: '배터리·소재', text: '유기화학과 물리화학 수업이 재밌었어요. 분자 구조가 물질의 성질을 정한다는 점이 흥미로웠어요. 전기차 배터리를 더 오래 쓰게 하는 전극 소재에 관심이 있어요.'},
+  {label: '생명·의과학', text: '면역학과 세포생물학 수업이 재밌었어요. 몸이 스스로 병을 막아 내는 과정을 배우는 점이 좋았어요. 암세포가 면역 세포의 공격을 피하는 원리에 관심이 있어요. 식물 연구는 별로예요.'},
+  {label: '데이터·산업경영', text: '확률개론과 최적화개론 수업이 재밌었어요. 불확실한 상황에서도 가장 나은 선택을 계산할 수 있다는 점이 좋았어요. 물류 현장에서 쌓이는 데이터로 더 나은 결정을 돕는 연구에 관심이 있어요.'},
+  {label: '양자·물리', text: '양자물리와 고체물리 수업이 재밌었어요. 눈에 보이지 않는 입자의 규칙으로 물질의 성질을 설명하는 점이 좋았어요. 양자컴퓨터에 쓰이는 초전도 소자에 관심이 있어요.'},
+  {label: 'AI', text: '기계학습과 선형대수학 수업이 재밌었어요. 데이터에서 규칙을 찾아내는 과정을 수식으로 설명하는 점이 좋았어요. AI가 틀린 답을 자신 있게 말하는 문제를 줄이는 연구에 관심이 있어요. 로봇은 별로예요.'}
+];
+// [key, label, badge, what the search does with it, required]. A row only gets a tick: the screen-side reading is rule based
+// and can cut a phrase wrongly, so the phrases themselves are shown on the confirm step, from the search's own reading.
+// The box grows to show its whole placeholder. On a short or very narrow phone the full example would push the submit
+// button off the first screen, so those get the two classes and the interest without the reason and the area to leave out.
+function homePlaceholder() {
+  return window.matchMedia('(max-height: 700px), (max-width: 340px)').matches
+    ? '예) 동역학과 자동제어공학개론 수업이 재밌었어요. 로봇 팔이 물건을 집는 연구에 관심이 있어요.'
+    : '예) 동역학과 자동제어공학개론 수업이 재밌었어요. 식으로 움직임을 예측하는 점이 좋았어요. 로봇 팔이 처음 보는 물건을 집는 연구에 관심이 있어요. 회로 설계는 별로예요.';
+}
+const HOME_SLOTS = [['topic', '관심사', '필수', '연구실을 찾는 기준이에요', true], ['course', '재미있었던 수업', '선택', '관련 연구실을 함께 찾아요'], ['avoid', '제외할 분야', '선택', '관련 연구실의 순위를 낮춰요']];
+const homeInput = {active: null, typing: null};
+const HOME_AVOID_END = /^(.*?)\s*(?:은|는|을|를|이|가|까지는?)?\s*(?:(?:공부|연구)(?:는|은|도)?\s*하기\s*싫|하기\s*싫|싫|별로|관심\s*없|흥미\s*없|재미없|질렸|질려|어려워|자신\s*(?:이\s*)?없|지루|빼고|제외|피하고\s*싶|안\s*맞|안\s*땡|\S*고\s*싶지\s*(?:는|도|가)?\s*않|안\s*좋아|좋아하지\s*않)/;
+const HOME_RATHER = /^(.+?)\s*(?:보다는|보단|보다|말고)\s+(.+)$/;
+const HOME_NOT_AVOID = /안\s*싫|싫지\s*(?:는|도|만)?\s*않/;
+const HOME_TOPIC_CUE = /궁금|관심|싶|끌려|끌리|신기|원해/;
+const HOME_TOPIC_TAIL = /\s*(?:에|이|가|을|를|은|는|도)?\s*(?:(?:정말|진짜|너무|제일|가장|더)\s+)?(?:궁금|관심|끌려|끌리|신기|원해|(?:해\s?보고|하고|알고|만들고|연구하고|공부하고|배우고|다루고)\s*싶).*$/;
+const homeTidy = phrase => phrase.split(/(?:는데|은데|한데|지만|그리고|그런데)\s+|,\s*/).pop().replace(/^(?:나는|저는|제가|내가|난|전|그래도|오히려)\s+/, '').replace(/^(?:재밌|재미있|좋았|흥미로)\S*\s+/, '').replace(/\s*(?:쪽은|쪽이|쪽|은|는|이|가|을|를|만)$/, '').trim();
+function homeRead(text) {
+  const out = {topic: [], course: [], avoid: []};
+  for (const piece of text.replace(/([었았였했없있않]음)\s+/g, '$1\n').split(/[.!?。\n]+/)) {
+    const clause = piece.trim().replace(/요$/, ''); if (clause.length < 2) continue;
+    let rest = clause; const rather = clause.match(HOME_RATHER);
+    if (rather) { out.avoid.push(homeTidy(rather[1])); rest = rather[2]; }
+    else if (!HOME_NOT_AVOID.test(clause)) { const m = clause.match(HOME_AVOID_END); if (m && homeTidy(m[1])) { out.avoid.push(homeTidy(m[1])); continue; } }
+    const lesson = rest.match(/^(.*?)\s*(?:수업|과목|강의)/);
+    if (lesson) for (const name of lesson[1].split(/(?:이랑|랑|와|과|,|및)\s*/)) { const n = homeTidy(name); if (n.length >= 2) out.course.push(n); }
+    if (HOME_TOPIC_CUE.test(rest)) { const topic = homeTidy((lesson ? rest.replace(/^.*(?:수업|과목|강의)\S*\s*(?:듣고|에서)?\s*/, '') : rest).replace(HOME_TOPIC_TAIL, '')); if (topic.length >= 2) out.topic.push(topic); }
+  }
+  return out;
+}
+function homeSlotsHTML(text) {
+  const read = homeRead(text);
+  return HOME_SLOTS.map(([key, label, note, use, must]) => `<li class="${read[key].length ? 'on' : ''}"><span class="tick" aria-hidden="true"></span><span class="slot-name">${label}<small${must ? ' class="must"' : ''}>${note}</small><span class="sr-only">${read[key].length ? ' 포함됐어요' : ' 아직 없어요'}</span></span><span class="slot-use">${use}</span></li>`).join('');
+}
+// Grow the box with the text and redraw the rows.
+function homeSync() {
+  const box = $('#interests'), slots = $('#slots'); if (!box || !slots) return;
+  box.style.height = 'auto'; box.style.height = Math.max(parseFloat(getComputedStyle(box).minHeight) || 104, box.scrollHeight + 2) + 'px';
+  slots.innerHTML = homeSlotsHTML(box.value);
+}
+// End a running example animation by showing the whole sentence at once.
+function homeStopTyping() {
+  const typing = homeInput.typing; if (!typing) return;
+  clearInterval(typing.timer); homeInput.typing = null;
+  const box = $('#interests'); if (box) { box.value = typing.text; homeSync(); }
+}
+function homeMarkChips() { for (const chip of document.querySelectorAll('.chip-row .chip')) { const on = Number(chip.dataset.i) === homeInput.active; chip.classList.toggle('on', on); chip.setAttribute('aria-pressed', String(on)); } }
+function homeExample(index) {
+  homeStopTyping();
+  const box = $('#interests'), text = HOME_EXAMPLES[index].text;
+  homeInput.active = index; homeMarkChips();
+  const settle = () => { homeSync(); if (!window.matchMedia('(hover: none)').matches) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { box.value = text; settle(); return; }
+  box.value = ''; let shown = 0;
+  const delay = Math.max(10, Math.min(34, 2200 / text.length)) * 0.75;   // the agreed "보통" speed
+  const timer = setInterval(() => {
+    if (!box.isConnected) { clearInterval(timer); homeInput.typing = null; return; }
+    shown += 1; box.value = text.slice(0, shown); homeSync();
+    if (shown >= text.length) { clearInterval(timer); homeInput.typing = null; settle(); }
+  }, delay);
+  homeInput.typing = {text, timer};
+}
+// The student takes over: a tap or a key ends the animation, and their own typing clears the chosen example.
+for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, event => { if (event.target.id === 'interests') homeStopTyping(); });
+document.addEventListener('input', event => {
+  if (event.target.id !== 'interests') return;
+  if (homeInput.active !== null && !homeInput.typing) { homeInput.active = null; homeMarkChips(); }
+  homeSync();
+});
 function renderHome() {
   setView('home');
-  const profile = state.session?.profile || {};
-  const examples = [['로봇·자율주행', '로봇이 스스로 주변을 인식하고 움직이는 게 신기해요. 자율주행처럼 센서 데이터로 판단하는 연구를 해보고 싶어요.'], ['반도체·소자', '반도체 소자가 어떻게 만들어지는지 궁금해요. 새로운 소자 구조나 공정을 연구해 보고 싶어요.'], ['추천·강화학습', '영상이나 상품을 추천해 주는 시스템이 어떻게 동작하는지 궁금해요. 강화학습으로 더 나은 추천을 만드는 연구에 관심이 있어요.'], ['AI 안전성', 'AI가 틀린 답을 자신 있게 말하는 게 걱정돼요. AI를 안전하고 믿을 수 있게 만드는 연구를 해보고 싶어요.']];
-  main.innerHTML = `<section class="hero clean"><div class="hero-intro"><h1>아직 뭘 원하는지 몰라도 괜찮아요.</h1><p>관심을 적으면 연구실·논문·과목에 흩어진 정보를 찾아 쉽게 풀어 드려요.</p></div><form id="interest-form" class="input-card"><label for="interests">요즘 무엇이 궁금한가요?</label><textarea id="interests" name="interests" required minlength="2" maxlength="500" placeholder="재미있었던 수업, 막연한 고민도 편하게 적어 주세요.">${h(profile.interests || state.draftInterests || '')}</textarea><div class="chips" role="group" aria-label="예시로 채우기">${examples.map(([label, value]) => `<button type="button" class="chip" data-action="example" data-value="${h(value)}">${h(label)}</button>`).join('')}</div><fieldset class="goal-set"><legend>지금 어떤 단계인가요?</legend><div class="goal-row">${[['explore','아직 알아보는 중'],['research','연구참여'],['graduate','연구실 진학']].map(([value,label]) => `<label><input type="radio" name="goal" value="${value}" ${(profile.goal || 'explore')===value?'checked':''}><span>${label}</span></label>`).join('')}</div></fieldset><button class="primary full" type="submit">나와 연결되는 연구실 찾기</button></form><p class="home-flow">연구실 고르기 › 들은 과목 표시 › 연구 가이드</p><p class="micro scope">추천 가능한 연구실 307곳·과목 1,151개 기준이에요. 모든 연구실과 과목이 들어 있지는 않고, 첫 연구실은 로그인 없이 끝까지 볼 수 있어요.</p></section>`;
+  const profile = state.session?.profile || {}, text = profile.interests || state.draftInterests || '';
+  homeStopTyping(); homeInput.active = null;
+  main.innerHTML = `<section class="hero"><div><div class="hero-intro"><h1>관심사와 이어지는 POSTECH 연구실을 찾아 드려요.</h1><p>연구실을 선택하면 그곳에서 해 볼 연구 주제와 준비할 과목을 연구 가이드로 정리해 드려요.</p></div><form id="interest-form" class="input-card home-form"><div><label for="interests">관심사를 적어 주세요</label><p class="field-help" id="interests-help">연구 주제가 아니어도 괜찮아요. 관심 있는 대상과 궁금한 점을 함께 적으면 더 정확하게 찾아요.</p></div><textarea id="interests" name="interests" required minlength="2" maxlength="500" aria-describedby="interests-help" placeholder="${homePlaceholder()}">${h(text)}</textarea><div class="examples"><span class="micro" id="examples-title">예시로 시작하기</span><div class="chip-row" role="group" aria-labelledby="examples-title">${HOME_EXAMPLES.map((e, i) => `<button type="button" class="chip" data-action="example" data-i="${i}" aria-pressed="false">${h(e.label)}</button>`).join('')}</div></div><div class="slot-block"><span class="micro" id="slots-title">작성한 글에 포함된 항목</span><ul class="slots" id="slots" aria-labelledby="slots-title">${homeSlotsHTML(text)}</ul></div><button class="primary full" type="submit">작성한 내용 확인하기</button><p class="micro slot-caveat">위 표시는 참고용이에요. 검색이 실제로 읽은 내용은 다음 화면에서 확인하고 수정할 수 있어요.</p></form></div><details class="hero-aside"${window.matchMedia('(min-width: 851px)').matches ? ' open' : ''}><summary><h2>이렇게 진행돼요</h2><span class="micro">입력 내용 확인 › 연구실 고르기 › 수강한 과목 표시 › 연구 가이드</span></summary><ol class="how-list"><li><b>입력 내용 확인</b>작성한 글에서 읽은 관심사와 수업,<br>제외할 분야를 확인하고 수정해요.</li><li><b>연구실 고르기</b>관심사와 겹치는 연구실을<br>근거 문장과 함께 보여 드려요.</li><li><b>수강한 과목 표시</b>그 연구실과 이어지는 과목 중<br>수강한 것을 골라요.</li><li><b>연구 가이드</b>관심사와 수강한 과목을 바탕으로<br>연구 주제와 학습 전략을 제안해요.</li></ol><p class="micro scope">현재 자료 범위는 추천 가능한 연구실 307곳과 과목 1,151개예요. 모든 연구실과 과목이 들어 있지는 않아요. 첫 연구실은 로그인 없이 끝까지 볼 수 있어요.</p></details></section>`;
+  homeSync();
 }
 
 function labCard(lab,index) {
@@ -151,22 +238,159 @@ function cardOverview(lab) {
 const TIPS = ['모르는 용어는 눌러서 쉬운 설명을 볼 수 있어요.', '연구실을 열면 관련 과목과 최근 논문을 함께 볼 수 있어요.', '들은 과목을 표시하면 연구 가이드에 반영돼요. 건너뛰어도 괜찮아요.', '마음에 드는 연구실은 북마크로 모아 두고 나의 탐색에서 다시 볼 수 있어요.'];
 function renderSearching() {
   let tip = Math.floor(Math.random() * TIPS.length);
-  main.innerHTML = `<section class="ui-searching" aria-live="polite"><h1>연구실을 찾고 있어요</h1><p class="ui-tip"><b>기다리는 동안</b><span id="ui-tip-text">${h(TIPS[tip])}</span></p>${[0, 1, 2].map(() => '<div class="ui-skel"><i class="w60"></i><i class="w40"></i><i class="tall"></i></div>').join('')}</section>`;
+  main.innerHTML = `<section class="ui-searching" aria-live="polite">${LOADER_BIG}<h1>연구실을 찾고 있어요</h1><p class="ui-tip"><b>기다리는 동안</b><span id="ui-tip-text">${h(TIPS[tip])}</span></p>${[0, 1, 2].map(() => '<div class="ui-skel"><i class="w60"></i><i class="w40"></i><i class="tall"></i></div>').join('')}</section>`;
   clearInterval(state.tipTimer);
   state.tipTimer = setInterval(() => { const el = $('#ui-tip-text'); if (!el) { clearInterval(state.tipTimer); return; } tip = (tip + 1) % TIPS.length; el.textContent = TIPS[tip]; }, 4000);
 }
+// Confirm step. The student sees the text they wrote, what a search reads from it (관심사, 재미있었던 수업, 피하고 싶은 것:
+// curri/intent_mirror.py build_reading over the engine's own parse, the LLM parser's when the server has it on), up to
+// two things worth adding, and one box to rewrite the text. The rows are read-only: the text is the one thing to edit,
+// because the search reads the text again and the AI guide later gets the text itself. A rewritten text is not read
+// while typing (one reading can cost a model call): the student may ask for it, and the search reads it in any case.
+const READ_ROWS = [
+  ['topic', '관심사', '연구실을 찾는 기준이에요.', '읽은 관심사가 없어요.'],
+  ['course', '재미있었던 수업', '관련 연구실을 함께 찾아요.', '적은 수업이 없어요.'],
+  ['avoid', '피하고 싶은 것', '이런 주제나 방식의 연구실은 순위를 낮춰요.', '적은 것이 없어요.']];
+const READ_REFUSED = {need_likes: '피하고 싶은 것만 읽혔어요. 관심사도 함께 적어 주세요.', too_broad: '관심사가 너무 넓어요. 그 안에서 무엇이 궁금한지 더 적어 주세요.',
+  nonsense: '관심사를 읽지 못했어요. 궁금한 대상이나 문제를 문장으로 적어 주세요.', career: '지원 절차를 묻는 글로 읽혔어요. 관심 있는 대상이나 궁금한 점을 적어 주세요.',
+  need_clarification: '피하고 싶은 것을 정확히 읽지 못했어요. ‘○○는 별로예요’처럼 따로 적어 주세요.'};
+const READ_HINTS = 2;   // more than two reads like a checklist to pass
+const readTight = s => s.replace(/\s+/g, '').toLowerCase();
+// 은/는 after a phrase, by its last syllable; nothing after a phrase that does not end in Hangul.
+const readTopic = p => { const c = p.charCodeAt(p.length - 1); return c < 0xAC00 || c > 0xD7A3 ? '' : (c - 0xAC00) % 28 ? '은' : '는'; };
+// A phrase put in place of another inside a sentence: the particle right after it follows the new last syllable.
+const READ_PARTICLES = [['이', '가'], ['은', '는'], ['을', '를'], ['과', '와'], ['이랑', '랑']];
+function readReplace(sentence, old, phrase) {
+  const at = sentence.indexOf(old), rest = sentence.slice(at + old.length), last = phrase.charCodeAt(phrase.length - 1);
+  if (last < 0xAC00 || last > 0xD7A3) return sentence.slice(0, at) + phrase + rest;
+  const closed = (last - 0xAC00) % 28 > 0, pair = READ_PARTICLES.find(p => p.some(x => rest.startsWith(x) && /^[\s,.]?/.test(rest.slice(x.length)) && (rest.length === x.length || /[\s,.]/.test(rest[x.length]))));
+  const had = pair && (rest.startsWith(pair[0]) && pair[0].length >= pair[1].length ? pair[0] : rest.startsWith(pair[1]) ? pair[1] : pair[0]);
+  return sentence.slice(0, at) + phrase + (pair ? (closed ? pair[0] : pair[1]) + rest.slice(had.length) : rest);
+}
+function confirmRows() { const r = state.confirm.read || {topics: [], courses: [], avoid: []}; return {topic: r.topics, course: r.courses, avoid: r.avoid.map(phrase => ({phrase}))}; }
+const confirmEdited = () => state.confirm.text.trim() !== state.confirm.base.trim();
+// Class names close to what the student wrote: the student may not know the exact title.
+function courseGuesses(item) {
+  const key = readTight(item.phrase);
+  const listed = key.length >= 2 ? (state.courseNames || []).filter(n => { const name = readTight(n); return name.includes(key) || (name.length >= 3 && key.includes(name)); }) : [];
+  const names = [...new Set([...listed, ...item.found.filter(c => !c.exact).map(c => c.pick)])].filter(n => readTight(n) !== key);
+  return names.sort((x, y) => readTight(y).startsWith(key) - readTight(x).startsWith(key) || x.length - y.length).slice(0, 4);
+}
+// What would make the text work better, most useful first; each is about something the search or the guide uses.
+function confirmHints() {
+  const c = state.confirm, rows = confirmRows(), out = [], q = p => `<b>‘${h(p)}’</b>`, unnamed = (c.read && c.read.unnamed) || [];
+  // A class mentioned without its name cannot be linked to labs: ask for the name.
+  if (unnamed.length) out.push(`<span class="line">${unnamed.map(q).join(', ')}${unnamed.length === 1 ? readTopic(unnamed[0]) : '은'} 어떤 과목인지 읽지 못했어요.</span><span class="line">과목 이름을 최대한 정확히 적어 주세요.</span><span class="line">그 수업과 이어진 연구실도 함께 찾아요.</span>`);
+  rows.course.forEach((item, index) => {
+    if (item.found.some(f => f.exact)) return;
+    const guesses = courseGuesses(item), picks = guesses.length ? `<span class="line">혹시 이 과목인가요? 누르면 글에 넣어요.</span><span class="read-picks">${guesses.map(n => `<button type="button" class="chip" data-action="confirm-pick" data-index="${index}" data-value="${h(n)}">${h(n)}</button>`).join('')}</span>` : '';
+    out.push(`<span class="line">${q(item.phrase)} 과목은 목록에 같은 이름이 없어요.</span>${picks || '<span class="line">과목 이름을 다시 확인해 보세요.</span>'}`);
+  });
+  const specific = rows.topic.some(x => !x.broad);   // a wide word beside a specific interest is fine: the specific one leads
+  for (const item of rows.topic) {
+    if (item.broad && !specific) out.push(`<span class="line">${q(item.phrase)}${readTopic(item.phrase)} 넓은 말이에요.</span><span class="line">그 안에서 어떤 문제가 궁금한지 한 마디 더 써 보세요.</span>`);
+    else if (item.long) out.push(`<span class="line">${q(item.phrase)}처럼 길게 읽혔어요.</span><span class="line">궁금한 대상을 짧게 끊어 써 보세요.</span>`);
+  }
+  if (!rows.course.length && !unnamed.length) out.push('<span class="line">재미있었던 수업이 있으면 적어 보세요.</span><span class="line">그 수업과 이어진 연구실도 함께 찾아요.</span>');
+  if (c.base.trim().length < 40) out.push('<span class="line">왜 궁금한지 한 줄 더 써 보세요.</span><span class="line">AI 연구 가이드가 내 관심에 더 잘 맞아요.</span>');
+  return out.slice(0, READ_HINTS);
+}
+function confirmRowsHTML() {
+  const c = state.confirm, rows = confirmRows();
+  if (c.loading) return `<div class="read-wait" role="status"><p>${LOADER}글을 읽고 있어요…</p><div class="ui-skel"><i class="w60"></i><i class="w40"></i></div></div>`;
+  if (c.failed) return '<p class="notice" role="status">지금은 글을 읽어 보여 드리지 못했어요. 이대로 연구실을 찾을 수는 있어요.</p>';
+  const body = READ_ROWS.map(([key, label, use, none]) => {
+    const chips = rows[key].map(item => `<span class="read-chip${key === 'avoid' ? ' avoid' : ''}">${h(item.phrase)}</span>`).join('');
+    return `<li class="read-row"><div class="read-head"><b>${label}</b><span class="read-use">${use}</span></div><div class="read-chips">${chips || `<span class="read-none${key === 'topic' ? ' warn' : ''}">${none}</span>`}</div></li>`;
+  }).join('');
+  return `<ul class="read-rows${confirmEdited() ? ' stale' : ''}">${body}</ul>`;
+}
+function confirmHintsHTML() {
+  const c = state.confirm; if (c.loading || c.failed || c.intent !== 'search') return '';
+  const hints = confirmHints();
+  return hints.length ? `<h2 class="read-title">이렇게 보완하면 더 잘 찾아요</h2><ul class="read-hints">${hints.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p class="read-fine">읽은 내용이 맞다면 이대로 찾아도 좋아요.</p>';
+}
+function confirmStaleHTML() {
+  return confirmEdited() ? '<p class="read-stale" role="status"><span class="line">글을 고쳤어요. 위에서 읽은 내용은 고치기 전 글 기준이에요.</span><span class="read-stale-actions"><button type="button" class="text-button" data-action="confirm-reread">고친 글 다시 읽기</button><button type="button" class="text-button" data-action="confirm-reset">고치기 전으로 되돌리기</button></span></p>' : '';
+}
+function confirmGoHTML() {
+  const c = state.confirm, rows = confirmRows(), edited = confirmEdited();
+  // A rewritten text has not been read yet: the search reads it and answers if there is nothing to look for.
+  const ready = c.text.trim().length >= 2 && !c.loading && (edited || c.failed || (c.intent === 'search' && (rows.topic.length || rows.course.length)));
+  const why = c.loading || edited || c.failed ? '' : READ_REFUSED[c.intent] || '관심사나 재미있었던 수업이 하나는 있어야 찾을 수 있어요.';
+  return `${ready || !why ? '' : `<p class="notice read-why" role="status"><span class="line">${why}</span><span class="line">아래 칸에서 글을 고치면 다시 찾을 수 있어요.</span></p>`}<button class="primary full" data-action="confirm-search"${ready ? '' : ' disabled'}>이 글로 연구실 찾기</button>`;
+}
+function confirmGrow() { const box = $('#refine'); if (box) { box.style.height = 'auto'; box.style.height = Math.max(96, box.scrollHeight + 2) + 'px'; } }
+// Redraw everything around the rewrite box; the box itself is left alone so typing keeps its place.
+function confirmDraw() {
+  const c = state.confirm; if (!c || !$('#read-box')) return;
+  const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
+  set('#read-quote', h(c.base)); set('#read-box', confirmRowsHTML()); set('#read-hints', confirmHintsHTML());
+  set('#read-stale', confirmStaleHTML()); set('#confirm-actions', confirmGoHTML());
+}
+// Ask the server how a search reads the text as it stands. With the LLM parser this takes a few seconds; an answer
+// marked pending means the model was not done, so one more ask waits for it instead of showing a reading that the
+// search would not use.
+async function confirmRead() {
+  const c = state.confirm, seq = ++c.seq, text = c.text.trim();
+  c.base = text; c.loading = true; c.failed = false; confirmDraw();
+  let r = null;
+  try { for (let tries = 0; tries < 2; tries++) { r = await api('reading', {interests: text}); if (!r.pending) break; } }
+  catch { r = null; }
+  if (state.confirm !== c || seq !== c.seq) return;
+  c.loading = false; c.failed = !r; c.read = r ? r.reading : null; c.intent = r ? r.intent : 'search'; c.parser = r ? r.parser : '';
+  confirmDraw();
+}
+function confirmSetText(text) {
+  const c = state.confirm, box = $('#refine'); c.text = text;
+  if (box) { box.value = text; confirmGrow(); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
+  confirmDraw();
+}
+function confirmAction(name, button) {
+  const c = state.confirm; if (!c) return false;
+  if (name === 'confirm-pick') {   // a class name offered for one the list does not have: written into the text
+    const item = confirmRows().course[Number(button.dataset.index)], value = button.dataset.value; if (!item) return true;
+    confirmSetText((c.text.includes(item.phrase) ? readReplace(c.text, item.phrase, value) : `${c.text.trim()} ${value} 수업이 재밌었어요.`).slice(0, 500));
+  }
+  else if (name === 'confirm-reread') confirmRead();
+  else if (name === 'confirm-reset') confirmSetText(c.base);
+  else if (name === 'confirm-search') searchFlow(c.text.trim(), c.goal || state.session?.profile?.goal || 'explore', true);
+  else return false;
+  return true;
+}
 function renderConfirm() {
-  // Shows how the search read the text and lets the student rewrite it and search again (or just see the results).
   setView('confirm');
-  const i = state.searchInfo || {}, likes = i.interpretation?.likes || [], dislikes = i.interpretation?.dislikes || [];
-  const chips = likes.map(x => `<span class="pill">${h(x)}</span>`).join('') + dislikes.map(x => `<span class="pill method">제외 · ${h(x)}</span>`).join('');
-  main.innerHTML = `<div class="ui-top"><button class="back" data-action="home">← 처음으로</button></div><section class="ui-confirm"><h1>이렇게 이해했어요</h1><p class="sub">적어 주신 글을 이렇게 나눠 읽었어요. 칩을 지우거나 직접 적어 고치고, 글 자체를 고쳐 다시 찾을 수도 있어요.</p>${i.mirror ? mirrorHTML() : (chips ? `<div class="interest-line ui-understood">${chips}</div>` : '')}<form id="refine-form" class="ui-refine"><label for="refine">내가 쓴 글 <small>하고 싶은 일, 좋아하는 방식, 피하고 싶은 것을 더하면 더 구체해져요</small></label><textarea id="refine" name="interests" required minlength="2" maxlength="500">${h(state.draftInterests || '')}</textarea><button class="secondary full" type="submit">고쳐서 다시 찾기</button></form><button class="primary full" data-action="confirm-go">이대로 결과 보기</button></section>`;
+  const c = state.confirm; if (!c) { renderHome(); return; }
+  main.innerHTML = `<div class="ui-top"><button class="back" data-action="home">← 처음으로</button></div><section class="ui-confirm"><h1>이렇게 이해했어요</h1><p class="sub"><span class="line">쓴 글에서 세 가지를 읽어 연구실을 찾아요.</span></p><div class="read-quote"><b>내가 쓴 글</b><p id="read-quote"></p></div><h2 class="read-title">글에서 읽은 내용</h2><div id="read-box" aria-live="polite"></div><div id="read-hints"></div><div class="read-source"><label for="refine">글 다듬기</label><p class="field-help"><span class="line">연구실 찾기와 AI 연구 가이드에 이 글을 그대로 써요.</span><span class="line">잘못 읽었거나 더할 말이 있으면 고쳐 주세요.</span></p><textarea id="refine" name="refine" rows="3" maxlength="500">${h(c.text)}</textarea><div id="read-stale"></div></div><div id="confirm-actions"></div></section>`;
+  confirmDraw(); confirmGrow();
+  if (!state.courseNames) { state.courseNames = []; api('courses/names').then(r => { state.courseNames = r.names || []; confirmDraw(); }).catch(() => { state.courseNames = null; }); }
+}
+document.addEventListener('input', event => {
+  const c = state.confirm; if (!c || event.target.id !== 'refine') return;
+  c.text = event.target.value; confirmGrow(); confirmDraw();
+});
+// Home -> confirm opens at once and asks for the reading there; the search, the slow part, runs once when the student
+// presses the button on the confirm step, with the text as it then stands.
+function searchFlow(text, goal, fromConfirm) {
+  state.draftInterests = text;
+  if (!fromConfirm) {
+    state.confirm = {text, base: text, goal, read: null, intent: 'search', parser: '', seq: 0, loading: true, failed: false};
+    renderConfirm(); confirmRead(); return;
+  }
+  action(async () => {
+    renderSearching();
+    try { await runSearch({interests: text, goal}); }
+    catch (error) { clearInterval(state.tipTimer); if (state.confirm) renderConfirm(); else renderHome(); throw error; }
+    clearInterval(state.tipTimer); await refreshSession();
+    state.confirm = null; state.mirrorSeen = (state.searchInfo || {}).intent === 'search';
+    renderResults();
+  });
 }
 async function runSearch(payload) {
   state.mirrorSeen = false;
   let r = await api('search', payload);
   if (r.mode === 'starting') {
-    toast('의미 검색을 준비하고 있어요. 첫 검색은 1~3분 걸릴 수 있습니다.');
+    toast('의미 검색을 준비하고 있어요. 첫 검색은 1~3분 걸릴 수 있어요.');
     let ready = false;
     for (let attempt = 0; attempt < 60 && !ready; attempt++) {
       await new Promise(resolve => setTimeout(resolve, 3000));
@@ -181,6 +405,7 @@ async function runSearch(payload) {
   state.results = r.labs;
   state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || [], mirror: r.mirror || null};
   mirrorInit(r.mirror);
+  state.searchInfo.reading = r.reading || null;
 }
 
 // Long text only: what the student said, grouped by dimension, with the sentence it came from.
@@ -239,16 +464,28 @@ function searchInfoHTML() {
   if (i.intent === 'search' && !state.mirrorSeen && (likes.length || dislikes.length)) parts.push(`<div class="interest-line"><span class="micro">이렇게 이해했어요</span>${likes.map(x => `<span class="pill">${h(x)}</span>`).join('')}${dislikes.map(x => `<span class="pill method">제외 · ${h(x)}</span>`).join('')}</div>`);
   if (i.intent === 'search' && !state.mirrorSeen) parts.push(mirrorHTML());
   if (i.uncertain) parts.push('<div class="notice">관심을 정확히 이해했는지 확실하지 않아요. 위에 이해한 내용이 맞는지 확인하고, 아니라면 다른 표현으로 다시 적어 보세요.</div>');
-  if (i.mode === 'embedding') parts.push('<p class="micro">표현이 달라도 의미가 비슷한 내용까지 함께 찾았어요.</p>');
-  if ((i.courses || []).length) parts.push(`<p class="micro">관련 수업: ${i.courses.slice(0,3).map(c => `‘${h(c.name)}’`).join(' · ')}${i.courses.length > 3 ? ` 외 ${i.courses.length-3}개` : ''}. 이 수업을 맡은 교수의 연구실과 수업 내용이 가까운 연구실도 함께 찾았어요. 공식 선수과목 관계는 아니에요.</p>`);
+  if ((i.courses || []).length) parts.push(`<p class="micro">${coursesLine(i.courses)}</p>`);
   return parts.join('');
+}
+// The results heading is written as one piece: each fact is said once (how the match was made, where the proof is, which classes
+// were also used). Separate lines added per search condition used to repeat "…함께 찾았어요" three times.
+function resultsLead() {
+  const how = state.searchInfo?.mode === 'embedding'
+    ? '연구실 소개와 논문에서 표현이 달라도 내 관심과 뜻이 가까운 내용을 찾았어요.'
+    : '연구실 소개와 논문에서 내 관심과 겹치는 표현을 찾았어요.';
+  return `${how} 연구실마다 근거가 된 문장을 함께 보여 드려요.`;
+}
+function coursesLine(courses) {
+  const names = courses.slice(0, 3).map(c => `‘${h(c.name)}’`).join(' · ');
+  const which = courses.length === 1 ? `수업 ${names}도 반영했어요.` : `수업 ${courses.length}개도 반영했어요(${names}${courses.length > 3 ? ' 등' : ''}).`;
+  return `내 글과 이름이 겹치는 ${which} 이 수업을 맡은 교수의 연구실과 수업 내용이 가까운 연구실을 결과에 넣었어요. 공식 선수과목 관계라는 뜻은 아니에요.`;
 }
 
 function renderResults() {
   setView('results');
   const asking = !state.results.length && state.searchInfo?.intent && state.searchInfo.intent !== 'search';
   state.labShown = 5;
-  main.innerHTML = `<div class="ui-top"><button class="back" data-action="home">← 관심 수정하기</button></div><section class="page-heading ui-results-head"><h1>${asking?'어떤 연구가 궁금한지 알려 주세요.':'내 관심과 겹치는 연구실'}</h1>${asking?'':'<p>연구실 자료에서 내 관심과 겹치는 문장을 찾았어요. 눌러서 알아볼수록 관심이 구체해져요.</p>'}${searchInfoHTML()}</section>${asking?'':`<div class="results-toolbar"><p>연결 근거를 찾은 연구실 <strong class="num">${state.results.length}</strong>곳</p><input id="lab-filter" type="search" aria-label="결과 안에서 연구실 찾기" placeholder="교수명·연구 분야로 좁혀보기"></div>`}${state.results.length ? `<div class="labs-grid">${state.results.map(labCard).join('')}</div><p id="filter-empty" class="notice" hidden>검색 조건에 맞는 연구실이 없어요.</p><div class="ui-more-row"><button type="button" id="ui-more" class="secondary" data-action="more-labs">더 보기 (<b>5</b>곳)</button><p class="micro" id="ui-shown"></p></div>` : (state.searchInfo&&state.searchInfo.message?`<div class="empty"><h3>조금만 더 알려 주세요.</h3><p>${h(state.searchInfo.message)}</p><button class="secondary" data-action="home">관심 다시 적기</button></div>`:'<div class="empty"><h3>지금 자료에서는 연결 근거를 찾지 못했어요.</h3><p>관심이 잘못된 것은 아니에요. 현재 정제 자료에서 추천 가능한 연구실 307곳을 검색하고 있어요. 관심을 다른 표현으로 적어보셔도 좋아요.</p><button class="secondary" data-action="home">관심 다시 적기</button></div>')}${searchFeedbackHTML()}<div class="notice">이 목록은 수집된 연구 내용과 관심을 연결한 탐색 후보입니다. 현재 모집이나 참여 가능성을 보장하지 않아요. 자료 범위는 정제본에서 추천 가능으로 표시된 연구실 307곳입니다. 모든 교수진을 포함한다는 뜻은 아닙니다.</div>`;
+  main.innerHTML = `<div class="ui-top"><button class="back" data-action="home">← 관심 수정하기</button></div><section class="page-heading ui-results-head"><h1>${asking?'어떤 연구가 궁금한지 알려 주세요.':'내 관심과 겹치는 연구실'}</h1>${asking?'':`<p>${resultsLead()}</p>`}${searchInfoHTML()}</section>${asking?'':`<div class="results-toolbar"><p>연결 근거를 찾은 연구실 <strong class="num">${state.results.length}</strong>곳</p><input id="lab-filter" type="search" aria-label="결과 안에서 연구실 찾기" placeholder="교수명·연구 분야로 좁혀보기"></div>`}${state.results.length ? `<div class="labs-grid">${state.results.map(labCard).join('')}</div><p id="filter-empty" class="notice" hidden>검색 조건에 맞는 연구실이 없어요.</p><div class="ui-more-row"><button type="button" id="ui-more" class="secondary" data-action="more-labs">더 보기 (<b>5</b>곳)</button><p class="micro" id="ui-shown"></p></div>` : (state.searchInfo&&state.searchInfo.message?`<div class="empty"><h3>조금만 더 알려 주세요.</h3><p>${h(state.searchInfo.message)}</p><button class="secondary" data-action="home">관심 다시 적기</button></div>`:'<div class="empty"><h3>지금 자료에서는 연결 근거를 찾지 못했어요.</h3><p>관심이 잘못된 것은 아니에요. 현재 정제 자료에서 추천 가능한 연구실 307곳을 검색하고 있어요. 관심을 다른 표현으로 적어보셔도 좋아요.</p><button class="secondary" data-action="home">관심 다시 적기</button></div>')}${searchFeedbackHTML()}<div class="notice">이 목록은 수집된 연구 내용과 관심을 연결한 탐색 후보예요. 현재 모집이나 참여 가능성을 보장하지 않아요. 자료 범위는 정제본에서 추천 가능으로 표시된 연구실 307곳이에요. 모든 교수진을 포함한다는 뜻은 아니에요.</div>`;
   syncMore();
 }
 
@@ -282,7 +519,7 @@ const TABS = [['overview', '개요'], ['papers', '연구·논문'], ['courses', 
 function rowsOf(items) { return `<ul class="d3-rows">${items.map(x => `<li><span class="d3-row plain">${h(x)}</span></li>`).join('')}</ul>`; }
 function reviewRowHTML() {
   const s = state.community?.summary;
-  return `<section class="d3-sec"><div class="d3-line"><h2>연구참여 후기</h2><button type="button" class="d3-more" data-action="tab" data-tab="reviews">전체 보기 <i aria-hidden="true">›</i></button></div><p class="d3-muted">${s && s.count ? `후기 ${s.count}개 · 평균 ${s.overall.toFixed(1)}점` : '아직 후기가 없어요. 첫 후기를 남겨 보세요.'}</p></section>`;
+  return `<section class="d3-sec"><div class="d3-line"><h2>연구참여 후기</h2><button type="button" class="d3-more" data-action="tab" data-tab="reviews">전체 보기</button></div><p class="d3-muted">${s && s.count ? `후기 ${s.count}개 · 평균 ${s.overall.toFixed(1)}점` : '아직 후기가 없어요. 첫 후기를 남겨 보세요.'}</p></section>`;
 }
 function renderDetail() {
   setView('detail'); const lab = state.lab;
@@ -299,8 +536,8 @@ function renderDetail() {
     <header class="d3-head"><p class="d3-dept">POSTECH ${h(lab.department)}</p><div class="d3-titlerow"><h1>${h(nameOf(lab))}</h1><a class="d3-ext" href="${h(lab.url)}" target="_blank" rel="noopener noreferrer" aria-label="연구실 홈페이지 열기 (새 창)">${ICON.ext}<span>홈페이지</span></a></div>${subtitleOf(lab) ? `<p class="d3-sub">${h(subtitleOf(lab))}</p>` : ''}${areas.length ? `<p class="d3-tagline">${areas.slice(0, 3).map(h).join(' · ')}</p>` : ''}</header>
     <nav class="d3-tabs" role="tablist" aria-label="연구실 정보">${TABS.map(tab).join('')}</nav>
     ${panel('overview', `${why}<div id="easy-summary"></div><section class="d3-sec"><h2>주요 연구 분야</h2><div id="focus-rows">${areas.length ? rowsOf(areas) : '<p class="d3-muted">연구실 자료에서 분야를 찾지 못했어요.</p>'}</div></section>${reviewRowHTML()}<section class="d3-sec save-panel"><h2>내 메모</h2><p class="d3-muted">이 연구실이 궁금한 이유를 적어 두면 ‘나의 탐색’에서 다시 볼 수 있어요.</p><label class="sr-only" for="note">메모</label><textarea id="note" maxlength="2000" placeholder="이 연구실이 궁금한 이유는…">${h(state.note)}</textarea><button class="secondary" data-action="save">${state.saved ? '메모 저장하기' : '후보와 메모 저장'}</button></section><p class="micro d3-foot">${state.session.user ? '로그인한 계정에 탐색을 이어갑니다.' : '첫 연구실은 로그인 없이 끝까지 볼 수 있어요.'}</p>`)}
-    ${panel('papers', `${researchSelectionHTML(lab.research_papers)}<section class="d3-sec"><h2>최근 논문</h2><div id="easy-papers"><p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p></div></section><section class="d3-sec"><h2>연구실 자료와 출처</h2>${evidence(lab.evidence)}${lab.overview?.classification?.length ? `<details class="class-tags"><summary>대표 논문의 주제 분류</summary>${tags(lab.overview.classification.map(label => ({label})))}</details>` : ''}</section><details class="d3-note"><summary>추천을 읽기 전에</summary><p class="micro">현재 모집 여부와 연구실 분위기는 확인되지 않았어요. ${concerns.length ? '일부 자료는 내용이 부족하거나 추가 확인이 필요합니다.' : ''} 교수별 자료가 공동 홈페이지를 공유할 수 있어요.</p></details>`)}
-    ${panel('courses', `<section class="d3-sec course-block"><h2>이 연구실과 이어지는 과목</h2><p class="d3-muted">수강한 과목에 표시하면 가이드에 반영돼요. 아직 수강한 과목이 없어도 가이드를 만들 수 있어요.</p><div class="selection-head"><input id="course-filter" type="search" aria-label="연관 과목 찾기" placeholder="과목명·코드로 찾기"><span class="selection-count"><b id="selected-count">${state.selected.size}</b>개 수강 표시</span></div><p class="micro">연관 과목 ${lab.courses.length}개 · 공식 필수과목 목록이 아닙니다. 수강 여부로 실력이나 지원 자격을 판단하지 않아요.</p><div class="course-list">${lab.courses.length ? lab.courses.map(courseItem).join('') : '<div class="empty"><p>보유한 자료에서 연관 과목을 찾지 못했어요. 수강 선택 없이 연구 내용부터 살펴볼 수 있습니다.</p></div>'}</div><p id="course-filter-empty" class="micro" hidden>조건에 맞는 과목이 없어요.</p><p id="dirty-notice" class="dirty-notice" hidden>수강 선택이 바뀌었어요. 가이드를 다시 만들어 주세요.</p></section>`)}
+    ${panel('papers', `${researchSelectionHTML(lab.research_papers)}<section class="d3-sec"><h2>최근 논문</h2><div id="easy-papers"><p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p></div></section><section class="d3-sec"><h2>연구실 자료와 출처</h2>${evidence(lab.evidence)}${lab.overview?.classification?.length ? `<details class="class-tags"><summary>대표 논문의 주제 분류</summary>${tags(lab.overview.classification.map(label => ({label})))}</details>` : ''}</section><details class="d3-note"><summary>추천을 읽기 전에</summary><p class="micro">현재 모집 여부와 연구실 분위기는 확인되지 않았어요. ${concerns.length ? '일부 자료는 내용이 부족하거나 추가 확인이 필요해요.' : ''} 교수별 자료가 공동 홈페이지를 공유할 수 있어요.</p></details>`)}
+    ${panel('courses', `<section class="d3-sec course-block"><h2>이 연구실과 이어지는 과목</h2><p class="d3-muted">수강한 과목에 표시하면 가이드에 반영돼요. 아직 수강한 과목이 없어도 가이드를 만들 수 있어요.</p><div class="selection-head"><input id="course-filter" type="search" aria-label="연관 과목 찾기" placeholder="과목명·코드로 찾기"><span class="selection-count"><b id="selected-count">${state.selected.size}</b>개 수강 표시</span></div><p class="micro">연관 과목 ${lab.courses.length}개 · 공식 필수과목 목록이 아닙니다. 수강 여부로 실력이나 지원 자격을 판단하지 않아요.</p><div class="course-list">${lab.courses.length ? lab.courses.map(courseItem).join('') : '<div class="empty"><p>보유한 자료에서 연관 과목을 찾지 못했어요. 수강 선택 없이 연구 내용부터 살펴볼 수 있어요.</p></div>'}</div><p id="course-filter-empty" class="micro" hidden>조건에 맞는 과목이 없어요.</p><p id="dirty-notice" class="dirty-notice" hidden>수강 선택이 바뀌었어요. 가이드를 다시 만들어 주세요.</p></section>`)}
     ${panel('reviews', `${communityHTML()}<section id="qna" class="community"></section>`)}
     ${panel('guide', `<div id="guide-content">${state.guide ? guideHTML(state.guide) : ''}</div>`)}
     <div class="d3-cta"><button type="button" class="d3-bm${state.saved ? ' on' : ''}" data-action="bookmark" aria-label="후보로 저장" aria-pressed="${state.saved}">${ICON.mark}</button><button class="primary" id="cta" data-action="guide">${state.guide ? '내 연구 가이드 보기' : '나의 연구 가이드 만들기'}</button></div>
@@ -327,7 +564,7 @@ function topicHTML(topic) {
   return `<article class="topic-card"><h4>${h(topic.title)}</h4><p>${h(topic.basis)}</p><ol>${topic.steps.map(s=>`<li>${h(s)}</li>`).join('')}</ol>${topic.courses.length?`<div class="course-mini"><p>연결되는 학습 과목</p>${topic.courses.map(c=>`<span class="pill neutral">${h(c.name)}</span>`).join(' ')}</div>`:''}${topic.self_study?`<p>${h(topic.self_study)}</p>`:''}<details><summary>이 방향과 연결한 원문</summary>${evidence(topic.evidence)}</details></article>`;
 }
 function guideHTML(guide) {
-  return `<section class="guide"><h2>연구 가이드</h2><div class="notice">${h(guide.notice)}</div>${researchResultHTML(guide.research)}${aiGuideHTML(guide)}<p class="micro">수강 표시: ${guide.selected_courses.length ? guide.selected_courses.map(c=>h(c.name)).join(' · ') : '없음 — 역량이 없다는 뜻은 아닙니다.'}</p>${guide.insufficient_evidence?'<div class="empty"><h3>구체적인 주제를 제안할 근거가 부족해요.</h3><p>연구실 원문과 관심 분야의 연결을 먼저 확인해 주세요. 자료에 없는 연구를 만들지는 않았습니다.</p></div>':`${guide.ai?.status==='done'?'<details class="basic-guide"><summary>기본 가이드 보기</summary>':''}<div class="guide-columns"><section class="guide-column"><h3>지금 시작할 탐색</h3>${guide.start_now.map(topicHTML).join('')}</section><section class="guide-column"><h3>더 준비하고 도전할 연구</h3>${guide.prepare_next.map(topicHTML).join('')}</section></div>${guide.ai?.status==='done'?'</details>':''}`}</section>`;
+  return `<section class="guide"><h2>연구 가이드</h2><div class="notice">${h(guide.notice)}</div>${researchResultHTML(guide.research)}${aiGuideHTML(guide)}<p class="micro">수강 표시: ${guide.selected_courses.length ? guide.selected_courses.map(c=>h(c.name)).join(' · ') : '없음 — 역량이 없다는 뜻은 아닙니다.'}</p>${guide.insufficient_evidence?'<div class="empty"><h3>구체적인 주제를 제안할 근거가 부족해요.</h3><p>연구실 원문과 관심 분야의 연결을 먼저 확인해 주세요. 자료에 없는 연구를 만들지는 않았어요.</p></div>':`${guide.ai?.status==='done'?'<details class="basic-guide"><summary>기본 가이드 보기</summary>':''}<div class="guide-columns"><section class="guide-column"><h3>지금 시작할 탐색</h3>${guide.start_now.map(topicHTML).join('')}</section><section class="guide-column"><h3>더 준비하고 도전할 연구</h3>${guide.prepare_next.map(topicHTML).join('')}</section></div>${guide.ai?.status==='done'?'</details>':''}`}</section>`;
 }
 
 function scheduleDraft() {
@@ -411,16 +648,8 @@ $('#auth-form').addEventListener('submit',event=>{
 document.addEventListener('submit',event=>{
   if(communitySubmit(event))return;
   if(event.target.id!=='interest-form' && event.target.id!=='refine-form')return;
-  event.preventDefault();const form=new FormData(event.target);
-  const text=form.get('interests'); state.draftInterests=text;
-  action(async()=>{
-    renderSearching();
-    try { await runSearch({interests:text,goal:form.get('goal') || state.session?.profile?.goal || 'explore'}); }
-    catch (error) { clearInterval(state.tipTimer); renderHome(); throw error; }
-    clearInterval(state.tipTimer); await refreshSession();
-    const info=state.searchInfo||{}, m=info.mirror, understood=(info.interpretation?.likes||[]).length+(info.interpretation?.dislikes||[]).length;
-    if (info.intent==='search' && (m || understood)) { state.mirrorSeen=true; renderConfirm(); } else renderResults();
-  });
+  event.preventDefault();homeStopTyping();const form=new FormData(event.target);
+  searchFlow(form.get('interests'), form.get('goal') || state.session?.profile?.goal || 'explore');
 });
 document.addEventListener('input',event=>{
   if(event.target.id==='lab-filter' || event.target.id==='course-filter'){
@@ -453,7 +682,8 @@ document.addEventListener('click',event=>{
   const name=button.dataset.action;
   if(platformClick(name,button))return;
   if(name.startsWith('mirror-')){mirrorAction(name,button);return;}
-  if(name==='example'){$('#interests').value=button.dataset.value;$('#interests').focus();return;}
+  if(name.startsWith('confirm-') && confirmAction(name,button))return;
+  if(name==='example'){homeExample(Number(button.dataset.i));return;}
   if(name==='toggle-auth'){state.register=!state.register;updateAuth();return;}
   if(name==='close-auth'){$('#auth-dialog').close();state.pendingLab=null;return;}
   if(name==='close-sheet'){$('#sheet-dialog').close();return;}
@@ -462,7 +692,6 @@ document.addEventListener('click',event=>{
   if(name==='write-review'){openReviewForm();return;}
   if(name==='contact'){openContact(Number(button.dataset.id));return;}
   if(name==='meeting-new'){openMeetingForm();return;}
-  if(name==='confirm-go'){renderResults();return;}
   if(name==='more-labs'){state.labShown=(state.labShown||5)+5;syncMore();return;}
   if(name==='saved-filter'){applySavedFilter(button.dataset.v);return;}
   if(name==='menu-open'||name==='menu-go'){menuGo(button);return;}
@@ -477,7 +706,7 @@ document.addEventListener('click',event=>{
       if(state.session?.user) await showView('profile');
       else showAuth();
     }
-    else if(name==='logout'){state.session=await api('logout',{});header();state.lab=null;state.guide=null;state.thread=null;sessionStorage.removeItem('curri-lab');renderHome();toast('로그아웃했어요. 계정의 저장 내용은 유지됩니다.');}
+    else if(name==='logout'){state.session=await api('logout',{});header();state.lab=null;state.guide=null;state.thread=null;sessionStorage.removeItem('curri-lab');renderHome();toast('로그아웃했어요. 계정의 저장 내용은 유지돼요.');}
     else if(name==='board'||name==='inbox'){await persist();await showView(name);}
     else if(name==='open-thread'){state.thread=Number(button.dataset.id);await renderInbox();}
     else if(name==='inbox-list'){state.thread=null;await renderInbox();}
@@ -753,7 +982,7 @@ function menuGo(button) {
   if (go === 'board' || go === 'inbox') return action(async () => { await persist(); await showView(go); });
   if (go === 'profile') return action(async () => { await persist(); if (state.session?.user) await showView('profile'); else showAuth(); });
   if (go === 'login') return showAuth();
-  if (go === 'logout') return action(async () => { state.session = await api('logout', {}); header(); state.lab = null; state.guide = null; state.thread = null; sessionStorage.removeItem('curri-lab'); renderHome(); toast('로그아웃했어요. 계정의 저장 내용은 유지됩니다.'); });
+  if (go === 'logout') return action(async () => { state.session = await api('logout', {}); header(); state.lab = null; state.guide = null; state.thread = null; sessionStorage.removeItem('curri-lab'); renderHome(); toast('로그아웃했어요. 계정의 저장 내용은 유지돼요.'); });
   if (go === 'survey') return click('footer [data-action=open-survey]');
   if (go === 'feedback') return click('footer [data-action=open-feedback]');
   if (go === 'install') return click('#install-open');

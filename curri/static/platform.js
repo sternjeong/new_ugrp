@@ -7,6 +7,11 @@
 const VIEW_PATHS = {home: '/', results: '/results', saved: '/saved', board: '/board', inbox: '/inbox', profile: '/profile',
   privacy: '/privacy', reset: '/reset', graduate: '/graduate'};
 const el = id => document.getElementById(id);
+// The loader (docs/design-system, Loader): the mark's three bars are drawn from the top, then leave to the right.
+// Beside a sentence that already says what is happening it is decoration; LOADER_BIG stands alone and names itself.
+const LOADER_BARS = '<g class="g"><path d="M30.56 11.11H100"/><path d="M52.78 50H100"/><path d="M11.11 88.89H100"/></g><g class="a"><path pathLength="1" d="M30.56 11.11H100"/><path pathLength="1" d="M52.78 50H100"/><path pathLength="1" d="M11.11 88.89H100"/></g>';
+const LOADER = `<svg class="loader" viewBox="0 0 111.11 100" aria-hidden="true">${LOADER_BARS}</svg>`;
+const LOADER_BIG = `<svg class="loader big" viewBox="0 0 111.11 100" role="img" aria-label="불러오는 중">${LOADER_BARS}</svg>`;
 function pathFor(view) { return view === 'detail' && state.lab ? '/lab/' + encodeURIComponent(state.lab.id) : (VIEW_PATHS[view] || '/'); }
 async function routeFromLocation() {
   const path = location.pathname, params = new URLSearchParams(location.search);
@@ -108,7 +113,7 @@ async function loadEvidence(labId, tries = 0, chunk = '') {
   const boxes = () => [...document.querySelectorAll('.ev-explain')].filter(mine);
   if (!boxes().length) return;
   if (tries === 0) {
-    boxes().forEach(b => { if (!b.dataset.done) b.innerHTML = '<p class="micro ev-wait">쉬운 설명을 준비하고 있어요…</p>'; });
+    boxes().forEach(b => { if (!b.dataset.done) b.innerHTML = `<p class="micro ev-wait">${LOADER}쉬운 설명을 준비하고 있어요…</p>`; });
     if (!chunk) { const c = document.querySelector('.ev-explain[data-eid^="c:"]'); if (c) loadEvidence(labId, 0, c.dataset.eid.slice(2)); }
   }
   const r = await api(`evidence?lab_id=${encodeURIComponent(labId)}${chunk ? '&chunk=' + encodeURIComponent(chunk) : ''}`).catch(() => null);
@@ -199,7 +204,7 @@ async function openWiki(term, fromBack = false) {
   const stack = state.wiki.stack, back = stack.length > 1 ? `<button type="button" class="text-button" data-action="wiki-back">← ${h(stack[stack.length - 2])}</button>` : '';
   const dialog = $('#sheet-dialog');
   if (!dialog.open) dialog.showModal();
-  $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p class="micro"><span class="spinner" aria-hidden="true"></span> 처음 보는 사람도 읽을 수 있게 설명을 쓰고 있어요. 처음 여는 말은 10~40초쯤 걸려요.</p></article>`;
+  $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p class="micro">${LOADER}처음 보는 사람도 읽을 수 있게 설명을 쓰고 있어요. 처음 여는 말은 10~40초쯤 걸려요.</p></article>`;
   for (let i = 0; i < 40; i++) {
     const r = await api(`wiki?lab_id=${encodeURIComponent(labId)}&term=${encodeURIComponent(term)}`).catch(e => ({status: 'error', error: e.message}));
     if (state.wiki.stack[state.wiki.stack.length - 1] !== term || !dialog.open) return;
@@ -217,7 +222,7 @@ async function openWiki(term, fromBack = false) {
 function aiGuideHTML(guide) {
   const ai = guide.ai; if (!ai) return '';
   if (ai.status === 'done') return `<section class="ai-guide"><div class="ai-head"><h3>AI가 고른 학부생 연구 주제</h3><span class="pill neutral">AI 제안 · 근거 인용은 원문과 대조했어요</span></div>${ai.topics.some(t => t.plain) ? '<p class="micro wiki-tip">밑줄 친 말을 누르면 처음 보는 사람도 읽을 수 있는 설명이 열려요.</p>' : ''}<div class="ai-topics">${ai.topics.map((t, i) => `<article class="topic-card ai"><h4>${h(t.title)}</h4>${t.hook ? `<p class="hook">${wikiText(t.hook)}</p>` : ''}${t.plain ? `<p class="plain">${wikiText(t.plain)}</p>` : ''}${exploreHTML(t)}<p class="first-step"><b>첫 단계</b>${wikiText(t.first_step)}</p><details class="topic-more"><summary>연구 질문과 근거 더 보기</summary><div class="more-body"><p class="lbl">연구 질문</p><p>${wikiText(t.question)}</p>${t.interest_link ? `<p class="lbl">내 관심과의 연결</p><p>${h(t.interest_link)}</p>` : ''}${t.courses.length ? `<p class="lbl">내가 수강한 과목과의 연결</p>${t.courses.map(c => `<p><b>${h(c.name)}</b> — ${h(c.concept)}: ${h(c.how_used)}</p>`).join('')}` : ''}${t.gaps.length ? `<p class="lbl">더 배우면 좋은 것</p><ul>${t.gaps.map(g => `<li>${h(String(g).replace(/[.,\s]+$/, ''))}</li>`).join('')}</ul>` : ''}<p class="lbl">이 주제의 근거</p>${evidence(t.evidence)}</div></details><div class="feedback" data-topic="${i}"><span class="micro">이 제안이 도움이 됐나요?</span><button class="fb-btn" data-action="guide-feedback" data-topic="${i}" data-helpful="1">도움 됐어요</button><button class="fb-btn" data-action="guide-down" data-topic="${i}">아쉬워요</button></div></article>`).join('')}</div>${ai.next_courses.length ? `<div class="ai-next"><h4>다음에 수강해 볼 과목</h4>${ai.next_courses.map(c => `<p><b>${h(c.name)}</b> <span class="micro">${h(c.code)}</span> — ${h(c.reason)}</p>`).join('')}</div>` : ''}${ai.caution ? `<p class="micro">${h(ai.caution)}</p>` : ''}${guide.ai_previous?.length ? `<p class="micro">이전 제안(${guide.ai_previous.map(t => h(t.title)).join(' · ')})과 다른 방향으로 다시 받은 결과예요.</p>` : ''}</section>`;
-  if (['queued', 'running'].includes(ai.status)) return '<section class="ai-guide pending"><p><span class="spinner" aria-hidden="true"></span> AI가 이 연구실의 최근 논문과 내 관심·수강 과목을 보고 주제를 고르고 있어요. 보통 30초쯤 걸려요.</p></section>';
+  if (['queued', 'running'].includes(ai.status)) return '<section class="ai-guide pending"><p>' + LOADER + 'AI가 이 연구실의 최근 논문과 내 관심·수강 과목을 보고 주제를 고르고 있어요. 보통 30초쯤 걸려요.</p></section>';
   if (ai.status === 'no_consent') return `<section class="ai-guide muted"><p>AI 연구 가이드는 해외 처리 동의가 있어야 만들 수 있어요. <button class="text-button inline" data-action="toggle-overseas">동의하고 AI 가이드 받기</button></p></section>`;
   if (ai.status === 'limited') return '<section class="ai-guide muted"><p>AI 가이드 요청이 많아 잠시 멈췄어요. 아래 기본 가이드를 먼저 보고, 나중에 다시 눌러 주세요.</p></section>';
   if (ai.status === 'offline') return '<section class="ai-guide muted"><p>AI 가이드 작업자가 잠시 쉬고 있어요. 아래 기본 가이드를 먼저 보고, 잠시 뒤 다시 눌러 주세요.</p></section>';
@@ -410,7 +415,7 @@ function feedbackClick(name, button) {
     const rating = Number(button.dataset.rating), box = button.closest('.search-fb');
     sendFeedback({kind: 'search', rating}).then(() => {
       voted['s:' + (state.session?.profile?.interests || '')] = true;
-      box.innerHTML = rating <= 3 ? `<p class="micro">무엇을 찾고 싶었는지 한 줄만 알려 주세요. 검색 사전과 순위를 고치는 데 써요.</p><form id="search-comment" class="inline-form"><input name="comment" maxlength="300" placeholder="예: 드론 제어 연구실이 안 나와요"><button class="secondary" type="submit">보내기</button></form>` : '<p class="micro">고마워요! 😀</p>';
+      box.innerHTML = rating <= 3 ? `<p class="micro">무엇을 찾고 싶었는지 한 줄만 알려 주세요. 검색 사전과 순위를 고치는 데 써요.</p><form id="search-comment" class="inline-form"><input name="comment" maxlength="300" placeholder="예: 드론 제어 연구실이 안 나와요"><button class="secondary" type="submit">보내기</button></form>` : '<p class="micro">고마워요!</p>';
     }).catch(e => toast(e.message));
     return true;
   }

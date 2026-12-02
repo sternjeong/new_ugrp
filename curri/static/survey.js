@@ -94,7 +94,7 @@
   async function thanks() {
     let more = null;
     try { const r = await api('survey/next?trigger=continue'); if (r.section) more = r; } catch { /* the thank-you screen still works */ }
-    body().innerHTML = `<h2 id="sheet-title" class="sv-q">고마워요! 🙌</h2><p class="sheet-sub">답해 주신 덕분에 3분커리가 더 나아져요.</p>
+    body().innerHTML = `<h2 id="sheet-title" class="sv-q">고마워요!</h2><p class="sheet-sub">답해 주신 덕분에 3분커리가 더 나아져요.</p>
       ${more ? `<p>더 자세한 설문이 준비돼 있어요. 이어서 해 보시겠어요? (약 ${more.minutes}분)</p><div class="sv-nav"><button type="button" class="secondary" data-sv-stop="${esc(more.section)}">다음에 할게요</button><button type="button" class="primary" data-sv-more>이어서 하기</button></div>`
         : '<div class="sv-nav"><span></span><button type="button" class="primary" data-sv-close>닫기</button></div>'}`;
     body().querySelector('[data-sv-more]')?.addEventListener('click', () => start(more));

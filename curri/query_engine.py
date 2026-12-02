@@ -199,9 +199,9 @@ class QueryEngine:
         topics = self.catalog.profiles[lab_id]['topics']
         evidence = [self.catalog._evidence(topics[topic_index])] if 0 <= topic_index < len(topics) else []
         card.update(matched_topics=[], evidence=evidence, score=round(score, 3), connection='semantic',
-                    reason=f"‘{phrase}’{with_particle(phrase)} 의미가 가까운 내용을 연구실 자료에서 찾았습니다. 실제 활용 관계는 원문에서 확인하세요.")
+                    reason=f"‘{phrase}’{with_particle(phrase)} 의미가 가까운 내용을 연구실 자료에서 찾았어요. 실제 활용 관계는 원문에서 확인하세요.")
         if card['status'] == 'thin':
-            card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요합니다.'
+            card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요해요.'
         return card
 
     def search(self, text):

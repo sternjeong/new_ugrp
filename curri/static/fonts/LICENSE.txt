@@ -92,3 +92,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+===========================================================
+NotoSansKR-Bold.wordmark.woff2
+===========================================================
+The four glyphs of "3분커리" from Noto Sans KR (weight 700), used only for the logo letters.
+Source: https://github.com/google/fonts/tree/main/ofl/notosanskr
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (the same licence text as above).

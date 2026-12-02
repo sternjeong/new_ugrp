@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400}
+DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400}
 
 
 class QuotaExceeded(RuntimeError):
@@ -116,7 +116,7 @@ class LLMJobs:
             db.execute('BEGIN IMMEDIATE')
             db.execute("UPDATE llm_jobs SET status='queued' WHERE status='running' AND started<?", (now - LEASE,))
             # A student is waiting on query, guide and a clicked wiki page; summaries, evidence notes and pre-made wiki pages are made ahead of time.
-            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY CASE kind WHEN 'query' THEN 0 WHEN 'guide' THEN 1 WHEN 'wiki' THEN 2 "
+            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY CASE kind WHEN 'query' THEN 0 WHEN 'parse' THEN 0 WHEN 'guide' THEN 1 WHEN 'wiki' THEN 2 "
                              "WHEN 'summary' THEN 3 WHEN 'evidence' THEN 4 ELSE 5 END, id LIMIT 1").fetchone()
             if row is None:
                 return None

@@ -244,6 +244,126 @@ class RagEngineTests(unittest.TestCase):
         self.assertEqual(engine.search('ㅋㅋㅋ')['intent'], 'nonsense')
         self.assertEqual(broker.calls, [])
 
+    def test_the_llm_parse_replaces_the_rule_reading_and_can_refuse(self):
+        from curri.rag.parse_llm import validate
+        engine, broker = self.engine({'단백질 구조': self.flat(self.labs[3]), '로봇': self.flat(self.labs[4], 0.1)})
+        engine.parser = lambda text, remote=True: validate({}, {'likes': ['단백질 구조'], 'dislikes': ['로봇'], 'methods_like': [],
+                                                               'methods_dislike': [], 'courses': [], 'intent': 'search'})
+        result = engine.search('단백질 구조는 끌리는데 로봇은 체질이 아니에요')
+        self.assertEqual(result['interpretation'], {'likes': ['단백질 구조'], 'dislikes': ['로봇']})
+        self.assertTrue(result['labs'])
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'career'})
+        calls = len(broker.calls)
+        result = engine.search('컨택 메일은 언제 보내요?')
+        self.assertEqual((result['intent'], result['labs']), ('career', []))
+        self.assertTrue(result['message'])
+        self.assertEqual(len(broker.calls), calls)  # a refusal reaches no worker
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'too_broad'})
+        self.assertEqual(engine.search('단백질 구조')['intent'], 'search')  # 'too broad' for a query the rules search: rule parse
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'nonsense'})
+        self.assertEqual(engine.search('단백질 구조')['intent'], 'search')  # so is 'nonsense' ('os' live, 2026-11-29)
+        engine.parser = lambda text, remote=True: None  # worker off: the rule parse
+        self.assertEqual(engine.search('단백질 구조 연구')['interpretation']['likes'], ['단백질 구조 연구'])
+
+    def test_the_llm_parse_keeps_the_invariants(self):
+        from curri.rag.parse_llm import validate
+        out = validate({}, {'likes': ['로봇', 'x', '로봇', 'AI'], 'dislikes': ['ai'], 'methods_like': ['시뮬레이션'],
+                            'methods_dislike': ['동물실험'], 'courses': [], 'intent': 'search'})
+        self.assertEqual(out['likes'], ['로봇'])  # one letter, duplicate and the disliked 'AI' dropped
+        self.assertEqual(out['dislikes'], ['ai', '동물실험'])  # a disliked way of working is a dislike for the reranker
+        self.assertEqual(validate({}, {'likes': [], 'dislikes': ['수학'], 'methods_like': [], 'methods_dislike': [],
+                                       'courses': [], 'intent': 'search'})['intent'], 'need_likes')
+        with self.assertRaises(ValueError):
+            validate({}, {'likes': [], 'intent': 'maybe'})
+
+    def test_the_dislikes_only_merge_keeps_the_rule_likes_it_did_not_misread(self):
+        from curri.curated_query_engine import classify_curated_query
+        from curri.rag.parse_llm import merge, validate
+        llm = lambda likes, dislikes: validate({}, {'likes': likes, 'dislikes': dislikes, 'methods_like': [], 'methods_dislike': [],
+                                                    'courses': [], 'intent': 'search'})
+        text = '생성모델 좋아하고 분류 문제는 지겨워요'
+        out = merge(classify_curated_query(text), llm(['생성모델'], ['분류 문제']), 'dislikes')
+        self.assertEqual((out['likes'], out['dislikes'], out['intent']), (['생성모델'], ['분류 문제'], 'search'))
+        out = merge(classify_curated_query('바이오 싫음. 반도체도 싫음'), llm([], ['바이오', '반도체']), 'dislikes')
+        self.assertEqual((out['likes'], out['intent']), ([], 'need_likes'))
+
+    def test_a_class_the_llm_names_joins_the_likes_and_is_reported(self):
+        from curri.curated_query_engine import classify_curated_query
+        from curri.rag.parse_llm import merge, validate
+        text = '운영체제 들을 때 즐거웠고 분산 시스템이 궁금해요. 웹 개발은 별로예요'
+        llm = validate({}, {'likes': ['분산 시스템'], 'dislikes': ['웹 개발'], 'methods_like': [], 'methods_dislike': [],
+                            'courses': ['운영체제'], 'intent': 'search'})
+        out = merge(classify_curated_query(text), llm)
+        self.assertEqual((out['likes'], out['courses'], out['dislikes']), (['운영체제', '분산 시스템'], ['운영체제'], ['웹 개발']))
+        llm = validate({}, {'likes': ['운영체제', '분산 시스템'], 'dislikes': ['선형대수'], 'methods_like': [], 'methods_dislike': [],
+                            'courses': ['운영 체제', '선형대수'], 'intent': 'search'})
+        out = merge(classify_curated_query(text), llm)  # a class also listed as a like is kept once; a disliked class is no like
+        self.assertEqual((out['likes'], out['courses']), (['운영 체제', '분산 시스템'], ['운영 체제']))
+
+    def test_a_wanted_way_of_working_is_searched_and_an_unnamed_class_is_only_reported(self):
+        from curri.curated_query_engine import classify_curated_query
+        from curri.rag.parse_llm import merge, validate
+        text = '사람이 어떻게 인지하는지 궁금해. 확률 관련 수업들을 들었고 사람과 인터랙션 하는 연구실을 원해. 이론은 별로'
+        llm = validate({}, {'likes': ['인간의 인지'], 'dislikes': ['이론'], 'methods_like': ['사람 대상 연구', '이론', '인간의 인지'],
+                            'methods_dislike': [], 'courses': [], 'unnamed_courses': ['확률 관련 수업'], 'intent': 'search'})
+        out = merge(classify_curated_query(text), llm)
+        self.assertEqual((out['likes'], out['courses'], out['unnamed']), (['인간의 인지', '사람 대상 연구'], [], ['확률 관련 수업']))
+        old = validate({}, {'likes': ['로봇'], 'dislikes': [], 'methods_like': [], 'methods_dislike': [], 'courses': [], 'intent': 'search'})
+        self.assertEqual(merge(classify_curated_query('로봇'), old)['unnamed'], [])  # an answer made before the field existed
+
+    def test_a_liked_way_of_working_counts_less_than_a_liked_topic(self):
+        # lab 3 matches the topic, lab 4 the way of working more strongly: equal weights would put lab 4 first
+        topic = {lid: 0.8 if lid == self.labs[3] else 0.6 if lid == self.labs[4] else 0.3 for lid in self.labs}
+        engine, _ = self.engine({'단백질 구조': topic, '시뮬레이션': self.flat(self.labs[4], 0.3)})
+        engine.method_weight = 0.3
+        self.assertEqual(engine.ranked(['단백질 구조', '시뮬레이션'], [], weak=('시뮬레이션',))[0][0], self.labs[3])
+        engine.method_weight = 1.0
+        self.assertEqual(engine.ranked(['단백질 구조', '시뮬레이션'], [], weak=('시뮬레이션',))[0][0], self.labs[4])
+        engine.method_weight = 0.3  # only ways of working: they are the search
+        self.assertEqual(engine.ranked(['시뮬레이션'], [], weak=('시뮬레이션',))[0][0], self.labs[4])
+
+    def test_a_dislike_costs_a_share_and_removes_no_lab(self):
+        from curri.curated_query_engine import avoided_z, weighed
+        likes = {'a': 0.9, 'b': 0.8, 'c': 0.3, 'd': 0.2}
+        robot = {'a': 0.9, 'b': 0.1, 'c': 0.1, 'd': 0.1}
+        self.assertEqual(weighed(likes, [], 0.3)[0], 'a')
+        self.assertEqual(weighed(likes, [robot], 0.3)[:2], ['b', 'a'])  # lowered, and still in the list
+        self.assertEqual(len(weighed(likes, [robot], 0.3)), 4)
+        # two wordings of one dislike count once: the closest one
+        self.assertEqual(avoided_z(list(likes), [robot, robot]), avoided_z(list(likes), [robot]))
+        self.assertEqual(avoided_z(list(likes), [robot])['b'], 0.0)  # below average for the dislike: no cost, no bonus
+        # a lab whose topic label holds the disliked word stays in the search's ranking
+        lab = self.labs[3]
+        engine, _ = self.engine({'단백질 구조': self.flat(lab)})
+        word = engine.catalog.profiles[lab]['topics'][0]['label_ko']
+        query = {'norm': '단백질 구조', 'likes': ['단백질 구조'], 'dislikes': [word], 'message': None, 'uncertain': False, 'raw': '단백질 구조'}
+        self.assertIn(lab, [card['id'] for card in engine.rag_search(query, True)['labs']])
+        engine.dislike_weight = None  # the old rule removes it
+        engine._memo.clear()
+        self.assertNotIn(lab, [card['id'] for card in engine.rag_search(query, True)['labs']])
+
+    def test_read_is_the_parse_a_search_uses(self):
+        from curri.rag.parse_llm import validate
+        engine, _ = self.engine({'단백질 구조': self.flat(self.labs[3])})
+        waits = []
+        def parser(text, remote=True, wait=None):
+            waits.append((remote, wait))
+            return validate({}, {'likes': ['단백질 구조'], 'dislikes': ['로봇'], 'methods_like': [], 'methods_dislike': [],
+                                 'courses': [], 'intent': 'search'})
+        engine.parser = parser
+        read = engine.read('단백질 구조는 끌리는데 로봇은 체질이 아니에요', True, True, 15.0)
+        self.assertEqual((read['parser'], read['likes'], read['dislikes']), ('llm', ['단백질 구조'], ['로봇']))
+        self.assertEqual(engine.search('단백질 구조는 끌리는데 로봇은 체질이 아니에요')['interpretation'], {'likes': read['likes'], 'dislikes': read['dislikes']})
+        self.assertEqual(waits, [(True, 15.0), (True, None)])
+        engine.parser = lambda text, remote=True: None
+        self.assertNotIn('parser', engine.read('단백질 구조 연구'))
+        engine.parser = lambda text, remote=True: validate({}, {'likes': [], 'dislikes': [], 'methods_like': [], 'methods_dislike': [],
+                                                               'courses': [], 'intent': 'too_broad'})
+        self.assertEqual(engine.read('단백질 구조 연구')['parser'], 'rules')  # answered, and the rule parse kept
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -6,6 +6,7 @@ ablation on 2026-11-26) then ranks labs from the worker's chunk scores. CuratedQ
 (dictionary + phrase embedding + the worker's whole-query analysis, fused by RRF); RagQueryEngine falls back to
 its dictionary search when the worker is off.
 """
+import os
 import re
 from collections import OrderedDict
 
@@ -68,6 +69,26 @@ def penalized_z(scores, penalties):
 def penalized(scores, penalties):
     """Labs by z-scored score, minus the z-score of each disliked subject where it is above average."""
     total = penalized_z(scores, penalties)
+    return sorted(total, key=lambda lid: -total[lid])
+
+
+def avoided_z(labs, penalties):
+    """{lab: how far above average it is for the disliked phrase it is closest to, 0 when below}. The strongest one,
+    not the sum: two wordings of one dislike ('실험', '동물실험') are one dislike, not two."""
+    worst = {lid: 0.0 for lid in labs}
+    for penalty in penalties:
+        for lid, z in zip(labs, zscores([penalty.get(lid, 0.0) for lid in labs])):
+            worst[lid] = max(worst[lid], z)
+    return worst
+
+
+def weighed(scores, penalties, weight):
+    """Labs by z-scored score minus weight x avoided_z: a dislike counts a set share beside the likes' 1."""
+    labs = list(scores)
+    if not labs:
+        return []
+    avoid = avoided_z(labs, penalties)
+    total = {lid: z - weight * avoid[lid] for lid, z in zip(labs, zscores([scores[lid] for lid in labs]))}
     return sorted(total, key=lambda lid: -total[lid])
 
 
@@ -252,9 +273,25 @@ class RagQueryEngine(CuratedQueryEngine):
     against 0.622 without the modules.
     """
 
-    def __init__(self, catalog, broker, retriever, reranker=None, rewriter=None, rerank_top=None, timeout=6.0, launcher=None):
+    def __init__(self, catalog, broker, retriever, reranker=None, rewriter=None, rerank_top=None, timeout=6.0, launcher=None,
+                 parser=None):
         super().__init__(catalog, broker, timeout=timeout, launcher=launcher)
         self.retriever, self.reranker, self.rewriter = retriever, reranker, rewriter
+        self.parser = parser  # P1 (curri/rag/parse_llm.LlmParse): (text, remote) -> parse or None; None keeps the rule parse
+        self.parse_mode = 'all'  # 'dislikes': take only P1's dislikes, keep the rule likes and intent (parse_llm.merge)
+        # A liked way of working ('시뮬레이션', '사람 대상 연구': parse_llm.merge 'methods') counts this much beside a liked
+        # topic's 1. At 1.0 a method word alone pulled in labs unrelated to the topic (2026-12-02, six texts: '뇌가
+        # 기억을 저장하는 원리 + 시뮬레이션' put logistics and computer-architecture labs on top); 0 ignores it.
+        self.method_weight = float(os.environ.get('CURRI_METHOD_WEIGHT', 0.3))
+        # What a disliked phrase costs a lab beside the likes' 1 (weighed). Until 2026-12-02 each disliked phrase took
+        # its whole z-score off (LAMBDA 1, summed over phrases) and a lab whose topic label held the phrase was
+        # removed, so one mild '실험보다는 시뮬레이션이 좋고' emptied a brain query of neuroscience labs. Now a
+        # dislike lowers a lab by this share of its closest disliked phrase and removes none. None: the old rule.
+        weight = os.environ.get('CURRI_DISLIKE_WEIGHT', '0.3')
+        self.dislike_weight = None if weight == 'old' else float(weight)
+        # A lab this far above average for a disliked phrase gets no course link: the link put a circuit-design lab
+        # second for '… 회로 설계는 별로예요', since course labs join the list without passing the dislike.
+        self.course_avoid_z = 2.0
         self.rerank_top = int(rerank_top) if rerank_top else None
         self._memo = OrderedDict()
         self.combiner = lambda values: (values[0] + min(values[1:])) / 2  # [phrase or rewrite z, condition z, ...] -> one z
@@ -268,7 +305,10 @@ class RagQueryEngine(CuratedQueryEngine):
 
     def search(self, text, allow_remote=True, rewrite=True):
         """rewrite=False: no new R7 rewrite (a client over its hourly limit); rewrites already made are still used."""
-        parsed = classify_curated_query(text)
+        parsed = self.read(text, allow_remote, rewrite)
+        if parsed.get('parser') and parsed['intent'] != 'search':
+            return {'labs': [], 'intent': parsed['intent'], 'mode': 'none', 'message': parsed['message'],
+                    'interpretation': {'likes': parsed['likes'], 'dislikes': parsed['dislikes']}, 'uncertain': False}
         if parsed['intent'] != 'search' or self.broker is None:
             return super().search(text, allow_remote)
         if allow_remote and self.launcher and not self.broker.available():
@@ -279,29 +319,56 @@ class RagQueryEngine(CuratedQueryEngine):
         except Unavailable:
             return super().search(text, allow_remote=False)
 
+    def read(self, text, allow_remote=True, rewrite=True, wait=None):
+        """The parse a search of this text uses: P1's when the parser answers (within wait seconds, default its own),
+        else the rule parse. The confirm step shows this same parse (server /api/reading), and a parse once made is
+        kept, so the search that follows reads the text the way the student was shown."""
+        parsed = classify_curated_query(text)
+        llm = self.parser(text, remote=allow_remote and rewrite, **({} if wait is None else {'wait': wait})) if self.parser else None
+        # The model calls short or broad queries the search handles too broad ('os', 'rl', '로봇? AI?'): a query the
+        # rules search keeps the rule parse then (2026-11-29: those refusals cost nDCG@10 0.68-0.73 each); so does its
+        # 'nonsense' for one ('os' live). Its career refusals stand ('컨택 메일은 언제 보내요?').
+        if llm and llm['intent'] in ('too_broad', 'need_likes', 'nonsense') and parsed['intent'] == 'search':
+            return dict(parsed, parser='rules')  # the model answered and the rule parse was kept: nothing more to wait for
+        if llm:
+            from .rag.parse_llm import merge
+            parsed = merge(parsed, llm, self.parse_mode)
+        return parsed
+
     def rag_search(self, parsed, remote, rewrite=True):
         norm, likes, dislikes = parsed['norm'], parsed['likes'], parsed['dislikes']
         result = {'labs': [], 'intent': 'search', 'mode': 'embedding', 'message': parsed['message'],
                   'interpretation': {'likes': likes, 'dislikes': dislikes}, 'uncertain': parsed['uncertain'], 'reasons': []}
-        cue = bool(COURSE_CUE.search(norm))
-        courses = self.catalog.courses_named(likes, cue)
+        if parsed.get('parser'):
+            result['parser'], result['read_courses'], result['read_unnamed'] = parsed['parser'], list(parsed.get('courses', ())), list(parsed.get('unnamed', ()))
+        cue = bool(COURSE_CUE.search(norm)) or bool(parsed.get('courses'))
+        # A liked way of working is no class even when a class has that name ('시뮬레이션' is one: it brought logistics
+        # labs into a brain query).
+        methods = set(parsed.get('methods', ()))
+        named = [p for p in likes if p not in methods]
+        courses = self.catalog.courses_named(named, cue)
         linked = {lid: link for lid, link in self.catalog.course_labs(courses).items()
                   if not self.conflicts_with_dislikes(lid, dislikes)}
         # Course-led only when every liked phrase names a class: a topic that merely shares a title
         # ('컴퓨터 구조와 시스템 보안') or a class mentioned beside other interests leaves the search in front.
-        led = bool(linked) and all(self.catalog.courses_named([p], cue) for p in likes)
+        led = bool(linked) and len(named) == len(likes) and all(self.catalog.courses_named([p], cue) for p in likes)
         if courses:
             result['courses'] = [{'code': c['code'], 'name': c['title']} for c, _ in courses]
         # The worker's refusal check (N1, GATE_MARGIN), skipped like in CuratedQueryEngine when a dislike was read
         gate = None if dislikes or (AVOID_CUE.search(norm) and INTEREST_CLAUSE.search(norm)) or linked else (parsed['raw'], GATE_MARGIN)
         from .rag.remote import Refused
         try:
-            ranking, cards = self.ranked(likes or [norm], dislikes, remote, gate, rewrite)
+            ranking, cards, avoid = self.ranked(likes or [norm], dislikes, remote, gate, rewrite, weak=tuple(parsed.get('methods', ())))
         except Refused as refusal:
             intent, message = REFUSALS.get(refusal.args[0], REFUSALS['off_topic'])
             result.update(intent=intent, message=message, mode='embedding')
             return result
-        fused = [lid for lid in self.rag_fuse(linked, led, ranking) if not self.conflicts_with_dislikes(lid, dislikes)]
+        # A lab whose topic label holds a disliked phrase gets no course link (linked, above); it is no longer removed
+        # from the search's own ranking, where the dislike already counts against it.
+        if self.dislike_weight is not None:
+            linked = {lid: link for lid, link in linked.items() if avoid.get(lid, 0.0) < self.course_avoid_z}
+            led = led and bool(linked)
+        fused = [lid for lid in self.rag_fuse(linked, led, ranking) if self.dislike_weight is not None or not self.conflicts_with_dislikes(lid, dislikes)]
         out = []
         for lid in fused[:TOP_N]:
             card = cards.get(lid)
@@ -323,12 +390,16 @@ class RagQueryEngine(CuratedQueryEngine):
             return leads, []
         return leads, [f for f in out.get('facets', []) if f not in leads]
 
-    def ranked(self, likes, dislikes, remote=True, gate=None, rewrite=True):
-        """(lab ids best first, {lab id: card}) for the liked and disliked phrases; memoized per phrase set."""
+    def ranked(self, likes, dislikes, remote=True, gate=None, rewrite=True, weak=()):
+        """(lab ids best first, {lab id: card}, {lab id: avoided_z}) for the liked and disliked phrases; memoized per phrase set.
+        weak: liked phrases that count method_weight instead of 1 (ways of working), unless every phrase is one."""
         # The phrases as written go first, with the worker's refusal check: an off-topic query costs no rewrite.
         found = self.retriever.lab_scores(list(likes) + list(dislikes), remote=remote, gate=gate)
         groups = [self.group(p, remote and rewrite) for p in likes]
-        key = (tuple(likes), tuple(dislikes), repr(groups), gate)
+        weights = [self.method_weight if p in weak else 1.0 for p in likes]
+        if not any(w == 1.0 for w in weights) or not sum(weights):
+            weights = [1.0] * len(likes)
+        key = (tuple(likes), tuple(dislikes), repr(groups), gate, tuple(weights), self.dislike_weight)
         if key in self._memo:
             self._memo.move_to_end(key)
             return self._memo[key]
@@ -339,22 +410,23 @@ class RagQueryEngine(CuratedQueryEngine):
         # rewrite's, whichever matches the lab better) and the weakest condition's (AND).
         labs = [lid for lid in found[likes[0]] if lid in self.catalog.profiles]
         if not labs:
-            return [], {}
+            return [], {}, {}
         score = lambda p, lid: found[p].get(lid, (0.0, []))[0]
         both = lambda values: values[0] if len(values) == 1 else (values[0] + min(values[1:])) / 2
         combine = lambda values: values[0] if len(values) == 1 else self.combiner(values)
-        raw = {lid: sum(both([max(score(p, lid) for p in leads)] + [score(f, lid) for f in facets]) for leads, facets in groups) / len(groups)
+        raw = {lid: sum(w * both([max(score(p, lid) for p in leads)] + [score(f, lid) for f in facets]) for w, (leads, facets) in zip(weights, groups)) / sum(weights)
                for lid in labs}
         columns = []
         for leads, facets in groups:
             lead = [zscores([score(p, lid) for lid in labs]) for p in leads]
             member = [[max(col[n] for col in lead) for n in range(len(labs))]] + [zscores([score(f, lid) for lid in labs]) for f in facets]
             columns.append([combine([col[n] for col in member]) for n in range(len(labs))])
-        mean_z = {lid: sum(col[n] for col in columns) / len(columns) for n, lid in enumerate(labs)}
+        mean_z = {lid: sum(w * col[n] for w, col in zip(weights, columns)) / sum(weights) for n, lid in enumerate(labs)}
         penalties = [{lid: score(p, lid) for lid in labs} for p in dislikes]
+        avoid = avoided_z(labs, penalties)
         chunks = {lid: [e for leads, facets in groups for p in leads + facets for e in found[p].get(lid, (0.0, []))[1]] for lid in labs}
         # Professors sharing a lab homepage (meta.group) are one card at the best member's rank (D2).
-        ranking, members = self.fold(penalized(mean_z, penalties), chunks)
+        ranking, members = self.fold(penalized(mean_z, penalties) if self.dislike_weight is None else weighed(mean_z, penalties, self.dislike_weight), chunks)
         english = [leads[1] for leads, _ in groups if len(leads) > 1] if self.rerank_english else []
         judged = self.rerank(likes, ranking, members, chunks, labs, penalties, remote, english) if self.reranker else {}
         if judged:
@@ -369,10 +441,10 @@ class RagQueryEngine(CuratedQueryEngine):
             if lid in judged:
                 cards[lid]['rerank'] = round(judged[lid], 4)
         if judged or not self.reranker:  # a first pass the reranker missed is not kept: the next search tries again
-            self._memo[key] = (kept, cards)
+            self._memo[key] = (kept, cards, avoid)
             if len(self._memo) > SEARCH_MEMO:
                 self._memo.popitem(last=False)
-        return kept, cards
+        return kept, cards, avoid
 
     def rerank(self, likes, ranking, members, chunks, labs, penalties, remote, english=()):
         """{lab id: cross-encoder probability minus the dislike penalty} for the first candidates (R5); {} when the
@@ -386,6 +458,9 @@ class RagQueryEngine(CuratedQueryEngine):
             probs = self.reranker.score(', '.join([*likes, *english]), docs, likes, remote=remote)
         except Unavailable:
             return {}
+        if self.dislike_weight is not None:  # the closest disliked phrase only, like the first pass
+            avoid = avoided_z(labs, penalties)
+            return {lid: p - rerank.DISLIKE * avoid.get(lid, 0.0) for lid, p in zip(top, probs)}
         penalty = {lid: 0.0 for lid in top}
         for table in penalties:
             z = dict(zip(labs, zscores([table.get(lid, 0.0) for lid in labs])))
@@ -442,7 +517,7 @@ class RagQueryEngine(CuratedQueryEngine):
                     evidence=evidence, score=round(score, 3), connection='semantic',
                     reason=f'입력한 관심과 의미가 가까운 {counts}를 연구실 자료에서 찾았어요.' if counts else '입력한 관심과 의미가 가까운 내용을 연구실 자료에서 찾았어요.')
         if card['status'] == 'thin':
-            card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요합니다.'
+            card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요해요.'
         return card
 
     def chunk_evidence(self, lab_id, chunk, variants=()):

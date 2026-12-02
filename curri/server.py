@@ -13,7 +13,7 @@ from . import errors
 from .community import Community, NotFound
 from .llm_jobs import QuotaExceeded, cache_key
 from .feedback import query_key
-from .intent_mirror import build_mirror, clean_slots
+from .intent_mirror import build_mirror, build_reading, clean_slots, course_names
 from .meeting_links import MeetingLinkError
 from .platform import Platform
 from .privacy import consent_notice, policy
@@ -23,6 +23,7 @@ from .store import LoginRequired, InvalidCredentials, ProfileRequired
 STATIC = Path(__file__).parent / 'static'
 # LLM calls per client (IP, or session when there is none) and hour; the whole service also has daily limits (llm_jobs.DAILY_LIMIT)
 GUIDES_PER_HOUR, REWRITES_PER_HOUR, WIKIS_PER_HOUR = 10, 60, 40
+PARSES_PER_HOUR, READING_WAIT = 60, 15.0  # new LLM readings of a text on the confirm step, and how long one waits
 # Screens the single-page app can open directly from a shared link or a mail.
 APP_PATHS = re.compile(r'^/(?:lab/[A-Za-z0-9:_. %-]{1,80}|results|saved|board|inbox|profile|privacy|reset|graduate|unsubscribe)?$')
 ASSETS = {'/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/theme.js': ('theme.js', 'text/javascript; charset=utf-8'), '/platform.js': ('platform.js', 'text/javascript; charset=utf-8'),
@@ -34,18 +35,26 @@ ASSETS.update({'/pullrefresh.js': ('pullrefresh.js', 'text/javascript; charset=u
 # Self-hosted Pretendard (OFL, see static/fonts/LICENSE.txt). The files never change, so browsers may keep them.
 ASSETS.update({f'/fonts/Pretendard-{w}.subset.woff2': (f'fonts/Pretendard-{w}.subset.woff2', 'font/woff2')
                for w in ('Regular', 'SemiBold', 'Bold')})
-# Logo and tab icon, built by tools/build_logo.py (rules in docs/brand/README.md).
-ASSETS.update({'/brand/logo.svg': ('brand/logo.svg', 'image/svg+xml'), '/brand/logo-dark.svg': ('brand/logo-dark.svg', 'image/svg+xml'), '/favicon.svg': ('brand/favicon.svg', 'image/svg+xml')})
-# Home screen: the web app manifest and the PNG icons iOS and Android use (tools/build_app_icons.py).
+# Tab icon (rules in docs/design-system, AppIcon). /favicon.svg is the address older pages and bookmarks ask for.
+# logo.svg and logo-dark.svg are the 2026-11-17 logo, no longer shown on any screen.
+ASSETS.update({'/brand/logo.svg': ('brand/logo.svg', 'image/svg+xml'), '/brand/logo-dark.svg': ('brand/logo-dark.svg', 'image/svg+xml'),
+               '/favicon.svg': ('brand/favicon.svg', 'image/svg+xml'), '/brand/favicon.svg': ('brand/favicon.svg', 'image/svg+xml'),
+               '/brand/favicon-32.png': ('brand/favicon-32.png', 'image/png'), '/brand/favicon-16.png': ('brand/favicon-16.png', 'image/png')})
+# The logo's four letters, Noto Sans KR 700 (OFL, see static/fonts/LICENSE.txt).
+ASSETS['/fonts/NotoSansKR-Bold.wordmark.woff2'] = ('fonts/NotoSansKR-Bold.wordmark.woff2', 'font/woff2')
+# Home screen: the web app manifest and the PNG icons iOS and Android use (docs/design-system, AppIcon).
 ASSETS.update({'/manifest.webmanifest': ('manifest.webmanifest', 'application/manifest+json'), '/install.js': ('install.js', 'text/javascript; charset=utf-8'),
-               '/apple-touch-icon.png': ('brand/icon-180.png', 'image/png'),
-               **{f'/brand/icon-{n}.png': (f'brand/icon-{n}.png', 'image/png') for n in (180, 192, 512)}})
+               '/apple-touch-icon.png': ('brand/apple-touch-icon-180.png', 'image/png'), '/brand/apple-touch-icon-180.png': ('brand/apple-touch-icon-180.png', 'image/png'),
+               '/brand/icon-180.png': ('brand/apple-touch-icon-180.png', 'image/png'), '/brand/icon-maskable-512.png': ('brand/icon-maskable-512.png', 'image/png'),
+               **{f'/brand/icon-{n}.png': (f'brand/icon-{n}.png', 'image/png') for n in (192, 512)}})
 
 
 def make_server(host, port, catalog, store, secure_cookie=False, community=None, engine=None, broker=None,
                 research_papers=None, guide_variant_file=None, platform=None):
     attempts = defaultdict(deque)
     searches = defaultdict(deque)
+    readings = defaultdict(deque)
+    parses = defaultdict(deque)
     community = community or Community(store, catalog)
     P = platform or Platform(store, catalog, broker=broker)
     lock = threading.Lock()
@@ -384,6 +393,8 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.fail(exc)
             if path == '/api/engine':
                 return self.respond(200, {'embedding': bool(broker and broker.available())})
+            if path == '/api/courses/names':
+                return self.respond(200, {'names': course_names(catalog)})
             if path == '/api/session':
                 self.session_token()
                 return self.respond(200, self.snapshot())
@@ -484,7 +495,31 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if found.get('intent') == 'search':
                         read = found.get('interpretation') or {}
                         found['mirror'] = build_mirror(interests, read.get('likes', ()), read.get('dislikes', ()), always=True)
+                        found['reading'] = build_reading(interests, read.get('likes', ()), read.get('dislikes', ()), catalog, found.pop('read_courses', ()), found.pop('read_unnamed', ()))
                     return self.respond(200, found)
+                if path == '/api/reading':
+                    # What a search would read from this text, without searching: the confirm step shows it before the
+                    # student searches. With the LLM parser on (CURRI_LLM_PARSE=1) this is its parse, waited for up to
+                    # READING_WAIT seconds and kept, so the search that follows reads the text the same way; a student
+                    # who did not allow processing abroad, a client over its hourly limit or a worker that is off gets
+                    # the rule parse. 'pending' says the model's answer was not ready: asking again may bring it.
+                    interests = body.get('interests')
+                    if not isinstance(interests, str) or len(interests) > 500:
+                        raise ValueError('관심이나 고민을 2~500자로 입력해 주세요.')
+                    if engine is None or limited(readings, self.client_ip(), 120, 60):
+                        return self.respond(429, {'error': '잠시 후 다시 시도해 주세요.'})
+                    text = interests.strip()
+                    if getattr(engine, 'parser', None) and hasattr(engine, 'read'):
+                        known = engine.read(text, True, False)  # a parse already made costs nothing
+                        remote = not known.get('parser') and P.accounts.overseas_allowed(self.token) \
+                            and not limited(parses, self.client_ip(), PARSES_PER_HOUR, 3600)
+                        parsed = engine.read(text, remote, remote, READING_WAIT) if remote else known
+                        pending = remote and not parsed.get('parser') and P.llm.online()
+                    else:
+                        from .curated_query_engine import classify_curated_query
+                        parsed, pending = classify_curated_query(text), False
+                    return self.respond(200, {'intent': parsed['intent'], 'message': parsed['message'], 'parser': parsed.get('parser') or 'rules', 'pending': bool(pending),
+                                              'reading': build_reading(interests, parsed['likes'], parsed['dislikes'], catalog, parsed.get('courses', ()), parsed.get('unnamed', ()))})
                 if path == '/api/prewarm':
                     # The student started typing: wake the embedding worker so the first search is less likely to wait.
                     started = False

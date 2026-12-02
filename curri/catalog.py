@@ -176,9 +176,9 @@ class Catalog:
             card['matched_topics'] = found
             card['evidence'] = evidence
             card['connection'] = 'domain_method' if any(TOPICS[k][1] == 'domain' for k in found) and any(TOPICS[k][1] == 'method' for k in found) else 'direct'
-            card['reason'] = ' · '.join(e['label'] for e in evidence) + ' 관련 내용을 연구실 자료에서 찾았습니다.'
+            card['reason'] = ' · '.join(e['label'] for e in evidence) + ' 관련 내용을 연구실 자료에서 찾았어요.'
             if card['connection'] == 'domain_method':
-                card['reason'] += ' 관심 도메인과 방법론을 함께 탐색할 후보입니다. 실제 활용 관계는 원문에서 확인하세요.'
+                card['reason'] += ' 관심 도메인과 방법론을 함께 탐색할 후보예요. 실제 활용 관계는 원문에서 확인하세요.'
             results.append(card)
         return sorted(results, key=lambda r: (-len(r['matched_topics']), r['professors'][0]))
 
@@ -194,7 +194,7 @@ class Catalog:
                 continue
             title = c.get('course_name_kr', '') + ' ' + c.get('course_name_en', '')
             text = ' '.join(c.get(k, '') or '' for k in ('description', 'objectives', 'course_plan'))
-            courses.append({'id': c['record_id'], 'code': c['course_code'], 'name': c.get('course_name_kr') or c.get('course_name_en'), 'description': c.get('description') or c.get('objectives') or '', 'topics': shared, 'reason': ' · '.join(TOPICS[k][0] for k in shared) + ' 지식을 연결해볼 수 있습니다.', 'evidence': excerpt(title + '\n' + text, [term for key in shared for term in TOPICS[key][2]]), 'quality_flags': c.get('quality_flags', []), '_rank': len(set(shared) & topics_for(title))})
+            courses.append({'id': c['record_id'], 'code': c['course_code'], 'name': c.get('course_name_kr') or c.get('course_name_en'), 'description': c.get('description') or c.get('objectives') or '', 'topics': shared, 'reason': ' · '.join(TOPICS[k][0] for k in shared) + ' 지식을 연결해볼 수 있어요.', 'evidence': excerpt(title + '\n' + text, [term for key in shared for term in TOPICS[key][2]]), 'quality_flags': c.get('quality_flags', []), '_rank': len(set(shared) & topics_for(title))})
         courses.sort(key=lambda c: (-c['_rank'], -len(c['topics']), c['code']))
         for c in courses:
             del c['_rank']

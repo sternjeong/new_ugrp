@@ -136,11 +136,11 @@ class ProfileCatalog:
             roles = {e['role'] for e in evidence if e['topic'] in matched}
             card['connection'] = 'domain_method' if {'domain', 'method'} <= roles else 'direct'
             labels = list(dict.fromkeys(e['label'] for e in evidence))
-            card['reason'] = ' · '.join(labels[:4]) + ' 관련 내용을 연구실 자료에서 확인했습니다.'
+            card['reason'] = ' · '.join(labels[:4]) + ' 관련 내용을 연구실 자료에서 확인했어요.'
             if card['connection'] == 'domain_method':
-                card['reason'] += ' 관심 도메인과 방법론이 함께 나타나는 후보입니다. 실제 활용 관계는 원문에서 확인하세요.'
+                card['reason'] += ' 관심 도메인과 방법론이 함께 나타나는 후보예요. 실제 활용 관계는 원문에서 확인하세요.'
             if prof['status'] == 'thin':
-                card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요합니다.'
+                card['reason'] += ' 수집 자료가 제목 수준이라 연구 내용은 홈페이지에서 확인이 필요해요.'
             results.append(card)
         return sorted(results, key=lambda r: (-r['score'], r['professors'][0]))
 
@@ -171,7 +171,7 @@ class ProfileCatalog:
             labels = [self.concepts[x['concept']]['ko'] for x in shared]
             courses.append({'id': c['record_id'], 'code': c['course_code'], 'name': c.get('course_name_kr') or c.get('course_name_en'),
                             'description': c.get('description') or c.get('objectives') or '', 'topics': [x['concept'] for x in shared],
-                            'reason': ' · '.join(labels) + ' 지식을 연결해볼 수 있습니다.', 'evidence': shared[0]['evidence'],
+                            'reason': ' · '.join(labels) + ' 지식을 연결해볼 수 있어요.', 'evidence': shared[0]['evidence'],
                             'strength': 'title' if any(x['strength'] == 'title' for x in shared) else 'body',
                             'quality_flags': c.get('quality_flags', []), '_rank': strength})
         # Only re-rank source-backed concept links. Dense similarity alone cannot establish
