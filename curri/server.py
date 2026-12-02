@@ -28,6 +28,7 @@ APP_PATHS = re.compile(r'^/(?:lab/[A-Za-z0-9:_. %-]{1,80}|results|saved|board|in
 ASSETS = {'/app.js': ('app.js', 'text/javascript; charset=utf-8'), '/theme.js': ('theme.js', 'text/javascript; charset=utf-8'), '/platform.js': ('platform.js', 'text/javascript; charset=utf-8'),
           '/styles.css': ('styles.css', 'text/css; charset=utf-8')}
 # 새 탐색 흐름(테스트 모드): /journey 화면과 그 파일.
+ASSETS['/survey.js'] = ('survey.js', 'text/javascript; charset=utf-8')
 ASSETS.update({'/pullrefresh.js': ('pullrefresh.js', 'text/javascript; charset=utf-8'), '/journey': ('journey/index.html', 'text/html; charset=utf-8'), '/journey.js': ('journey/journey.js', 'text/javascript; charset=utf-8'),
                '/journey.css': ('journey/journey.css', 'text/css; charset=utf-8'), '/journey/cards.json': ('journey/cards.json', 'text/json; charset=utf-8')})
 # Self-hosted Pretendard (OFL, see static/fonts/LICENSE.txt). The files never change, so browsers may keep them.
@@ -396,11 +397,11 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                                                             'department': p.get('department', '')} for lid, p in catalog.profiles.items()),
                                                            key=lambda x: (x['department'], x['professors'][0] or ''))},
                      '/api/qna': lambda: P.qna.list(self.token, query.get('lab_id')),
-                     '/api/watch': lambda: P.watch.state(self.token, catalog.resolve(query.get('lab_id') or '')),
                      '/api/summary': lambda: self.summary(query.get('lab_id')),
                      '/api/wiki': lambda: self.wiki(query.get('lab_id'), query.get('term')),
                      '/api/evidence': lambda: self.evidence_notes(query.get('lab_id'), query.get('chunk')),
                      '/api/guide/status': lambda: self.guide_status(query.get('lab_id')),
+                     '/api/survey/next': lambda: P.survey.next(self.token, query.get('trigger', '')),
                      '/api/feedback/pending': lambda: {'meetings': P.feedback.pending_meetings(store.current_user(self.token)['id'])}}
             if path in reads:
                 self.session_token()
@@ -477,9 +478,12 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if found.get('intent') == 'search' and not found.get('labs'):
                         self.event('zero_results')
                         P.events.zero_query(interests.strip())
+                    if found.get('labs'):
+                        done = P.llm.done_results([P.guide.oneliner_key(l['id']) for l in found['labs']])
+                        found['labs'] = [{**l, **({'oneliner': done[k]['oneliner'], 'areas_ko': done[k]['areas']} if (k := P.guide.oneliner_key(l['id'])) in done else {})} for l in found['labs']]
                     if found.get('intent') == 'search':
                         read = found.get('interpretation') or {}
-                        found['mirror'] = build_mirror(interests, read.get('likes', ()), read.get('dislikes', ()))
+                        found['mirror'] = build_mirror(interests, read.get('likes', ()), read.get('dislikes', ()), always=True)
                     return self.respond(200, found)
                 if path == '/api/prewarm':
                     # The student started typing: wake the embedding worker so the first search is less likely to wait.
@@ -527,7 +531,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.respond(200, self.snapshot())
                 if path in ('/api/report', '/api/event', '/api/guide/feedback'):
                     if path == '/api/event':
-                        if body.get('name') not in ('result_open', 'summary_view', 'journey', 'wiki_view'):
+                        if body.get('name') not in ('result_open', 'summary_view', 'journey', 'wiki_view', 'dwell', 'tap', 'visit'):
                             raise ValueError('기록할 수 없는 이벤트입니다.')
                         self.event(body['name'], body.get('props') if isinstance(body.get('props'), dict) else None)
                         return self.respond(200, {'ok': True})
@@ -542,6 +546,14 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                                           P.events.arm(self.token, 'guide'))
                         return self.respond(200, {'ok': True})
                     return self.respond(200, P.events.report(store.current_user(self.token)['id'], body))
+                if path == '/api/survey/submit':
+                    session = store.get_session(self.token)
+                    result = P.survey.submit(self.token, session and session['user_id'], body)
+                    self.event('survey', {'section': str(body.get('section'))[:10], 'done': True})
+                    return self.respond(200, result)
+                if path == '/api/survey/dismiss':
+                    self.event('survey', {'section': str(body.get('section'))[:10], 'done': False})
+                    return self.respond(200, P.survey.dismiss(self.token, body.get('section')))
                 if path == '/api/feedback':
                     session = store.get_session(self.token)
                     result = P.feedback.submit(self.token, session and session['user_id'], body, P.events.arm(self.token, 'rank'))
@@ -553,13 +565,12 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     '/api/email/send': P.accounts.send_verification, '/api/email/verify': P.accounts.verify_email,
                     '/api/account/notify': P.accounts.set_notify, '/api/graduate/apply': P.accounts.apply_graduate,
                     '/api/graduate/settings': P.accounts.update_graduate, '/api/block': P.accounts.block,
-                    '/api/qna/ask': P.qna.ask, '/api/qna/answer': P.qna.answer, '/api/qna/delete': P.qna.delete,
-                    '/api/watch': P.watch.toggle}
+                    '/api/qna/ask': P.qna.ask, '/api/qna/answer': P.qna.answer, '/api/qna/delete': P.qna.delete}
                 if path in platform_writes:
                     if path in ('/api/email/send',) and limited(attempts, 'mail:' + self.client_ip(), 10, 3600):
                         return self.respond(429, {'error': '요청이 많습니다. 잠시 후 다시 시도해 주세요.'})
                     result = platform_writes[path](self.token, body)
-                    names = {'/api/qna/ask': 'qna_ask', '/api/qna/answer': 'qna_answer', '/api/watch': 'watch', '/api/graduate/apply': 'graduate_apply'}
+                    names = {'/api/qna/ask': 'qna_ask', '/api/qna/answer': 'qna_answer', '/api/graduate/apply': 'graduate_apply'}
                     if path in names:
                         self.event(names[path])
                     return self.respond(200, result)
@@ -618,7 +629,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if research_papers:
                         store.count_guide_event(variant, 'explore')
                     rank = body.get('rank')
-                    self.event('explore', {'rank': rank if type(rank) is int else -1, 'from': str(body.get('from', ''))[:20]})
+                    self.event('explore', {'rank': rank if type(rank) is int else -1, 'from': str(body.get('from', ''))[:20], 'lab': canonical[:40]})
                     if body.get('from') == 'results':
                         P.feedback.signal(self.token, 'open', canonical, rank)
                     return self.respond(200, {'lab': detail, 'exploration': existing, 'guide_variant': variant})
@@ -663,7 +674,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 guide = existing.get('guide') if set(existing.get('selected_ids', [])) == set(selected) else None
                 store.save_exploration(self.token, canonical, selected, guide, note, saved)
                 if saved and not existing.get('saved'):
-                    self.event('save')
+                    self.event('save', {'lab': canonical[:40]})
                     P.feedback.signal(self.token, 'save', canonical)
                 return self.respond(200, {'ok': True})
             except Exception as exc:

@@ -1,4 +1,4 @@
-"""Build data/community_seed.json: dummy graduates, undergraduate reviewers, reviews and demo threads.
+"""Build data/sunwoo/community_seed.json (2026-12-02: rebuilt for the current 307-lab catalog; the old file stayed in data/sunwoo/legacy): dummy graduates, undergraduate reviewers, reviews and demo threads.
 
 Everything here is fictional and marked `dummy: true` so it can be removed in one step.
 Labs, topics and concept ids come from the real profiles; people and their words do not.
@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / 'data'
+DATA = ROOT / 'data' / 'sunwoo'
+FORCE = ['2153cf488ec5eafa147e9fdb76e31765', '7c0d812e4d700c7e56af778d3a824e29']   # labs used in demos always get seniors and reviews
 DEMO_PASSWORD = 'curri-demo-2026'
 
 SURNAMES = [('김', 'kim'), ('이', 'lee'), ('박', 'park'), ('최', 'choi'), ('정', 'jung'), ('강', 'kang'), ('조', 'cho'), ('윤', 'yoon'), ('장', 'jang'), ('임', 'lim'), ('한', 'han'), ('오', 'oh'), ('서', 'seo'), ('신', 'shin'), ('권', 'kwon'), ('황', 'hwang'), ('송', 'song'), ('류', 'ryu'), ('홍', 'hong'), ('문', 'moon')]
@@ -78,13 +79,19 @@ def stamp(day):
     return datetime.fromisoformat(day).replace(hour=12, tzinfo=timezone.utc).timestamp()
 
 
+HARDWARE_WORDS = ('semiconductor', 'device', 'circuit', 'photon', 'optic', 'nano', 'material', 'plasma', 'battery', 'display', 'wireless', 'power', 'sensor', 'laser', 'chem', 'bio')
+AVAILABILITY = ['평일 오후 · 온라인 20분', '화·목 저녁 · 온라인', '평일 점심 · 대면 가능', '주말 오전 · 온라인 20분', '수요일 오후 · 대면 또는 온라인']
+ZOOM = ['https://zoom.us/j/81234560001', 'https://zoom.us/j/81234560002', 'https://zoom.us/j/81234560003']
+MEET = ['https://meet.google.com/abc-defg-hij', 'https://meet.google.com/kmn-opqr-stu']
+
+
 def main():
     rng = random.Random(2026)
-    concepts = {c['id']: c for c in json.load(open(DATA / 'concepts.json'))['concepts']}
-    profiles = [json.loads(l) for l in (DATA / 'lab_profiles.jsonl').read_text().splitlines() if l.strip()]
-    labs = [p for p in profiles if p['status'] == 'ok' and len(p['topics']) >= 2]
-    professors = {name.split(' (')[0] for p in profiles for name in p['professors']}
-    used_names, used_emails, nicknames = set(), set(), list(NICKNAMES)
+    profiles = [json.loads(l) for l in (DATA / 'app_profiles.jsonl').read_text().splitlines() if l.strip()]
+    labs = [p for p in profiles if p['status'] == 'ok' and len({t['label_ko'] for t in p['topics']}) >= 2]
+    concepts = [c['id'] for c in json.load(open(DATA / 'concepts.json'))['concepts']]
+    professors = {name.split(' (')[0] for p in profiles for name in p['professors'] if name}
+    used_names, used_emails, nicknames = set(), set(), NICKNAMES + [n + str(k) for k in (2, 3, 4) for n in NICKNAMES]   # 72 student authors, so no one wrote dozens of reviews
     rng.shuffle(nicknames)
 
     def person():
@@ -98,29 +105,29 @@ def main():
                     used_emails.add(email)
                     return name, email
 
-    chosen = rng.sample(labs, 22)
+    forced = [p for p in labs if p['lab_id'] in FORCE]
+    chosen = forced + rng.sample([p for p in labs if p['lab_id'] not in FORCE], len(labs) - len(forced))   # every lab gets a senior, so no lab's 후기 tab looks empty
     graduates, students, reviews, threads = [], [], [], []
+    labels_of = lambda lab: list(dict.fromkeys(t['label_ko'] for t in lab['topics']))
     for i, lab in enumerate(chosen):
-        topic_ids = list(dict.fromkeys(t['concept'] for t in lab['topics']))
-        labels = list(dict.fromkeys(t['label_ko'] for t in lab['topics']))
+        labels = labels_of(lab)
         for n in range(1 if i % 3 else 2):
             name, email = person()
             focus = labels[n % len(labels):][:2] or labels[:2]
             graduates.append({'key': f'grad{len(graduates) + 1:02d}', 'email': email, 'real_name': name, 'nickname': name, 'role': 'graduate', 'lab_id': lab['lab_id'],
+                              'grad_status': 'approved' if rng.random() < .7 else None, 'email_verified': True,
                               'account': {'real_name': name, 'school': 'POSTECH', 'program': rng.choice(PROGRAMS), 'research': ' · '.join(focus),
-                                          'interest_tags': topic_ids[:3], 'interest_text': '', 'headline': rng.choice(GRAD_INTRO), 'contact_consent': True}})
+                                          'interest_tags': [], 'interest_text': '', 'headline': rng.choice(GRAD_INTRO), 'contact_consent': True,
+                                          'availability': rng.choice(AVAILABILITY), 'monthly_limit': 5}})
     for i in range(len(nicknames)):
         name, email = person()
         dept_pool = sum(STUDENT_DEPTS.values(), [])
         students.append({'key': f'stu{i + 1:02d}', 'email': email.replace('@', '.ug@'), 'real_name': name, 'nickname': nicknames[i], 'role': 'student',
                          'account': {'real_name': name, 'school': 'POSTECH', 'department': rng.choice(dept_pool), 'grade': rng.choice(['2학년', '3학년', '3학년', '4학년']),
-                                     'goal': rng.choice(['research', 'graduate', 'explore']), 'interest_tags': [], 'interest_text': ''}})
-    concept_ids = list(concepts)
-    for s in students:
-        s['account']['interest_tags'] = rng.sample(concept_ids, 2)
-    for i, lab in enumerate(chosen[:18]):
-        labels = list(dict.fromkeys(t['label_ko'] for t in lab['topics']))
-        kind = 'hw' if any(t['concept'] in HARDWARE for t in lab['topics'][:2]) else 'sw'
+                                     'goal': rng.choice(['research', 'graduate', 'explore']), 'interest_tags': rng.sample(concepts, 2), 'interest_text': ''}})
+    for lab in chosen[:int(len(chosen) * .7)]:
+        labels = labels_of(lab)
+        kind = 'hw' if any(w in ' '.join(labels).lower() for w in HARDWARE_WORDS) else 'sw'
         for author in rng.sample(students, rng.choice([1, 2, 2, 3, 3, 4])):
             t1, t2 = labels[0], labels[1 % len(labels)]
             term = rng.choice(TERMS)
@@ -130,15 +137,24 @@ def main():
             reviews.append({'author': author['key'], 'lab_id': lab['lab_id'], 'term': term, 'duration': rng.choice(DURATIONS), 'activity': fill(rng.choice(ACTIVITY[kind])),
                             'ratings': ratings, 'good': fill(rng.choice(GOOD)), 'improve': fill(rng.choice(IMPROVE['common'] + IMPROVE[kind])), 'recommend_for': fill(rng.choice(RECOMMEND)),
                             'created': stamp(TERM_DATES[term]) + rng.randint(0, 20) * 86400})
-    # Demo conversations so both inboxes have content on first launch.
-    for n, (stu, grad) in enumerate([(students[0], graduates[0]), (students[1], graduates[3]), (students[2], graduates[0])]):
+    # Demo conversations so both inboxes have content on first launch; two of them carry a coffee chat (confirmed Zoom, confirmed Meet, pending request).
+    pairs = [(students[0], graduates[0]), (students[1], graduates[3]), (students[2], graduates[0]), (students[3], graduates[5]), (students[4], graduates[7])]
+    for n, (stu, grad) in enumerate(pairs):
         lab_label = grad['account']['research'].split(' · ')[0]
-        base = stamp('2026-09-20') + n * 86400
+        base = stamp('2026-11-20') + n * 86400
         messages = [{'from': stu['key'], 'body': f"안녕하세요, {stu['account']['department']} {stu['account']['grade']} {stu['nickname']}입니다. 3분커리에서 연구실을 알아보다 연락드려요. {lab_label} 연구에 관심이 생겼는데, 학부생 연구참여 전에 어떤 걸 공부해 두면 좋을지 여쭤보고 싶습니다!", 'created': base}]
-        if n < 2:
+        if n != 2:
             messages.append({'from': grad['key'], 'body': f'반가워요! {lab_label} 쪽은 관련 수업 하나 듣고, 연구실 홈페이지의 최근 논문 한두 편을 가볍게 읽어 보면 충분해요. 궁금한 점 정리해서 다시 보내 주면 더 자세히 알려줄게요.', 'created': base + 5 * 3600})
-        threads.append({'student': stu['key'], 'graduate': grad['key'], 'subject': f'{lab_label} 연구참여 준비 질문', 'messages': messages})
-    out = {'_about': '3분커리 프로토타입용 더미 커뮤니티 데이터(2026-10-01, tools/build_community_seed.py 생성). 인물·후기·대화는 모두 가상이며 dummy=true. 연구실 id와 주제 라벨만 실제 프로필에서 가져왔다. 이메일 도메인 postech.example은 수신 불가 주소다.',
+        meetings = []
+        if n in (0, 3):
+            start = stamp('2026-12-18') + n * 86400
+            meetings = [{'proposer': stu['key'], 'mode': 'online', 'minutes': 20, 'slots': [start, start + 86400], 'status': 'confirmed', 'start': start, 'provider': 'manual',
+                         'join_url': ZOOM[0] if n == 0 else MEET[0], 'created': base + 6 * 3600}]
+        elif n == 1:
+            start = stamp('2026-12-22')
+            meetings = [{'proposer': stu['key'], 'mode': 'online', 'minutes': 20, 'slots': [start, start + 86400, start + 2 * 86400], 'status': 'requested', 'created': base + 7 * 3600}]
+        threads.append({'student': stu['key'], 'graduate': grad['key'], 'subject': f'{lab_label} 연구참여 준비 질문', 'messages': messages, 'meetings': meetings})
+    out = {'_about': '3분커리 프로토타입용 더미 커뮤니티 데이터(2026-12-02 현재 연구실 307곳 기준으로 다시 생성, tools/build_community_seed.py). 인물·후기·대화·화상회의 링크는 모두 가상이며 dummy=true. 연구실 id와 주제 라벨만 실제 프로필에서 가져왔다. 이메일 도메인 postech.example은 수신 불가 주소다.',
            'dummy': True, 'demo_password': DEMO_PASSWORD, 'users': graduates + students, 'reviews': reviews, 'threads': threads}
     for row in out['users'] + out['reviews'] + out['threads']:
         row['dummy'] = True

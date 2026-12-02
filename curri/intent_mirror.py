@@ -47,14 +47,15 @@ def quote_around(text, span, hit):
     return text[a:b].strip()
 
 
-def build_mirror(text, likes=(), dislikes=()):
+def build_mirror(text, likes=(), dislikes=(), always=False):
     """Return {'slots': [...], 'missing': [...]} or None when the text does not say enough.
 
     Shown only when at least two dimensions were named and the text is long enough; length alone
-    is not a trigger because a long text can repeat one thing.
+    is not a trigger because a long text can repeat one thing. With always=True (the confirm step shown after
+    every search) the gates are skipped: dimensions the student did not mention stay empty and are listed as missing.
     """
     text = (text or '').strip()
-    if len(text) < MIN_CHARS:
+    if len(text) < MIN_CHARS and not always:
         return None
     spans = sentences(text)
     slots = []
@@ -78,7 +79,7 @@ def build_mirror(text, likes=(), dislikes=()):
         first = hits[0]
         span = next(s for s in spans if s[0] <= first.start() < s[1])
         slots.append({'key': key, 'label': label, 'values': values, 'quote': quote_around(text, span, first)})
-    if len(slots) < MIN_DIMENSIONS:
+    if len(slots) < MIN_DIMENSIONS and not always:
         return None
     named = {slot['key'] for slot in slots}
     missing = [LABELS[key] for key, _, _ in DIMENSIONS if key not in named]

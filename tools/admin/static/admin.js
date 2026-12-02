@@ -74,7 +74,7 @@ const PAGES = {
     const f = o.metrics.funnel, first = f[0]?.sessions || 0;
     const todo = [o.pending_graduates && `선배 인증 ${o.pending_graduates}건 대기`, o.open_reports && `신고 ${o.open_reports}건 처리 필요`, o.feedback_new && `새 의견 ${o.feedback_new}건`, !o.llm.online && 'AI 워커 꺼짐', !o.last_backup && '관리자 VM 백업 없음'].filter(Boolean);
     return `${todo.length ? `<div class="card kpi warn mb12"><b class="title15">오늘 처리할 일</b><span>${todo.map(h).join(' · ')}</span></div>` : ''}
-    <div class="grid cards">${kpi(o.users.student || 0, '학생 회원')}${kpi(o.users.graduate || 0, '선배 회원')}${kpi(o.verified, '이메일 인증')}${kpi(o.metrics.search_sessions, '검색한 세션 (14일)')}${kpi(o.threads, '실제 대화')}${kpi(o.meetings, '확정된 만남')}${kpi(o.questions, '익명 질문')}${kpi(o.watches, '지켜보기')}</div>
+    <div class="grid cards">${kpi(o.users.student || 0, '학생 회원')}${kpi(o.users.graduate || 0, '선배 회원')}${kpi(o.verified, '이메일 인증')}${kpi(o.metrics.search_sessions, '검색한 세션 (14일)')}${kpi(o.threads, '실제 대화')}${kpi(o.meetings, '확정된 만남')}${kpi(o.questions, '익명 질문')}</div>
     <div class="grid two mt12">
       <div class="card"><h3>일별 추이 <span class="legend"><span><i></i>검색</span><span><i class="g"></i>연구실 열람</span></span></h3>${spark(o.metrics.by_day, ['search', 'explore'])}</div>
       <div class="card"><h3>이용 흐름 <small>세션 수 · 검색 대비</small></h3>${bars(f.map(s => ({label: STEP_NAMES[s.step] || s.step, n: s.sessions, right: `${s.sessions} · ${pct(s.sessions, first)}`})))}</div>
@@ -144,7 +144,7 @@ const PAGES = {
   ai: {title: 'AI 작업', sub: 'AI 연구 가이드와 논문 쉬운 요약 대기열', auto: true, async render() {
     const o = await api('overview'), c = o.llm.counts || {};
     return `<div class="grid cards">${kpi(o.llm.online ? '연결됨' : '꺼짐', 'AI 워커', o.llm.online ? 'good' : 'alert')}${kpi(c.queued || 0, '대기')}${kpi(c.running || 0, '처리 중')}${kpi(c.done || 0, '완료')}${kpi(c.failed || 0, '실패', c.failed ? 'warn' : '')}</div>
-    <div class="inline my14"><button class="btn" data-prefill>전체 연구실 쉬운 요약 미리 만들기</button><button class="btn" data-watch-run>지켜보기 점검 지금 실행</button></div>
+    <div class="inline my14"><button class="btn" data-prefill>전체 연구실 쉬운 요약 미리 만들기</button></div>
     ${table([['ID', j => j.id, 'num'], ['종류', j => pill(j.kind === 'guide' ? 'AI 가이드' : '쉬운 요약')], ['상태', j => pill(j.status, {done: 'green', failed: 'red', running: 'amber'}[j.status] || '')], ['시도', j => j.attempts, 'num'], ['초', j => j.seconds ?? '', 'num'], ['오류', j => h(j.error)], ['요청', j => when(j.created)]], o.llm.recent, {filter: true})}`;
   }},
   experiments: {title: '실험', sub: '세션마다 무작위로 고정 배정되는 비율', async render() {
@@ -162,12 +162,51 @@ const PAGES = {
     <div class="grid two mt12"><div class="card"><h3>관리자 추가</h3><form id="admin-add" class="inline"><input class="field" name="name" required pattern="[A-Za-z0-9_.\\-]{2,32}" placeholder="이름 (영문·숫자)"><input class="field" name="password" type="password" required minlength="12" placeholder="비밀번호 12자 이상" autocomplete="new-password"><button class="btn primary">추가</button></form></div>
     <div class="card"><h3>내 비밀번호 바꾸기</h3><form id="admin-pw" class="inline"><input class="field" name="current" type="password" required placeholder="현재 비밀번호" autocomplete="current-password"><input class="field" name="password" type="password" required minlength="12" placeholder="새 비밀번호 12자 이상" autocomplete="new-password"><button class="btn primary">변경</button></form></div></div>`;
   }},
+  survey: {title: '설문', sub: '인앱 설문 응답 집계. 개인별 답은 이용 로그에서 같이 봐요', days: 0, async render() {
+    const d = await api('survey' + (PAGES.survey.days ? '?days=' + PAGES.survey.days : ''));
+    const q = x => {
+      const head = `<h3>${h(x.text)} <small>${x.n}명${x.mean != null ? ` · 평균 ${x.mean}` : ''}${x.nps != null ? ` · NPS ${x.nps}` : ''}</small></h3>`;
+      if (x.counts) return `<div class="card mt12">${head}${bars(x.counts.map(c => ({label: c.label, n: c.n, right: `${c.n} · ${pct(c.n, x.n)}`})))}</div>`;
+      return `<div class="card mt12">${head}${(x.answers || []).map(a => `<div class="comment"><p>${h(a.text)}</p><div class="meta"><button class="btn sm" data-journey="${h(a.session)}">${h(a.session)}</button> ${when(a.ts)}</div></div>`).join('') || '<p class="muted">아직 답이 없어요.</p>'}</div>`;
+    };
+    return `<div class="inline mb12">${[[0, '전체'], [1, '오늘'], [7, '7일'], [30, '30일']].map(([n, l]) => `<button class="btn sm ${n === PAGES.survey.days ? 'primary' : ''}" data-sdays="${n}">${l}</button>`).join('')}<button class="btn sm" data-survey-csv>CSV 내보내기</button></div>
+    <div class="grid cards">${d.sections.map(s => kpi(s.done, `${s.title} 완료 (나중에 ${s.dismissed})`)).join('')}</div>
+    ${d.sections.map(s => `${section(s.title, `완료 ${s.done}명`)}${s.questions.map(q).join('')}`).join('')}`;
+  }},
+  journeys: {title: '이용 로그', sub: '사람(가명 세션)별 체류 시간과 선택 기록. 눌러서 시간순으로 봐요', days: 7, async render() {
+    if (PAGES.journeys.sid) return PAGES.journeys.detail(PAGES.journeys.sid);
+    const d = await api('journeys?days=' + PAGES.journeys.days);
+    const dur = s => s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`;
+    const SCR = {home: '홈', results: '결과', detail: '연구실', saved: '나의 탐색', profile: '프로필', board: '게시판', inbox: '쪽지함'};
+    const tot = d.sessions.reduce((a, x) => a + x.active_s, 0);
+    return `<div class="inline mb12">${[1, 7, 30].map(n => `<button class="btn sm ${n === d.days ? 'primary' : ''}" data-jdays="${n}">${n === 1 ? '오늘' : n + '일'}</button>`).join('')}</div>
+    <div class="grid cards">${kpi(d.sessions.length, '세션')}${kpi(d.sessions.length ? dur(Math.round(tot / d.sessions.length)) : '–', '평균 체류(활성)')}${kpi(d.sessions.reduce((a, x) => a + x.taps, 0), '버튼 선택')}</div>
+    <div class="mt12">${d.sessions.map(x => `<button class="card jrow" data-journey="${h(x.id)}"><div class="jhead"><b>${h(x.id)}</b> ${x.member ? pill('회원', 'dark') : pill('비회원')} ${x.standalone ? pill('앱') : ''}<span class="muted">${when(x.last)}</span></div><div class="jmeta">체류 <b>${dur(x.active_s)}</b> · 검색 ${x.searches} · 연구실 ${x.labs} · 저장 ${x.saved} · 선택 ${x.taps}${x.feedback ? ` · 의견 ${x.feedback}` : ''}${x.top_screen ? ` · 주로 ${h(SCR[x.top_screen] || x.top_screen)}` : ''}</div></button>`).join('') || '<p class="muted pad">이 기간에 기록이 없어요. 앱을 다시 열어 쓰면 쌓이기 시작해요.</p>'}</div>`;
+  },
+  async detail(sid) {
+    const d = await api('journey?s=' + encodeURIComponent(sid));
+    const t0 = d.events[0]?.ts || 0;
+    const rel = ts => { const s = Math.round(ts - t0); return s < 60 ? `+${s}초` : `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const NAME = {visit: '앱 열기', search: '검색', zero_results: '검색 결과 없음', explore: '연구실 열람', result_open: '결과 열기', save: '후보 저장', guide_request: 'AI 가이드 요청', guide_ready: '가이드 완성', guide_failed: '가이드 실패', guide_feedback: '가이드 평가', feedback: '의견 제출', coffeechat: '커피챗', summary_view: '요약 보기', wiki_view: '위키 보기', register: '가입', dwell: '체류', tap: '선택'};
+    const line = e => {
+      const p = e.props;
+      if (e.name === 'dwell') return `<span class="muted">${h(p.screen)} 에서 ${p.sec}초 머무름</span>`;
+      if (e.name === 'tap') return `<b>${h(p.a)}</b>${p.lab ? ` · ${h(p.lab)}` : ''}${p.value ? ` · ${h(p.value)}` : ''}${p.rating ? ` · ${h(p.rating)}점` : ''}${p.helpful ? ` · 도움 ${h(p.helpful)}` : ''}<span class="muted"> (${h(p.view)})</span>`;
+      const extra = Object.entries(p).filter(([k]) => !['lab_name', 'lab'].includes(k)).map(([k, v]) => `${h(k)}=${h(v)}`).join(' ');
+      return `<b>${h(NAME[e.name] || e.name)}</b>${p.lab_name ? ` · ${h(p.lab_name)}` : ''} <span class="muted">${extra}</span>`;
+    };
+    return `<div class="inline mb12"><button class="btn sm" data-jback>← 목록</button><b>${h(d.id)}</b></div>
+    <div class="card"><h3>화면별 체류 <small>활성 시간 기준</small></h3>${bars(d.screens.slice(0, 10).map(s => ({label: s.screen, n: s.sec, right: s.sec + '초'})))}</div>
+    ${d.feedback.length ? `<div class="card mt12"><h3>이 사람의 평가·의견</h3>${d.feedback.map(f => `<div class="comment"><p>${h(f.comment) || '<span class="muted">(의견 없음)</span>'}</p><div class="meta">${pill(f.kind)} ${f.rating ? `${f.rating}점 ` : ''}${f.helpful === 1 ? '👍 ' : f.helpful === 0 ? '👎 ' : ''}${f.reasons.map(h).join(', ')} ${h(f.lab)} · ${when(f.ts)}</div></div>`).join('')}</div>` : ''}
+    ${d.survey?.length ? `<div class="card mt12"><h3>설문 답 <small>${d.survey.length}개</small></h3>${d.survey.map(a => `<div class="status-row"><span>${h(a.question)}<br><b>${h(a.value)}</b></span><small>${a.qid}</small></div>`).join('')}</div>` : ''}
+    <div class="card mt12"><h3>시간순 기록 <small>${d.events.length}건</small></h3>${d.events.map(e => `<div class="status-row"><span>${line(e)}</span><small>${rel(e.ts)}</small></div>`).join('') || '<p class="muted">기록이 없어요.</p>'}</div>`;
+  }},
   audit: {title: '감사 로그', sub: '관리자의 조회·처리 기록 (2년 보관)', async render() {
     const d = await api('audit');
     return table([['시각', a => when(a.ts)], ['관리자', a => h(a.admin)], ['작업', a => `<code>${h(a.action)}</code>`], ['내용', a => `<span class="muted">${h(a.detail)}</span>`]], d.audit, {filter: true});
   }},
 };
-const NAV = [['운영', ['overview', 'status']], ['사람', ['users', 'graduates', 'reports']], ['품질', ['feedback', 'engine', 'ai', 'experiments']], ['시스템', ['mail', 'admins', 'audit']]];
+const NAV = [['운영', ['overview', 'journeys', 'survey', 'status']], ['사람', ['users', 'graduates', 'reports']], ['품질', ['feedback', 'engine', 'ai', 'experiments']], ['시스템', ['mail', 'admins', 'audit']]];
 
 function paintNav() {
   $('tabs').innerHTML = NAV.map(([group, keys]) => `<div class="group">${group}</div>${keys.map(k => `<button data-tab="${k}" class="${k === current ? 'on' : ''}"><span>${PAGES[k].title}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('')}`).join('');
@@ -204,7 +243,15 @@ $('auto').addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.tab) return show(d.tab);
+  if (d.sdays !== undefined) { PAGES.survey.days = Number(d.sdays); return show('survey'); }
+  if ('surveyCsv' in d) {
+    try { const x = await api('survey/export'); const esc = v => '"' + String(Array.isArray(v) ? v.join(' | ') : v ?? '').replace(/"/g, '""') + '"'; const rows = [['세션', '회원', '시각', ...x.questions.map(c => c.id)].map(esc).join(',')].concat(x.people.map(p => [p.session, p.member ? 'Y' : 'N', new Date(p.ts * 1000).toISOString(), ...x.questions.map(c => p.answers[c.id])].map(esc).join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], {type: 'text/csv'})); a.download = `curri-survey-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href); } catch (err) { toast(err.message, true); }
+    return;
+  }
+  if (d.journey) { PAGES.journeys.sid = d.journey; return show('journeys'); }
+  if ('jback' in d) { PAGES.journeys.sid = null; return show('journeys'); }
+  if (d.jdays) { PAGES.journeys.days = Number(d.jdays); return show('journeys'); }
+  if (d.tab) { if (d.tab === 'journeys') PAGES.journeys.sid = null; return show(d.tab); }
   if (d.go) return show(d.go);
   if ('menu' in d) return $('side').classList.toggle('open');
   if ('refresh' in d) return show(current, true);
@@ -239,7 +286,6 @@ document.addEventListener('click', async e => {
   if ('export' in d) { try { download(`curri-goldset-${new Date().toISOString().slice(0, 10)}.json`, await api('feedback/export')); } catch (err) { toast(err.message, true); } return; }
   if ('mailRetry' in d) return run(() => api('mail/retry', {}), '다시 보내기를 시작했어요.');
   if ('prefill' in d) return run(async () => { const r = await api('summaries/prefill', {}); toast(`${r.queued}곳 요약 작업을 넣었어요.`); });
-  if ('watchRun' in d) return run(() => api('watch/run', {}), '지켜보기 점검을 시작했어요.');
   if ('expSave' in d) {
     let value; try { value = JSON.parse($('exp').value); } catch { return toast('JSON 형식이 올바르지 않아요.', true); }
     return run(() => api('experiments', {experiments: value}), '저장했어요.');

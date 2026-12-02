@@ -26,7 +26,7 @@ class ProfileRequired(Exception):
 USER_COLUMNS = {'nickname': 'TEXT', 'role': "TEXT NOT NULL DEFAULT 'student'", 'lab_id': 'TEXT', 'account': "TEXT NOT NULL DEFAULT '{}'", 'dummy': 'INTEGER NOT NULL DEFAULT 0',
                 'email_verified': 'INTEGER NOT NULL DEFAULT 0', 'notify': "TEXT NOT NULL DEFAULT '{}'", 'deleted': 'INTEGER NOT NULL DEFAULT 0',
                 'suspended': 'INTEGER NOT NULL DEFAULT 0', 'grad_status': 'TEXT', 'created': 'REAL'}
-NOTIFY_DEFAULTS = {'messages': True, 'meetings': True, 'watch': True, 'qna': True}
+NOTIFY_DEFAULTS = {'messages': True, 'meetings': True, 'qna': True}
 REQUIRED_ACCOUNT = ('real_name', 'school')
 
 

@@ -1,6 +1,6 @@
 'use strict';
 // Platform features: screen URLs, consent and privacy, email verification, password reset, notification and
-// graduate settings, account deletion, AI research guide, plain-language summaries, lab watch, anonymous Q&A,
+// graduate settings, account deletion, AI research guide, plain-language summaries, anonymous Q&A,
 // coffee chat, blocking and reports. Loaded before app.js; it only uses app.js globals (state, api, action, h,
 // main, toast, setView, openLab, ...) when its functions are called.
 
@@ -38,6 +38,11 @@ function consentHTML() {
   return `<fieldset class="form-section consent"><legend>동의 <button type="button" class="text-button inline" data-action="privacy">개인정보 처리방침 보기</button></legend>${CONSENT_ITEMS.map(([k, required, label]) => `<label class="check"><input type="checkbox" name="consent-${k}" ${required ? 'required' : ''}><span><b>${required ? '[필수]' : '[선택]'}</b> ${h(label)}</span></label>`).join('')}<p class="micro">필수 항목에 동의하지 않으면 가입할 수 없어요. 비회원으로 첫 연구실 탐색은 할 수 있어요.</p></fieldset>`;
 }
 function readConsents(form) { return Object.fromEntries(CONSENT_ITEMS.map(([k]) => [k, !!form.querySelector(`[name=consent-${k}]`)?.checked])); }
+function footerOverseas() {
+  const el = document.getElementById('footer-overseas'); if (!el) return;
+  const on = state.session?.overseas;
+  el.innerHTML = `${on ? '검색 문장은 의미 검색을 위해 해외(미국) 서버에서 처리될 수 있어요. 개인정보는 적지 마세요.' : '해외 처리 없이 사전 검색으로 찾고 있어요.'} <button type="button" class="text-button inline" data-action="toggle-overseas">${on ? '해외 처리 없이 검색' : '의미 검색 사용하기'}</button>`;
+}
 function searchNoticeHTML() {
   const on = state.session?.overseas;
   return `<p class="micro overseas-note">${on ? '의미 검색을 위해 검색 문장이 해외(미국) 서버에서 처리될 수 있어요. 이름·연락처 같은 개인정보는 적지 마세요.' : '해외 처리 없이 사전 검색으로 찾고 있어요.'} <button type="button" class="text-button inline" data-action="toggle-overseas">${on ? '해외 처리 없이 검색' : '의미 검색 사용하기'}</button> · <button type="button" class="text-button inline" data-action="privacy">처리방침</button></p>`;
@@ -68,7 +73,7 @@ function renderReset(token) {
 function platformProfileHTML(user) {
   const n = user.notify || {}, a = user.account || {}, mail = state.session.features?.mail;
   const verify = user.email_verified ? '<p class="micro ok">이메일 인증 완료</p>' : `<div class="notice">이메일 인증을 하면 쪽지·만남 알림을 받을 수 있고, 학교 메일이면 선배 인증도 신청할 수 있어요.${mail ? '' : '<br>지금은 메일 발송이 설정되지 않아 코드가 바로 오지 않을 수 있어요.'}</div><form id="verify-form" class="inline-form"><button type="button" class="secondary" data-action="send-code">인증 코드 받기</button><input name="code" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="6자리 코드"><button class="primary" type="submit">인증</button></form>`;
-  const labels = {messages: '새 쪽지', meetings: '만남 요청·확정·하루 전 알림', watch: '지켜보는 연구실의 새 논문', qna: '내 질문의 새 답변'};
+  const labels = {messages: '새 쪽지', meetings: '만남 요청·확정·하루 전 알림', qna: '내 질문의 새 답변'};
   const notify = `<form id="notify-form" class="check-list">${Object.entries(labels).map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}" ${n[k] !== false ? 'checked' : ''}><span>${l}</span></label>`).join('')}</form>`;
   const overseas = `<p>${state.session.overseas ? '동의함: 의미 검색과 AI 연구 가이드를 써요.' : '동의하지 않음: 사전 검색과 기본 가이드만 써요.'} <button class="text-button inline" data-action="toggle-overseas">${state.session.overseas ? '동의 철회' : '동의하기'}</button></p>`;
   let grad = '';
@@ -87,13 +92,13 @@ async function renderGraduate() {
   main.innerHTML = `<section class="page-heading"><h1>선배 인증 신청</h1><p>승인되면 연구실 상세에 선배로 소개되고, 쪽지·커피챗과 익명 질문에 답할 수 있어요.</p></section>${ok ? '' : `<div class="notice strong">학교 메일(@postech.ac.kr)로 가입하고 이메일 인증을 마친 계정만 신청할 수 있어요. 지금 계정: ${h(user.email)} ${user.email_verified ? '(인증됨)' : '(미인증)'}</div>`}<form id="graduate-form" class="profile-form"><label>소속 연구실<select name="lab_id" required><option value="">선택해 주세요</option>${labs.map(l => `<option value="${h(l.id)}">${h(l.department)} · ${h(l.professors.join(', '))} · ${h(l.name)}</option>`).join('')}</select></label><div class="form-grid"><label>과정<select name="program" required>${['석사과정', '박사과정', '석박통합과정', '박사후연구원'].map(p => `<option>${p}</option>`).join('')}</select></label><label>한 달에 받을 새 문의 수<input name="monthly_limit" type="number" min="0" max="30" value="4"></label></div><label>연구 분야<input name="research" required minlength="2" maxlength="120" placeholder="예: 로봇 파지, 3D 비전"></label><label>가능한 시간<input name="availability" maxlength="120" placeholder="예: 평일 저녁"></label><label>확인 메모 <small>운영자만 봐요</small><input name="note" maxlength="300" placeholder="예: 2025년 입학, 지도교수 ○○○"></label><label class="check"><input type="checkbox" name="contact_consent" checked><span>학생의 쪽지·커피챗 요청을 받을게요.</span></label><p id="graduate-error" class="error" role="alert"></p><button class="primary" type="submit" ${ok ? '' : 'disabled'}>신청하기</button></form>`;
 }
 
-// ---- detail page: summary, watch, share, Q&A ----
+// ---- detail page: summary, share, Q&A ----
 function platformSidebarHTML(lab) {
-  return `<div class="lab-tools"><span id="watch-box"></span><button class="text-button" data-action="share">링크 복사</button></div><div id="easy-summary"></div>`;
+  return `<div class="lab-tools"><button class="text-button" data-action="share">링크 복사</button></div><div id="easy-summary"></div>`;
 }
 function platformAfterDetail() {
   const id = state.lab?.id; if (!id) return;
-  loadSummary(id); loadEvidence(id); loadWatch(id); loadQna(id);
+  loadSummary(id); loadEvidence(id); loadQna(id);
   if (['queued', 'running'].includes(state.guide?.ai?.status)) pollGuide(id, Date.now());
 }
 // A short plain-language note under each highlighted passage. The server starts writing them the moment the lab is opened.
@@ -159,12 +164,6 @@ function summaryParts(s) {
 function citedHTML(c) {
   if (!c || (!c.papers.length && !c.note)) return '';
   return `<div class="cited-papers"><p class="ev-title">인용이 많은 논문</p>${c.papers.map(p => `<p><a href="${h(p.url)}" target="_blank" rel="noopener noreferrer">${h(p.title)} ↗</a><br><span class="micro">${h([p.year, p.venue, `인용 ${p.cited_by_count}회`, p.lab_led ? '' : '공동 연구'].filter(Boolean).join(' · '))}</span></p>`).join('')}<p class="micro">${h(c.note)}</p></div>`;
-}
-async function loadWatch(labId) {
-  const r = await api(`watch?lab_id=${encodeURIComponent(labId)}`).catch(() => null);
-  if (!r || state.lab?.id !== labId || !el('watch-box')) return;
-  state.watch = r;
-  el('watch-box').innerHTML = `<button class="text-button ${r.watching ? 'on' : ''}" data-action="watch">${r.watching ? '새 논문 알림 받는 중' : '새 논문 알림 받기'}</button>${r.new_papers.length ? `<div class="new-papers"><p class="micro">최근 확인된 새 논문</p>${r.new_papers.map(p => `<a href="${h(p.url)}" target="_blank" rel="noopener noreferrer">${h(p.title)} (${h(p.year || '')})</a>`).join('')}</div>` : ''}`;
 }
 async function loadQna(labId) {
   const r = await api(`qna?lab_id=${encodeURIComponent(labId)}`).catch(() => null);
@@ -249,8 +248,11 @@ function seniorExtraHTML(g) {
 }
 function seniorActionHTML(g) {
   if (state.session?.user?.role === 'graduate') return '';
-  if (g.thread_id) return `<button class="explore-button" data-action="open-thread" data-id="${g.thread_id}">대화 이어가기</button>`;
-  return g.full ? '' : `<button class="explore-button" data-action="coffeechat" data-id="${g.id}">커피챗 요청하기</button>`;
+  // The Zoom button is a placeholder: it opens once a coffee chat is confirmed (the link then appears in the chat's meeting panel).
+  const join = '<button type="button" class="chat-btn" disabled aria-disabled="true">Zoom 링크 열기</button>';
+  const main = g.thread_id ? `<button class="explore-button" data-action="open-thread" data-id="${g.thread_id}">대화 이어가기</button>`
+    : g.full ? '<span class="micro">이번 달 문의를 모두 받았어요.</span>' : `<button class="explore-button" data-action="coffeechat" data-id="${g.id}">커피챗 신청</button>`;
+  return `<div class="senior-actions">${main}${join}</div><p class="micro senior-hint">커피챗이 확정되면 Zoom·Meet 링크가 열려요.</p>`;
 }
 function openCoffeeChat(id) {
   if (!requireMember('선배에게 연락하려면')) return;
@@ -299,11 +301,6 @@ function platformClick(name, button) {
       if (state.view === 'home') renderHome(); else if (state.view === 'profile') await renderProfile(); else if (state.view === 'detail' && el('guide-content') && state.guide) el('guide-content').innerHTML = guideHTML(state.guide);
     },
     'send-code': async () => { const r = await api('email/send', {}); toast(r.verified ? '이미 인증된 이메일이에요.' : (r.mail_enabled ? '인증 코드를 보냈어요. 메일함을 확인해 주세요.' : '코드를 만들었지만 메일 발송이 아직 설정되지 않았어요. 운영자에게 문의해 주세요.')); },
-    'watch': async () => {
-      if (!state.session?.user) { toast('지켜보려면 로그인해 주세요.'); showAuth(); return; }
-      await api('watch', {lab_id: state.lab.id, on: !state.watch?.watching}); await loadWatch(state.lab.id);
-      toast(state.watch.watching ? '새 논문이 나오면 메일로 알려 드릴게요.' : '지켜보기를 그만뒀어요.');
-    },
     'qna-delete': async () => { if (!confirm('삭제할까요?')) return; state.qna = await api('qna/delete', {kind: button.dataset.kind, id}); el('qna').outerHTML = qnaHTML(state.qna); },
     'block': async () => { if (!confirm('이 사용자를 차단할까요? 서로 쪽지를 보낼 수 없게 돼요.')) return; await api('block', {user_id: id}); toast('차단했어요.'); },
     'guide-feedback': async () => { await api('guide/feedback', {lab_id: state.lab.id, helpful: button.dataset.helpful === '1', topic: Number(button.dataset.topic)}); button.parentElement.innerHTML = '<span class="micro">고마워요. 더 나은 제안에 반영할게요.</span>'; },
@@ -327,7 +324,7 @@ function platformSubmit(event) {
         await api('password/reset', {token: form.dataset.token, password: data.get('password')}); history.replaceState(null, '', '/'); renderHome(); showAuth(); toast('비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.');
       }
       else if (id === 'verify-form') { await api('email/verify', {code: (data.get('code') || '').trim()}); await renderProfile(); toast('이메일을 인증했어요.'); }
-      else if (id === 'notify-form') { await api('account/notify', {notify: Object.fromEntries(['messages', 'meetings', 'watch', 'qna'].map(k => [k, checked(k)]))}); toast('알림 설정을 저장했어요.'); }
+      else if (id === 'notify-form') { await api('account/notify', {notify: Object.fromEntries(['messages', 'meetings', 'qna'].map(k => [k, checked(k)]))}); toast('알림 설정을 저장했어요.'); }
       else if (id === 'delete-form') {
         if (!confirm('정말 계정을 삭제할까요? 되돌릴 수 없어요.')) return;
         const r = await api('account/delete', {password: data.get('password')}); state.session = r.session; header(); renderHome(); toast('계정을 삭제했어요. 그동안 고마웠어요.');
@@ -376,6 +373,10 @@ function meetingFeedbackHTML(t) {
   return `<form class="meeting-fb" data-id="${m.id}"><p><b>만남은 어땠나요?</b> <span class="micro">${whenOf(m.start)} · 상대에게는 보이지 않아요</span></p><div class="fb-scale">${[1, 2, 3, 4, 5].map(n => `<label class="star"><input type="radio" name="rating" value="${n}" required><span>${'★'.repeat(n)}</span></label>`).join('')}</div><input name="comment" maxlength="500" placeholder="좋았던 점이나 아쉬운 점(선택)"><button class="secondary" type="submit">평가 보내기</button></form>`;
 }
 function askService(trigger) {
+  if (!window.Survey) return askServiceLegacy(trigger);
+  window.Survey.offer(trigger).then(shown => { if (!shown) askServiceLegacy(trigger); }).catch(() => askServiceLegacy(trigger));
+}
+function askServiceLegacy(trigger) {
   const last = Number(localStorage.getItem('curri-service-asked') || 0);
   if (Date.now() - last < 14 * 86400000 || document.getElementById('service-pop')) return;
   localStorage.setItem('curri-service-asked', String(Date.now()));
@@ -461,3 +462,29 @@ document.addEventListener('submit', event => {
     } catch (error) { toast(error.message); }
   });
 }, true);
+
+// ---- usage tracking: active time per screen and which buttons were tapped (pseudonymous; no typed text) ----
+(() => {
+  const IDLE_MS = 30000, FLUSH_MS = 15000, MAX_SENDS = 300;
+  let sends = 0, lastInput = Date.now(), acc = {};
+  const screen = () => { try { return (state.view || 'home') + (state.view === 'detail' && state.lab?.id ? ':' + String(state.lab.id).slice(0, 30) : ''); } catch { return 'home'; } };
+  const send = (name, props) => {
+    if (sends++ >= MAX_SENDS) return;
+    fetch('/api/event', {method: 'POST', keepalive: true, credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, props})}).catch(() => {});
+  };
+  const flush = () => { for (const [s, sec] of Object.entries(acc)) if (sec > 0) send('dwell', {screen: s, sec}); acc = {}; };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, {passive: true, capture: true}));
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && Date.now() - lastInput < IDLE_MS) { const s = screen(); acc[s] = (acc[s] || 0) + 1; }
+  }, 1000);
+  setInterval(() => { if (Object.values(acc).some(v => v >= 5)) flush(); }, FLUSH_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('pagehide', flush);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-action]'); if (!b) return;
+    const d = b.dataset, props = {a: d.action.slice(0, 30), view: screen().slice(0, 40)};
+    for (const k of ['id', 'tab', 'value', 'rating', 'helpful', 'go', 'v']) if (d[k] != null && d[k] !== '') props[k === 'id' ? 'lab' : k] = String(d[k]).slice(0, 60);
+    send('tap', props);
+  }, true);
+  send('visit', {standalone: matchMedia('(display-mode: standalone)').matches, w: Math.round(innerWidth / 50) * 50});
+})();

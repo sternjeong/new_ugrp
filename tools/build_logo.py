@@ -1,6 +1,6 @@
 """Build the 3분커리 logo files.
 
-The orange 3 is drawn here from straight lines. 분커리 is Black Han Sans (SIL Open Font License) converted to
+The stacked logo's orange 3 is drawn here from straight lines; the header logo and the symbol use the three-bar icon. 분커리 is Black Han Sans (SIL Open Font License) converted to
 outlines, so the SVG files show the same on any device without the font.
 
 Needs fonttools (not a service dependency) and the font file, which is not kept in this repository:
@@ -56,6 +56,17 @@ def three(x, y, w, h, stroke):
     return f'<path fill="{ORANGE}" d="M' + ' L'.join(f'{x + px:.2f} {y + py:.2f}' for px, py in points) + ' Z"/>'
 
 
+def bars(x, y, size, zoom=1.0, ground=True):
+    """The icon: an ink rounded square with three orange round-capped bars, the lowest one shorter and on the right.
+    Same shape as curri/static/brand/favicon.svg (tools/build_app_icons.py); `zoom` enlarges the bars inside the square."""
+    k, c = size / 512, 256
+    d = ' '.join(f'M{x + (c + (a - c) * zoom) * k:.2f} {y + (c + (v - c) * zoom) * k:.2f}H{x + (c + (b - c) * zoom) * k:.2f}'
+                 for v, a, b in ((175.36, 175.36, 336.64), (256, 175.36, 336.64), (336.64, 244.48, 336.64)))
+    rect = f'<rect x="{x:.2f}" y="{y:.2f}" width="{size:.0f}" height="{size:.0f}" rx="{size * .25:.0f}" fill="{INK}"/>' if ground else ''
+    return (rect +
+            f'<path d="{d}" fill="none" stroke="{ORANGE}" stroke-width="{43.78 * zoom * k:.2f}" stroke-linecap="round"/>')
+
+
 def svg(w, h, body, background=None):
     rect = f'<rect width="{w:.0f}" height="{h:.0f}" fill="{background}"/>' if background else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}" role="img" aria-label="3분커리">'
@@ -80,21 +91,19 @@ def horizontal(face, letters, background=None, margin=LINE_MARGIN):
     _, _, h1 = face.word('커리', 0, 0, 1, letters)
     k = LINE_H / h1
     kb = k * BUN_RATIO
-    three_w, gap = LINE_H * THREE_W, LINE_H * LINE_GAP
+    three_w, gap = LINE_H, LINE_H * LINE_GAP        # the icon square stands where the 3 was
     _, bun_w, bun_h = face.word('분', 0, 0, kb, letters)
     _, name_w, _ = face.word('커리', 0, 0, k, letters)
     x_bun = margin + three_w + gap * .7
-    body = three(margin, margin, three_w, LINE_H, LINE_H * STROKE)
+    body = bars(margin, margin, LINE_H, zoom=2.5, ground=False)   # bars alone, as tall as the wordmark
     body += face.word('분', x_bun, margin + LINE_H - bun_h, kb, letters)[0]
     body += face.word('커리', x_bun + bun_w + gap, margin, k, letters)[0]
     return svg(x_bun + bun_w + gap + name_w + margin, LINE_H + 2 * margin, body, background)
 
 
 def mark(size=512):
-    """Square symbol for the browser tab and profile pictures: the 3 alone on the dark ground."""
-    box_w, box_h = size * .50, size * .62
-    body = f'<rect width="{size}" height="{size}" rx="{size * .14:.0f}" fill="{INK}"/>' + three((size - box_w) / 2, (size - box_h) / 2, box_w, box_h, size * .135)
-    return svg(size, size, body)
+    """Square symbol for the browser tab and profile pictures: three bars on the dark ground."""
+    return svg(size, size, bars(0, 0, size))
 
 
 def main():

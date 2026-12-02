@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400}
+DAILY_LIMIT = {'query': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400}
 
 
 class QuotaExceeded(RuntimeError):
@@ -41,6 +41,10 @@ class LLMJobs:
                 created REAL NOT NULL, started REAL, finished REAL, seconds REAL, cost REAL);
             CREATE INDEX IF NOT EXISTS llm_jobs_status ON llm_jobs(status, id);
             ''')
+            have = {r['name'] for r in db.execute('PRAGMA table_info(llm_jobs)')}
+            for column, kind in (('engine', 'TEXT'), ('tokens_in', 'INTEGER'), ('tokens_cached', 'INTEGER'), ('tokens_out', 'INTEGER')):
+                if column not in have:  # token counts per job: the engines that bill no price (codex) still have a measurable cost
+                    db.execute(f'ALTER TABLE llm_jobs ADD COLUMN {column} {kind}')
 
     def enabled(self):
         return bool(self.token)
@@ -91,6 +95,15 @@ class LLMJobs:
         with self.store.db() as db:
             db.execute("UPDATE llm_jobs SET kind=? WHERE cache_key=? AND status='queued'", (kind, key))
 
+    def done_results(self, keys):
+        """{cache_key: result} for the finished jobs among keys (one query; used to put card text on a result list)."""
+        keys = list(keys)
+        if not keys:
+            return {}
+        with self.store.db() as db:
+            rows = db.execute(f"SELECT cache_key, result FROM llm_jobs WHERE status='done' AND cache_key IN ({','.join('?' * len(keys))})", keys).fetchall()
+        return {r['cache_key']: json.loads(r['result']) for r in rows if r['result']}
+
     def get(self, job_id=None, key=None):
         with self.store.db() as db:
             row = (db.execute('SELECT * FROM llm_jobs WHERE id=?', (job_id,)) if job_id is not None else
@@ -140,14 +153,18 @@ class LLMJobs:
         if status == 'failed' and row['attempts'] < MAX_ATTEMPTS:
             status = 'queued'  # one more try
         with self.store.db() as db:
-            db.execute('UPDATE llm_jobs SET status=?, result=?, error=?, finished=?, seconds=?, cost=? WHERE id=?',
+            usage = body.get('usage') if isinstance(body.get('usage'), dict) else {}
+            count = lambda key: usage[key] if type(usage.get(key)) is int and usage[key] >= 0 else None
+            engine = body.get('engine') if body.get('engine') in ('claude', 'codex') else None
+            db.execute('UPDATE llm_jobs SET status=?, result=?, error=?, finished=?, seconds=?, cost=?, engine=?, tokens_in=?, tokens_cached=?, tokens_out=? WHERE id=?',
                        (status, json.dumps(result, ensure_ascii=False) if result is not None else None, error, time.time(),
                         body.get('seconds') if isinstance(body.get('seconds'), (int, float)) else None,
-                        body.get('cost') if isinstance(body.get('cost'), (int, float)) else None, job_id))
+                        body.get('cost') if isinstance(body.get('cost'), (int, float)) else None,
+                        engine, count('input'), count('cached'), count('output'), job_id))
         return {'accepted': True, 'status': status}
 
     def stats(self):
         with self.store.db() as db:
             counts = {r['status']: r['n'] for r in db.execute('SELECT status, COUNT(*) n FROM llm_jobs GROUP BY status')}
-            recent = [dict(r) for r in db.execute('SELECT id, kind, status, error, attempts, seconds, cost, created FROM llm_jobs ORDER BY id DESC LIMIT 30')]
+            recent = [dict(r) for r in db.execute('SELECT id, kind, status, error, attempts, seconds, cost, engine, tokens_in, tokens_cached, tokens_out, created FROM llm_jobs ORDER BY id DESC LIMIT 30')]
         return {'online': self.online(), 'last_poll': self.last_poll, 'counts': counts, 'recent': recent}

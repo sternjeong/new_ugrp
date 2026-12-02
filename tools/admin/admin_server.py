@@ -266,7 +266,7 @@ def main():
         backup(int(sys.argv[2]) if len(sys.argv) > 2 else 30)
     else:
         cfg = load()
-        server = ThreadingHTTPServer(('127.0.0.1', int(cfg.get('port', 8300))), Handler)
+        server = ThreadingHTTPServer((cfg.get('host', '127.0.0.1'), int(cfg.get('port', 8300))), Handler)
         server.daemon_threads = True
         print(f'3분커리 관리자: http://127.0.0.1:{server.server_port} → {cfg["main_url"]}', flush=True)
         server.serve_forever()

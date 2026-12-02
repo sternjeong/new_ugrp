@@ -39,7 +39,30 @@ def run_claude(job):
     value = parsed.get('structured_output')
     ok = proc.returncode == 0 and not parsed.get('is_error') and isinstance(value, dict)
     return {'ok': ok, 'result': value if ok else None, 'error': None if ok else str(parsed.get('result') or proc.stderr)[:300],
-            'seconds': round(time.time() - start, 1), 'cost': parsed.get('total_cost_usd')}
+            'seconds': round(time.time() - start, 1), 'cost': parsed.get('total_cost_usd'), 'engine': 'claude',
+            'usage': claude_usage(parsed.get('usage'))}
+
+
+def claude_usage(usage):
+    usage = usage if isinstance(usage, dict) else {}
+    return {'input': (usage.get('input_tokens') or 0) + (usage.get('cache_creation_input_tokens') or 0),
+            'cached': usage.get('cache_read_input_tokens') or 0, 'output': usage.get('output_tokens') or 0}
+
+
+def codex_usage(stdout):
+    """The last turn.completed event of `codex exec --json` carries the token counts; there is no price, so cost stays None."""
+    usage = None
+    for line in (stdout or '').splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get('type') == 'turn.completed' and isinstance(event.get('usage'), dict):
+            usage = event['usage']
+    if not usage:
+        return None
+    return {'input': usage.get('input_tokens') or 0, 'cached': usage.get('cached_input_tokens') or 0,
+            'output': (usage.get('output_tokens') or 0) + (usage.get('reasoning_output_tokens') or 0)}
 
 
 def strict_schema(node):
@@ -65,7 +88,7 @@ def run_codex(job):
         schema, out = Path(tmp, 'schema.json'), Path(tmp, 'out.json')
         schema.write_text(json.dumps(strict_schema(job['schema'])))
         cmd = ['codex', 'exec', '-m', CODEX_MODEL, '-c', f"model_reasoning_effort=\"{CODEX_EFFORT.get(job.get('effort'), 'low')}\"",
-               '-s', 'read-only', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '-C', tmp,
+               '-s', 'read-only', '--ephemeral', '--json', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '-C', tmp,
                '--output-schema', str(schema), '-o', str(out), '-']
         proc = subprocess.run(cmd, input=job['system'] + '\n\n' + job['prompt'], text=True, capture_output=True, timeout=CALL_TIMEOUT)
         try:
@@ -74,7 +97,7 @@ def run_codex(job):
             value = None
     ok = proc.returncode == 0 and isinstance(value, dict)
     return {'ok': ok, 'result': value if ok else None, 'error': None if ok else (proc.stderr or proc.stdout)[-300:],
-            'seconds': round(time.time() - start, 1), 'cost': None}
+            'seconds': round(time.time() - start, 1), 'cost': None, 'engine': 'codex', 'usage': codex_usage(proc.stdout)}
 
 
 ENGINES = {'claude': run_claude, 'codex': run_codex}

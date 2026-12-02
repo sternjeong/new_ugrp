@@ -11,6 +11,12 @@ class IntentMirrorTest(unittest.TestCase):
     def test_short_text_gets_no_mirror(self):
         self.assertIsNone(build_mirror('로봇 제어가 궁금해요', likes=['로봇 제어']))
 
+    def test_confirm_step_always_gets_all_dimensions(self):
+        mirror = build_mirror('로봇 좋아요', likes=['로봇'], always=True)
+        self.assertEqual([s['key'] for s in mirror['slots']], ['topic'])
+        self.assertEqual(mirror['missing'], ['하고 싶은 방식', '만들고 싶은 결과', '환경·조건'])
+        self.assertEqual(build_mirror('아무거나', always=True)['slots'], [])
+
     def test_long_text_naming_one_dimension_gets_no_mirror(self):
         text = '로봇 제어가 궁금해요. ' * 6
         self.assertIsNone(build_mirror(text, likes=['로봇 제어']))

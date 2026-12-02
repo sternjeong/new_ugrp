@@ -6,6 +6,7 @@ reference `users`. The acting user is always derived from the session token, nev
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -167,7 +168,7 @@ class Community:
     def _review(self, row, me=None, lab=False):
         out = {'id': row['id'], 'lab_id': row['lab_id'], 'term': row['term'], 'duration': row['duration'], 'activity': row['activity'],
                'ratings': json.loads(row['ratings']), 'good': row['good'], 'improve': row['improve'], 'recommend_for': row['recommend_for'],
-               'author': self._author(row), 'mine': bool(me and row['user_id'] == me['id']), 'created': row['created']}
+               'author': self._author(row), 'mine': bool(me and row['user_id'] == me['id']), 'created': row['created'], 'dummy': bool(row['dummy'])}
         if lab:
             out['lab'] = self._lab(row['lab_id'])
         return out
@@ -198,7 +199,7 @@ class Community:
                               'interests': self.interests(account), 'headline': account.get('headline', ''),
                               'availability': account.get('availability', ''), 'verified': g['grad_status'] == 'approved',
                               'full': limit is not None and used[g['id']] >= limit and not mine.get(g['id']),
-                              'email': g['email'] if me and (g['dummy'] or account.get('show_email')) else None, 'thread_id': mine.get(g['id'])})
+                              'email': g['email'] if me and (g['dummy'] or account.get('show_email')) else None, 'thread_id': mine.get(g['id']), 'dummy': bool(g['dummy'])})
         return {'lab_id': lab_id, 'summary': self.summary(reviews), 'reviews': reviews, 'graduates': graduates,
                 'my_review': next((r for r in reviews if r['mine']), None), 'rating_labels': RATINGS,
                 'viewer': {'signed_in': bool(me), 'role': me['role'] if me else None,
@@ -274,6 +275,8 @@ class Community:
             grad = db.execute("SELECT * FROM users WHERE id=? AND role='graduate' AND deleted=0 AND suspended=0", (graduate_id,)).fetchone()
             if grad is None or not json.loads(grad['account']).get('contact_consent') or self._blocked(db, user['id'], graduate_id):
                 raise NotFound('연락할 수 있는 선배를 찾지 못했습니다.')
+            if os.environ.get('CURRI_DEMO_PASSWORD') and grad['dummy'] and not user['dummy']:   # display-only demo people: nobody can answer their inbox
+                raise ValueError('예시로 만든 선배예요. 실제 선배가 등록되면 커피챗을 신청할 수 있어요.')
             self._rate_limit(db, user['id'])
             thread = db.execute('SELECT id FROM threads WHERE student_id=? AND graduate_id=?', (user['id'], graduate_id)).fetchone()
             limit = json.loads(grad['account']).get('monthly_limit')
@@ -564,10 +567,11 @@ class Community:
                 if digest is None:
                     # One shared salt for the demo accounts only; real accounts get their own in Store.authenticate.
                     salt = secrets.token_hex(16)
-                    digest = hashlib.scrypt(data['demo_password'].encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=64*1024*1024).hex()
+                    digest = hashlib.scrypt((os.environ.get('CURRI_DEMO_PASSWORD') or data['demo_password']).encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=64*1024*1024).hex()
                 try:
-                    ids[u['key']] = db.execute('INSERT INTO users(email,salt,password_hash,nickname,role,lab_id,account,dummy) VALUES (?,?,?,?,?,?,?,1)',
-                                               (u['email'], salt, digest, u['nickname'], u['role'], lab_id, json.dumps(u['account'], ensure_ascii=False))).lastrowid
+                    ids[u['key']] = db.execute('INSERT INTO users(email,salt,password_hash,nickname,role,lab_id,account,dummy,grad_status,email_verified) VALUES (?,?,?,?,?,?,?,1,?,?)',
+                                               (u['email'], salt, digest, u['nickname'], u['role'], lab_id, json.dumps(u['account'], ensure_ascii=False),
+                                                u.get('grad_status'), int(bool(u.get('email_verified'))))).lastrowid
                 except sqlite3.IntegrityError:
                     continue  # a real user already took this nickname
             for r in data.get('reviews', []):
@@ -591,3 +595,7 @@ class Community:
                     # Anything before the latest message has been answered, so it was read.
                     db.execute('INSERT INTO messages(thread_id,sender_id,body,created,read) VALUES (?,?,?,?,?)',
                                (tid, ids[m['from']], m['body'], m['created'], int(n < len(t['messages']) - 1)))
+                for mt in t.get('meetings', []):   # demo coffee chats: a confirmed Zoom or Meet one and a pending request
+                    db.execute('''INSERT INTO meetings(thread_id,proposer_id,mode,minutes,slots,place,note,status,start,provider,join_url,created,updated)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)''', (tid, ids[mt['proposer']], mt['mode'], mt['minutes'], json.dumps(mt['slots']), mt.get('place', ''), mt.get('note', ''),
+                                                              mt['status'], mt.get('start'), mt.get('provider'), mt.get('join_url'), mt['created'], mt['created']))
