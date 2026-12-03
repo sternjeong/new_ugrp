@@ -277,18 +277,6 @@ class PlatformTests(PlatformBase):
         self.admin('POST', 'reports/resolve', {'id': report['id'], 'action': 'hide'})
         self.assertEqual(self.client()('/api/qna?lab_id=' + self.lab)[1]['questions'][0]['answers'], [])
 
-    def test_watch_finds_new_papers_and_mails_verified_watchers(self):
-        call = self.client()
-        call('/api/session')
-        self.register(call)
-        self.verify(call)
-        self.assertEqual(call('/api/watch', {'lab_id': self.lab, 'on': True})[1], {'watching': True})
-        self.platform.watch.fetch = lambda authors, since: [{'id': 'https://openalex.org/W999', 'title': '새 논문 제목', 'publication_year': 2026, 'doi': None}]
-        self.assertEqual(self.platform.watch.run(), {self.lab: ['새 논문 제목']})
-        self.assertEqual(self.platform.watch.run(), {})  # seen once
-        self.assertEqual(call(f'/api/watch?lab_id={self.lab}')[1]['new_papers'][0]['title'], '새 논문 제목')
-        self.assertIn('새 논문 제목', self.outbox('watch')[0]['body'])
-
     def test_notifier_mails_unread_messages_once(self):
         grad, uid = self.make_graduate(limit=5)
         self.verify(grad) if not grad('/api/session')[1]['user']['email_verified'] else None

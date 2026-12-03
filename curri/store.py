@@ -26,7 +26,7 @@ class ProfileRequired(Exception):
 USER_COLUMNS = {'nickname': 'TEXT', 'role': "TEXT NOT NULL DEFAULT 'student'", 'lab_id': 'TEXT', 'account': "TEXT NOT NULL DEFAULT '{}'", 'dummy': 'INTEGER NOT NULL DEFAULT 0',
                 'email_verified': 'INTEGER NOT NULL DEFAULT 0', 'notify': "TEXT NOT NULL DEFAULT '{}'", 'deleted': 'INTEGER NOT NULL DEFAULT 0',
                 'suspended': 'INTEGER NOT NULL DEFAULT 0', 'grad_status': 'TEXT', 'created': 'REAL'}
-NOTIFY_DEFAULTS = {'messages': True, 'meetings': True, 'watch': True, 'qna': True}
+NOTIFY_DEFAULTS = {'messages': True, 'meetings': True, 'qna': True}
 REQUIRED_ACCOUNT = ('real_name', 'school')
 
 
@@ -137,27 +137,11 @@ class Store:
         return json.loads(session['profile'])
 
     def set_profile(self, token, profile):
-        """New search text replaces the profile; slots the student confirmed survive only for identical text."""
+        """New search text replaces the profile."""
         with self.db() as db:
             session = self._session(db, token)
-            old = self._current_profile(db, session)
-            if old.get('confirmed_slots') and old.get('interests') == profile.get('interests') and 'confirmed_slots' not in profile:
-                profile = {**profile, 'confirmed_slots': old['confirmed_slots']}
+            profile = {k: v for k, v in profile.items() if k != 'confirmed_slots'}  # left in profiles saved before 2026-12-02
             self._write_profile(db, session, profile)
-
-    def confirm_slots(self, token, slots):
-        """Save (or clear, when empty) the student-confirmed intent slots for the current search text."""
-        with self.db() as db:
-            session = self._session(db, token)
-            profile = self._current_profile(db, session)
-            if not profile.get('interests'):
-                raise ValueError('먼저 관심을 적어 검색해 주세요.')
-            if slots:
-                profile['confirmed_slots'] = slots
-            else:
-                profile.pop('confirmed_slots', None)
-            self._write_profile(db, session, profile)
-        return slots
 
     @staticmethod
     def _decode(row):

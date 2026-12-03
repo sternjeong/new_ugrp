@@ -1,0 +1,39 @@
+seed 후기러 400 ok 
+seed 연구왕 400 ok 
+seed 초보자 400 ok 
+METRIC home {"over": 0, "small": 19, "minfont": 14, "n": 41, "h": 1678}
+METRIC results {"over": 0, "small": 120, "minfont": 14, "n": 569, "h": 19131}
+METRIC detail {"over": 0, "small": 8, "minfont": 13, "n": 41, "h": 1850}
+METRIC guide {"over": 0, "small": 12, "minfont": 13, "n": 82, "h": 3028}
+METRIC saved {"over": 0, "small": 12, "minfont": 14, "n": 27, "h": 925}
+METRIC board {"over": 0, "small": 11, "minfont": 14, "n": 96, "h": 2882}
+errors light []
+METRIC home_dark {"over": 0, "small": 19, "minfont": 14, "n": 41, "h": 1678}
+METRIC results_dark {"over": 0, "small": 120, "minfont": 14, "n": 569, "h": 19131}
+METRIC detail_dark {"over": 0, "small": 8, "minfont": 13, "n": 41, "h": 1850}
+METRIC board_dark {"over": 0, "small": 11, "minfont": 14, "n": 96, "h": 2882}
+errors dark []
+login 200
+METRIC profile {"over": 0, "small": 87, "minfont": 14, "n": 130, "h": 3436}
+METRIC inbox {"over": 0, "small": 11, "minfont": 14, "n": 24, "h": 914}
+errors loggedin []
+METRIC w320_home {"over": 0, "small": 19, "minfont": 14, "n": 39, "h": 1932}
+METRIC w320_results {"over": 0, "small": 120, "minfont": 14, "n": 567, "h": 22503}
+METRIC w320_detail {"over": 0, "small": 8, "minfont": 13, "n": 39, "h": 2024}
+METRIC w320_board {"over": 0, "small": 11, "minfont": 14, "n": 94, "h": 3234}
+errors 320 []
+METRIC w375_home {"over": 0, "small": 19, "minfont": 14, "n": 39, "h": 1678}
+METRIC w375_results {"over": 0, "small": 120, "minfont": 14, "n": 567, "h": 19691}
+METRIC w375_detail {"over": 0, "small": 8, "minfont": 13, "n": 39, "h": 1875}
+METRIC w375_board {"over": 0, "small": 11, "minfont": 14, "n": 94, "h": 2882}
+errors 375 []
+METRIC w430_home {"over": 0, "small": 19, "minfont": 14, "n": 39, "h": 1590}
+METRIC w430_results {"over": 0, "small": 120, "minfont": 14, "n": 567, "h": 17907}
+METRIC w430_detail {"over": 0, "small": 8, "minfont": 13, "n": 39, "h": 1803}
+METRIC w430_board {"over": 0, "small": 11, "minfont": 14, "n": 94, "h": 2686}
+errors 430 []
+METRIC w1280_home {"over": 0, "small": 17, "minfont": 14, "n": 39, "h": 926}
+METRIC w1280_results {"over": 0, "small": 118, "minfont": 14, "n": 567, "h": 9088}
+METRIC w1280_detail {"over": 0, "small": 8, "minfont": 13, "n": 39, "h": 1653}
+METRIC w1280_board {"over": 0, "small": 8, "minfont": 14, "n": 94, "h": 1709}
+errors 1280 []

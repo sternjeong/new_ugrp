@@ -185,7 +185,7 @@ class Accounts:
             db.execute('DELETE FROM email_tokens WHERE user_id=?', (uid,))
             db.execute('DELETE FROM consents WHERE user_id=?', (uid,))
             db.execute('DELETE FROM blocks WHERE user_id=? OR blocked_id=?', (uid, uid))
-            for table in ('reviews', 'watches', 'qna_questions'):
+            for table in ('reviews', 'qna_questions'):
                 if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
                     if table == 'qna_questions':
                         db.execute('DELETE FROM qna_answers WHERE question_id IN (SELECT id FROM qna_questions WHERE user_id=?)', (uid,))

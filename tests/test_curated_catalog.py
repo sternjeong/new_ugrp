@@ -156,6 +156,11 @@ class CuratedCatalogTests(unittest.TestCase):
         self.assertEqual(result['labs'][0]['connection'], 'direct')
         self.assertEqual(course_base('유기화학II'), '유기화학')
         self.assertEqual(course_base('일반물리(H): 역학과 파동'), '일반물리')
+        # a special-topic class is named by what follows its label, not by the label
+        self.assertEqual([course_base(t) for t in ('특강: 인지신경과학', '특론: 고급 컴퓨터비전:대칭군과 등변학습', 'AT(미생물-숙주 상호작용 II)',
+                                                   '응용수학특강III: 수리생물학', '전자전기공학특론G(레이더 이미징)', '연세OC특강:딥러닝 개론 및 응용')],
+                         ['인지신경과학', '고급컴퓨터비전', '미생물-숙주상호작용', '수리생물학', '레이더이미징', '딥러닝개론및응용'])
+        self.assertEqual([course_base(t) for t in ('학과입문(컴공)', '의공학:생명과 공학의 만남', '특강')], ['학과입문', '의공학', '특강'])
 
     def test_classes_beside_other_interests_do_not_lead_and_generic_words_name_no_class(self):
         from curri.curated_query_engine import classify_curated_query

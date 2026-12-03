@@ -16,9 +16,9 @@ def mask(email):
 
 
 class AdminAPI:
-    def __init__(self, store, catalog, accounts, events, mailer, llm, guide, watch, broker=None, token=None, backup_dir=None):
+    def __init__(self, store, catalog, accounts, events, mailer, llm, guide, broker=None, token=None, backup_dir=None):
         self.store, self.catalog, self.accounts, self.events = store, catalog, accounts, events
-        self.mailer, self.llm, self.guide, self.watch, self.broker = mailer, llm, guide, watch, broker
+        self.mailer, self.llm, self.guide, self.broker = mailer, llm, guide, broker
         self.token = token
         self.backup_dir = Path(backup_dir) if backup_dir else None
         with store.db() as db:
@@ -58,12 +58,9 @@ class AdminAPI:
                    'threads': db.execute('SELECT COUNT(*) FROM threads WHERE dummy=0').fetchone()[0],
                    'meetings': db.execute("SELECT COUNT(*) FROM meetings WHERE status='confirmed'").fetchone()[0],
                    'questions': db.execute('SELECT COUNT(*) FROM qna_questions').fetchone()[0],
-                   'watches': db.execute('SELECT COUNT(*) FROM watches').fetchone()[0],
                    'feedback_new': db.execute("SELECT COUNT(*) FROM feedback WHERE status='new' AND comment!=''").fetchone()[0]}
-            last = db.execute("SELECT value FROM meta WHERE key='watch_last_run'").fetchone()
         backups = sorted(self.backup_dir.glob('curri-*.sqlite')) if self.backup_dir and self.backup_dir.is_dir() else []
         out.update({'mail_enabled': self.mailer.enabled, 'llm': self.llm.stats(), 'embedding_online': bool(self.broker and self.broker.available()),
-                    'watch_last_run': float(last['value']) if last else None,
                     'last_backup': {'name': backups[-1].name, 'time': backups[-1].stat().st_mtime} if backups else None,
                     'experiments': self.events.experiments(), 'metrics': self.events.metrics(int(query.get('days', 14)))})
         return out
@@ -178,10 +175,6 @@ class AdminAPI:
                 queued += job['status'] == 'queued'
         return {'queued': queued}
 
-    def run_watch(self, body):
-        threading.Thread(target=self.watch.run, daemon=True).start()
-        return {'started': True}
-
     def warm_phrases(self, body):
         """Ask the embedding worker for common phrases so their similarities are cached for cold starts."""
         phrases = body.get('phrases')
@@ -246,10 +239,69 @@ class AdminAPI:
             variants = [v for v in variants.split(',')]
         return self.feedback.add_expansion(body.get('term'), variants or [])
 
-    READS = {'errors': errors_view, 'feedback': feedback_view, 'feedback/eval': feedback_eval, 'feedback/export': feedback_export, 'overview': overview, 'users': users, 'graduates': graduates, 'reports': reports, 'outbox': outbox, 'audit': audit_log}
+    # ---- per-session usage log (pseudonymous: keyed hash of the session, never the token) ----
+    def journeys(self, query):
+        days = min(max(int(query.get('days', 7)), 1), 90)
+        with self.store.db() as db:
+            rows = db.execute('SELECT ts, session, member, name, props FROM events WHERE ts>=? ORDER BY ts', (time.time() - days * 86400,)).fetchall()
+            fb = {r['session']: r['n'] for r in db.execute('SELECT session, COUNT(*) n FROM feedback WHERE ts>=? GROUP BY session', (time.time() - days * 86400,))}
+        out = {}
+        for r in rows:
+            x = out.setdefault(r['session'], {'id': r['session'][:10], 'first': r['ts'], 'last': r['ts'], 'events': 0, 'active_s': 0, 'taps': 0,
+                                              'searches': 0, 'labs': set(), 'saved': 0, 'member': False, 'standalone': False, 'screens': {}})
+            x['last'], x['events'], x['member'] = r['ts'], x['events'] + 1, x['member'] or bool(r['member'])
+            props = json.loads(r['props'])
+            if r['name'] == 'dwell':
+                sec = min(int(props.get('sec', 0) or 0), 3600)
+                x['active_s'] += sec
+                scr = str(props.get('screen', '')).split(':')[0]
+                x['screens'][scr] = x['screens'].get(scr, 0) + sec
+            elif r['name'] == 'tap':
+                x['taps'] += 1
+            elif r['name'] == 'search':
+                x['searches'] += 1
+            elif r['name'] == 'explore' and props.get('lab'):
+                x['labs'].add(props['lab'])
+            elif r['name'] == 'save':
+                x['saved'] += 1
+            elif r['name'] == 'visit':
+                x['standalone'] = x['standalone'] or bool(props.get('standalone'))
+        sessions = sorted(out.items(), key=lambda kv: -kv[1]['last'])[:200]
+        return {'days': days, 'sessions': [{**{k: v for k, v in x.items() if k not in ('labs', 'screens')}, 'labs': len(x['labs']),
+                                             'feedback': fb.get(full, 0), 'top_screen': max(x['screens'], key=x['screens'].get) if x['screens'] else ''}
+                                            for full, x in sessions]}
+
+    def journey(self, query):
+        sid = ''.join(c for c in str(query.get('s', '')) if c in '0123456789abcdef')[:16]
+        if len(sid) < 6:
+            raise ValueError('세션 ID를 확인해 주세요.')
+        with self.store.db() as db:
+            rows = db.execute('SELECT ts, name, props FROM events WHERE session LIKE ? ORDER BY ts LIMIT 2000', (sid + '%',)).fetchall()
+            fbs = db.execute('SELECT ts, kind, lab_id, rank, rating, helpful, reasons, comment FROM feedback WHERE session LIKE ? ORDER BY ts', (sid + '%',)).fetchall()
+        events = []
+        for r in rows:
+            props = json.loads(r['props'])
+            if props.get('lab'):
+                props['lab_name'] = self._lab(props['lab'])
+            events.append({'ts': r['ts'], 'name': r['name'], 'props': props})
+        screens = {}
+        for e in events:
+            if e['name'] == 'dwell':
+                screens[e['props'].get('screen', '')] = screens.get(e['props'].get('screen', ''), 0) + int(e['props'].get('sec', 0) or 0)
+        answers = self.survey.person(sid)
+        feedback = [{**dict(f), 'reasons': json.loads(f['reasons']), 'lab': self._lab(f['lab_id']) if f['lab_id'] else ''} for f in fbs]
+        return {'id': sid, 'events': events, 'screens': [{'screen': k, 'sec': v} for k, v in sorted(screens.items(), key=lambda kv: -kv[1])], 'feedback': feedback, 'survey': answers}
+
+    def survey_view(self, query):
+        return self.survey.results(int(query.get('days', 0) or 0))
+
+    def survey_export(self, query):
+        return self.survey.export()
+
+    READS = {'survey': survey_view, 'survey/export': survey_export, 'journeys': journeys, 'journey': journey, 'errors': errors_view, 'feedback': feedback_view, 'feedback/eval': feedback_eval, 'feedback/export': feedback_export, 'overview': overview, 'users': users, 'graduates': graduates, 'reports': reports, 'outbox': outbox, 'audit': audit_log}
     WRITES = {'graduates/decide': decide_graduate, 'reports/resolve': resolve_report, 'users/suspend': suspend_user,
               'mail/retry': retry_mail, 'experiments': set_experiments, 'summaries/prefill': prefill_summaries,
-              'watch/run': run_watch, 'phrases/warm': warm_phrases, 'feedback/status': feedback_status,
+              'phrases/warm': warm_phrases, 'feedback/status': feedback_status,
               'expansions/add': add_expansion}
 
     def handle(self, method, name, data, admin):
@@ -257,6 +309,6 @@ class AdminAPI:
         if name not in table:
             raise KeyError(name)
         result = table[name](self, data)
-        if method != 'GET' or name in ('users', 'graduates', 'reports', 'outbox'):
+        if method != 'GET' or name in ('users', 'graduates', 'reports', 'outbox', 'journey', 'survey/export'):
             self.audit(admin, f'{method} {name}', {k: v for k, v in data.items() if k not in ('phrases',)})
         return result

@@ -1,5 +1,7 @@
 # 정리 거울(Intent Mirror) 명세
 
+> **2026-12-02에 제거된 기능의 기록이다.** 확인 단계('이렇게 이해했어요')가 이 기능을 대신하고, 화면·서버 코드(`build_mirror`, `POST /api/mirror/confirm`, `confirmed_slots`)는 지웠다. 지금의 확인 단계는 [SERVICE_CODEBASE_ANALYSIS.md](../analysis/SERVICE_CODEBASE_ANALYSIS.md)의 2026-12-02 항목에 있다.
+
 - 기준일: 2026-11-07
 - 상태: **1단계(정리 표시)와 2단계(수정·확정) 구현**. 3단계 이후는 제안이며 승인 전에는 만들지 않는다.
 - 구현: `curri/intent_mirror.py`(`build_mirror`, `clean_slots`), `POST /api/search` 응답의 `mirror`, `POST /api/mirror/confirm`, `Store.confirm_slots`, `curri/static/app.js`의 `mirrorHTML`·`mirrorAction`, `tests/test_intent_mirror.py`, `tests/test_http.py`

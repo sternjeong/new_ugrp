@@ -1,4 +1,4 @@
-"""Wires the account, mail, events, LLM, watch, Q&A and admin pieces together from `.local/` config files.
+"""Wires the account, mail, events, LLM, Q&A and admin pieces together from `.local/` config files.
 
 Every file is optional: without mail.json mail is held in the outbox, without llm_worker_token the AI guide is off,
 without admin_token the admin API answers 404.
@@ -11,14 +11,14 @@ from . import errors
 from .accounts import Accounts
 from .admin_api import AdminAPI
 from .events import Events
+from .survey import Survey
 from .feedback import Feedback
 from .llm_jobs import LLMJobs
 from .mailer import Mailer
 from .notifier import Notifier
 from .privacy import load_slots
 from .qna import LabQnA
-from .research_guide import LabPapers, ResearchGuide
-from .watch import LabWatch
+from .research_guide import Chunks, LabPapers, ResearchGuide, WikiTerms
 
 
 def _secret(path):
@@ -51,18 +51,27 @@ class Platform:
         self.feedback = Feedback(store, catalog, self.secret, cfg('expansions.json'))
         self.llm = LLMJobs(store, _read(cfg('llm_worker_token')))
         papers = LabPapers(Path(data_dir) / 'papers.jsonl') if data_dir else LabPapers(Path('/nonexistent'))
-        self.guide = ResearchGuide(catalog, papers)
+        self.guide = ResearchGuide(catalog, papers, Chunks(Path(data_dir) / 'search_chunks.jsonl' if data_dir else None))
         self.llm.register('guide', self.guide.validate)
+        self.guide.terms = WikiTerms(store)
         self.llm.register('summary', self.guide.validate_summary)
-        self.watch = LabWatch(store, catalog, papers, self.mailer, site.get('openalex_mailto'))
+        self.llm.register('wiki', self.guide.validate_wiki)
+        self.llm.register('wiki_pre', self.guide.validate_wiki)
+        self.llm.register('evidence', self.guide.validate_evidence)
+        self.llm.register('oneliner', self.guide.validate_oneliner)
         self.qna = LabQnA(store, catalog)
         self.notifier = Notifier(store, self.mailer)
-        self.admin = AdminAPI(store, catalog, self.accounts, self.events, self.mailer, self.llm, self.guide, self.watch,
+        with store.db() as db:  # the new-paper alert feature was removed: drop its tables and bookkeeping
+            db.execute('DROP TABLE IF EXISTS watches')
+            db.execute('DROP TABLE IF EXISTS watch_papers')
+            db.execute("DELETE FROM meta WHERE key='watch_last_run'")
+        self.admin = AdminAPI(store, catalog, self.accounts, self.events, self.mailer, self.llm, self.guide,
                               broker, _read(cfg('admin_token')), site.get('backup_dir') or (local / 'backups' if local else None))
+        self.survey = Survey(store, catalog, self.secret)
         self.admin.feedback = self.feedback
+        self.admin.survey = self.survey
 
     def start(self):
-        """Background threads: mail sender, notifier and the weekly lab watch."""
+        """Background threads: mail sender and notifier."""
         self.mailer.start()
         self.notifier.start()
-        self.watch.start()

@@ -59,11 +59,27 @@ SIMILAR_RATIO = 0.95  # relative to the best stored similarity for this course
 DEPARTMENT_BONUS = 0.08
 
 
+# A special-topic class carries a label in front of its real name: '특강: 인지신경과학', '특론: 대형 언어 모델',
+# 'AT(면역학의 …V)', '연세OC특강:딥러닝 개론 및 응용', '전자전기공학특론G(레이더 이미징)', '현대생물학동향(…)'.
+SPECIAL_TOPIC = re.compile(r'(?:.*(?:특강|특론)(?:[A-Z]|I{1,3})*|AT|ST|현대생물학동향)')
+
+
+def course_core(title):
+    """The part of a class title that names it: the text before a subtitle ('일반물리(H): 역학과 파동' → 일반물리),
+    or for a special-topic class what follows the label ('특강: 인지신경과학' → 인지신경과학; before this the 200
+    special-topic classes all read as '특강' or '특론' and none could be found by its name)."""
+    head, mark, rest = re.match(r'([^:：(（]*)([:：(（]?)(.*)', title, re.S).groups()
+    if mark and SPECIAL_TOPIC.fullmatch(re.sub(r'\s+', '', head)):
+        rest = (rest.strip().rstrip(')）') if mark in '(（' else rest).strip()
+        if rest:
+            head = re.split(r'[:：(（]', rest)[0]
+    return head.strip()
+
+
 def course_base(title):
-    """'유기화학I' → 유기화학, '일반물리: 역학과 파동' → 일반물리, '일반물리(H): …' → 일반물리."""
-    base = re.split(r'[:(（]', title)[0]
-    base = re.sub(r'\s+', '', base)
-    return re.sub(r'(?:I{1,3}|IV|Ⅰ|Ⅱ|Ⅲ|\d+)$', '', base)
+    """'유기화학I' → 유기화학, '일반물리: 역학과 파동' → 일반물리, '일반물리(H): …' → 일반물리, '특강: 인지신경과학' → 인지신경과학."""
+    base = re.sub(r'\s+', '', course_core(title))
+    return re.sub(r'(?:I{1,3}|IV|Ⅰ|Ⅱ|Ⅲ|\d+)$', '', base) or base
 
 
 def search_terms(text):
@@ -421,7 +437,7 @@ class CuratedCatalog:
             card.update(matched_topics=[t['concept'] for t in topics[:3]],
                         evidence=[self._evidence(t, [v for vs in terms.values() for v in vs]) for t in topics[:3]],
                         score=round(sum(weight[term] * (1 + math.log(len(ts))) for term, ts in by_term.items()), 3),
-                        strong=any(term in EXPANSIONS for term in by_term), connection='direct', reason='연구실 자료에서 입력한 표현과 일치하는 내용을 찾았습니다.')
+                        strong=any(term in EXPANSIONS for term in by_term), connection='direct', reason='연구실 자료에서 입력한 표현과 일치하는 내용을 찾았어요.')
             found.append(card)
         return sorted(found, key=lambda c: (-c['score'], c['professors'][0]))[:20]
 
@@ -489,7 +505,11 @@ class CuratedCatalog:
         if lid in self._details:
             return self._details[lid]
         p = self.profiles[lid]
-        ranked = sorted(self.course_similarity.get(lid, {}).items(), key=lambda kv: -kv[1])[:20]
+        sims = self.course_similarity.get(lid)
+        if sims is None:  # a lab added after the similarity file was built: fall back to the courses its professor teaches
+            sims = {code: TEACHER_BASE for code, c in self.course_map.items()
+                    if any(x.get('lab_id') == lid and x.get('basis') != 'not_in_lab_data' for x in c.get('professors') or [])}
+        ranked = sorted(sims.items(), key=lambda kv: -kv[1])[:20]
         courses, by_title = [], {}
         for code, similarity in ranked:
             c = self.course_map.get(code)

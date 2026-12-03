@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>3분커리 인스타그램 9칸 포스터</title>
+<!-- 3240×4320px 포스터. 한 칸은 1080×1440px(3:4)이고, render.cjs가 전체와 9칸을 PNG로 저장한다.
+     글꼴과 로고, 칸 아래의 3 표시는 render.cjs가 넣는다. 색은 오렌지·검정·흰색만 쓴다. -->
+<style>
+/*FONTS*/
+:root { --orange: #f6a700; --ink: #1f1e1c; --white: #ffffff; --soft: #d9d8d5; --mute: #6b6863; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 3240px; height: 4320px; background: var(--ink); }
+body { font-family: Pretendard, sans-serif; word-break: keep-all; font-synthesis: none; }
+.poster { display: grid; grid-template-columns: repeat(3, 1080px); grid-template-rows: repeat(3, 1440px); }
+.tile { position: relative; width: 1080px; height: 1440px; padding: 104px 96px; display: flex; flex-direction: column; overflow: hidden; }
+.black { background: var(--ink); color: var(--white); }
+.white { background: var(--white); color: var(--ink); }
+.orange { background: var(--orange); color: var(--ink); }
+
+/* 칸 위쪽의 작은 이름표와 아래쪽의 3 표시 */
+.tag { font-size: 38px; font-weight: 700; letter-spacing: .04em; display: flex; align-items: center; gap: 18px; }
+.tag::before { content: ""; width: 56px; height: 10px; background: currentColor; }
+.white .tag::before { background: var(--orange); }
+.black .tag { color: var(--soft); }
+.black .tag::before { background: var(--orange); }
+.sign { position: absolute; right: 96px; bottom: 104px; width: 62px; height: 86px; }
+.sign path { fill: var(--orange); }
+.orange .sign path { fill: var(--ink); }
+
+.big { font-family: "Black Han Sans", sans-serif; font-weight: 400; line-height: 1.16; letter-spacing: -.01em; }
+.body { font-size: 54px; line-height: 1.5; font-weight: 600; }
+.white .body { color: #4f4d49; }
+.black .body { color: var(--soft); }
+.fill { flex: 1; }
+
+/* 1: 로고 */
+.t1 { align-items: center; justify-content: center; gap: 72px; }
+.t1 svg { width: 620px; height: auto; }
+.t1 p { font-size: 46px; font-weight: 600; letter-spacing: .1em; color: var(--soft); }
+
+/* 2·3: 머리 문구 */
+.t2 .big, .t3 .big { font-size: 196px; }
+.t2 .big span { background: linear-gradient(transparent 62%, var(--orange) 62%, var(--orange) 92%, transparent 92%); }
+.input { border: 6px solid var(--ink); border-radius: 20px; padding: 40px 44px; font-size: 50px; font-weight: 600; display: flex; align-items: center; gap: 10px; max-width: 760px; }
+.input i { display: block; width: 6px; height: 62px; background: var(--orange); }
+.t3 .arrow { font-size: 150px; font-weight: 700; line-height: 1; }
+
+/* 4·5·6: 3단계 */
+.step .num { width: 236px; height: 236px; background: var(--orange); color: var(--ink); font-family: "Black Han Sans", sans-serif; font-size: 190px; line-height: 236px; text-align: center; margin: 150px 0 76px; }
+.step .big { font-size: 128px; margin-bottom: 48px; }
+
+/* 7: 숫자 */
+.t7 .row { margin-bottom: 44px; }
+.t7 .n { display: block; font-family: "Black Han Sans", sans-serif; font-size: 290px; line-height: 1; letter-spacing: -.02em; }
+.t7 .u { display: block; font-size: 60px; font-weight: 700; margin-top: 6px; }
+.t7 .note { font-size: 40px; font-weight: 600; line-height: 1.5; max-width: 720px; }
+
+/* 8: 근거 */
+.t8 .big { font-size: 128px; margin: 130px 0 76px; }
+.quote { border-left: 16px solid var(--orange); background: #f6f6f5; padding: 36px 40px; font-size: 46px; font-weight: 600; line-height: 1.5; margin-bottom: 28px; max-width: 800px; }
+.quote b { display: block; font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 8px; }
+
+/* 9: 시작 */
+.t9 .big { font-size: 122px; margin: 130px 0 56px; }
+.t9 .big span { color: var(--orange); }
+.t9 .fine { font-size: 33px; line-height: 1.6; color: #a9a7a2; max-width: 760px; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <section class="tile black t1" data-tile="1">
+    <!--LOGO-->
+    <p>POSTECH 연구실 탐색</p>
+  </section>
+
+  <section class="tile white t2" data-tile="2">
+    <div class="tag">3분커리 소개</div>
+    <div class="fill"></div>
+    <h1 class="big">관심 분야<br><span>한 줄</span>이면</h1>
+    <div class="fill"></div>
+    <div class="input">생명과학과 AI가 만나는 연구<i></i></div>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile orange t3" data-tile="3">
+    <div class="tag">3분커리 소개</div>
+    <div class="fill"></div>
+    <h1 class="big">나와 맞는<br>연구실이<br>보여요</h1>
+    <div class="fill"></div>
+    <div class="arrow">↓</div>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile white step" data-tile="4">
+    <div class="tag">이렇게 써요 · 1단계</div>
+    <div class="num">1</div>
+    <h2 class="big">연구실<br>고르기</h2>
+    <p class="body">내 관심과 겹치는 연구실을<br>근거 문장과 함께 보여 줘요.</p>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile black step" data-tile="5">
+    <div class="tag">이렇게 써요 · 2단계</div>
+    <div class="num">2</div>
+    <h2 class="big">수강한 과목<br>표시</h2>
+    <p class="body">그 연구실과 이어지는 과목 중<br>수강한 것을 골라요.</p>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile white step" data-tile="6">
+    <div class="tag">이렇게 써요 · 3단계</div>
+    <div class="num">3</div>
+    <h2 class="big">연구<br>가이드</h2>
+    <p class="body">관심사와 수강한 과목 정보를 기반으로<br>연구 주제와 학습 전략을 제안해 줘요.</p>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile orange t7" data-tile="7">
+    <div class="tag">현재 자료 범위</div>
+    <div class="fill"></div>
+    <div class="row"><span class="n">307</span><span class="u">곳의 연구실</span></div>
+    <div class="row"><span class="n">1,151</span><span class="u">개의 과목</span></div>
+    <div class="fill"></div>
+    <p class="note">모든 연구실과 과목이<br>들어 있지는 않아요.</p>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile white t8" data-tile="8">
+    <div class="tag">믿고 볼 수 있게</div>
+    <h2 class="big">추천에는 항상<br>근거가 붙어요</h2>
+    <div class="quote"><b>연구실 소개와 논문에서</b>내 관심과 겹치는 원문 문장을<br>그대로 보여 줘요.</div>
+    <div class="quote"><b>최근 논문 쉽게 읽기 (AI 요약)</b>어려운 논문을 쉬운 말과<br>핵심 용어 3개로 풀어 줘요.</div>
+    <!--SIGN-->
+  </section>
+
+  <section class="tile black t9" data-tile="9">
+    <div class="tag">지금 써 보기</div>
+    <h2 class="big">프로필 링크에서<br><span>바로 시작</span></h2>
+    <p class="body">첫 연구실은 로그인 없이<br>끝까지 볼 수 있어요.</p>
+    <div class="fill"></div>
+    <p class="fine">POSTECH 학부생 연구프로그램(UGRP)을 진행하는 오뚜기부대 팀이 만든 시제품이며, 학교 공식 서비스는 아니에요.</p>
+    <!--SIGN-->
+  </section>
+
+</div>
+</body>
+</html>
