@@ -41,6 +41,8 @@ cp /opt/curri/app/tools/embed_worker/worker.py .
 cp /opt/curri/app/data/sunwoo/{app_profiles.jsonl,search_chunks.jsonl,search_vectors.npy,intent_exemplars.json} .
 # 파인튜닝 리랭커 (현재 배포본 R8 2차): Kaggle 출력의 reranker_ft/ 폴더
 kaggle kernels output woochuljeong/ugrp-rd-203-rd -p /tmp/rd && cp -r /tmp/rd/reranker_ft ./reranker_ft
+# R13 조정 인코더(1차 점수에 섞음): bge_m3_r13/ 과 tuned_vectors.npy 를 r13/ 에. 조각 수가 search_chunks.jsonl과 다르면 워커가 스스로 끈다
+kaggle kernels output woochuljeong/ugrp-r13-28-r13 -p /tmp/r13 && mkdir -p r13 && cp -r /tmp/r13/bge_m3_r13 /tmp/r13/tuned_vectors.npy r13/
 echo "{\"base_url\": \"http://127.0.0.1:8200\", \"token\": \"$(cat /opt/curri/app/.local/worker_token)\", \"idle_exit_min\": 0, \"max_run_min\": 0}" > worker_config.json
 chmod 600 worker_config.json
 sudo systemctl enable --now curri-embed

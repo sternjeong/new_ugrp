@@ -75,6 +75,18 @@ class QueryAnalyzerTests(unittest.TestCase):
         self.assertIn('labs', self.analyzer.analyze({'op': 'lab_scores', 'phrases': ['로봇'], 'raw': '강화학습 로봇 제어를 연구', 'gate': 0.05}))
         self.assertEqual(analyzer.analyze({'op': 'rerank', 'query': 'q', 'documents': ['x', 'y']}), {'scores': [0.25, 0.25]})
 
+    def test_tuned_encoder_mixes_scores_but_keeps_base_chunks(self):
+        chunks = [{'id': 'a1', 'owner': 'a', 'text': '강화학습 로봇 제어'}, {'id': 'a2', 'owner': 'a', 'text': '로봇 팔'},
+                  {'id': 'b1', 'owner': 'b', 'text': '반도체 소자 공정'}, {'id': 'c1', 'owner': 'c', 'text': '단백질 구조'}]
+        V = hashed([c['text'] for c in chunks])
+        args = (hashed, lambda text: '', lambda q, docs: [0.0] * len(docs), chunks, V, {'search': ['로봇'], 'off_topic': ['치킨']})
+        base = self.module.QueryAnalyzer(*args).lab_scores(['로봇 제어'])['로봇 제어']
+        # a tuned encoder that finds lab c closest: c rises, the chunk ids stay the base encoder's
+        favour_c = np.tile(hashed(['단백질 구조'])[0], (len(chunks), 1)) * np.array([[0.0], [0.0], [0.0], [1.0]])
+        mixed = self.module.QueryAnalyzer(*args, tuned=(lambda texts: hashed(['단백질 구조'] * len(texts)), favour_c)).lab_scores(['로봇 제어'])['로봇 제어']
+        self.assertGreater(mixed['c'][0], base['c'][0])
+        self.assertEqual(mixed['a'][1], base['a'][1])
+
     def test_reranker_reads_the_lab_summary_first(self):
         chunks = [{'owner': 'a', 'text': '강화학습 로봇 제어'}, {'owner': 'a', 'text': '로봇 팔'}, {'owner': 'a', 'kind': 'summary', 'text': '요약: 로봇을 학습으로 움직인다'},
                   {'owner': 'b', 'text': '반도체 소자 공정'}]

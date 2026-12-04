@@ -8,6 +8,8 @@ User=curri
 WorkingDirectory=/opt/curri/embed
 # 리랭커 가중치: Kaggle 출력 woochuljeong/ugrp-rd-203-rd 의 reranker_ft/ 를 여기에 내려받는다 (README 3단계)
 Environment=CURRI_RERANKER_DIR=/opt/curri/embed/reranker_ft
+# R13 조정 인코더(1차 점수 혼합): Kaggle 출력 woochuljeong/ugrp-r13-28-r13 의 bge_m3_r13/ 와 tuned_vectors.npy 를 여기에 내려받는다 (README 3단계). 없으면 원본 bge-m3만 쓴다
+Environment=CURRI_TUNED_ENCODER_DIR=/opt/curri/embed/r13
 Environment=HF_HOME=/opt/curri/hf
 ExecStart=/opt/curri/venv/bin/python worker.py worker_config.json app_profiles.jsonl
 Restart=always

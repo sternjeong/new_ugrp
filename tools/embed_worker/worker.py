@@ -31,6 +31,11 @@ CHUNK_LABS = 80  # labs per phrase whose closest chunks the search engine op ret
 RERANK_CHARS = 1600
 RERANK_SUMMARY = True   # the reranker reads the lab summary (R2) first when the chunks include one
 SEARCH_FILES = ('search_chunks.jsonl', 'search_vectors.npy', 'intent_exemplars.json')
+# R13 hybrid (docs/plans/2026-11-28-engine-rnd.md §5): when the bge-m3 tuned on graded queries is mounted, a lab's
+# first-pass score per phrase is (1-w)*base + w*(tuned mapped onto the base scale); the chunks the reranker reads stay
+# the base encoder's. Tuned alone lowered nDCG@10 (the reranker was trained on base-chosen chunks); the hybrid at 0.5
+# raised it +0.0096 [+0.0041, +0.0152] on test (406 queries).
+HYBRID_WEIGHT = 0.5
 
 
 def load_jsonl(path):
@@ -73,8 +78,9 @@ class QueryAnalyzer:
 
     encode(texts) → 정규화된 벡터 행렬, translate(text) → 영어 문장, rerank(query, documents) → 문서별 점수.
     """
-    def __init__(self, encode, translate, rerank, chunks, vectors, exemplars):
+    def __init__(self, encode, translate, rerank, chunks, vectors, exemplars, tuned=None):
         self.encode, self.translate, self.rerank = encode, translate, rerank
+        self.tuned = tuned  # (encode, vectors) of the R13 encoder, rows aligned with chunks, or None
         self.texts, self.V = [c['text'] for c in chunks], vectors
         self.ids = [c.get('id') for c in chunks]
         where, self.summary = defaultdict(list), {}
@@ -116,6 +122,9 @@ class QueryAnalyzer:
         {phrase: {lab: [score, [[chunk id, chunk score], ...]]}}"""
         vectors = np.asarray(self.encode(phrases), dtype=np.float32)
         S = self.V @ vectors.T
+        if self.tuned:
+            encode, V = self.tuned
+            T = V @ np.asarray(encode(phrases), dtype=np.float32).T
         out = {}
         for j, phrase in enumerate(phrases):
             scored = {}
@@ -123,6 +132,13 @@ class QueryAnalyzer:
                 col = S[ids, j]
                 top = np.argsort(col)[::-1][:len(CHUNK_WEIGHTS)]
                 scored[owner] = (float((CHUNK_WEIGHTS[:len(top)] * col[top]).sum()), ids, col, top)
+            if self.tuned:
+                owners = list(scored)
+                base = np.array([scored[o][0] for o in owners])
+                closest = [np.sort(T[self.where[o], j])[::-1][:len(CHUNK_WEIGHTS)] for o in owners]
+                tuned = np.array([float((CHUNK_WEIGHTS[:len(c)] * c).sum()) for c in closest])
+                mixed = (1 - HYBRID_WEIGHT) * base + HYBRID_WEIGHT * (base.mean() + base.std() * (tuned - tuned.mean()) / (tuned.std() + 1e-9))
+                scored = {o: (float(m),) + scored[o][1:] for o, m in zip(owners, mixed)}
             # Chunk ids only for the best CHUNK_LABS labs (cards and the reranker never go further): keeps the answer small
             near = set(sorted(scored, key=lambda o: -scored[o][0])[:CHUNK_LABS])
             out[phrase] = {owner: [round(score, 5), [[self.ids[int(ids[k])], round(float(col[k]), 5)] for k in top] if owner in near else []]
@@ -275,6 +291,27 @@ def reranker_path(choice='tuned'):
     return os.path.dirname(tuned[0]) if choice != 'base' and tuned else 'BAAI/bge-reranker-v2-m3'
 
 
+def load_tuned(chunks):
+    """R13: the tuned bge-m3 and its chunk vectors (a Kaggle kernel source with bge_m3_r13/ and tuned_vectors.npy, or
+    CURRI_TUNED_ENCODER_DIR holding both). None when absent or when the vectors do not match search_chunks.jsonl."""
+    local = os.environ.get('CURRI_TUNED_ENCODER_DIR')
+    found = [os.path.join(local, 'bge_m3_r13')] if local else [os.path.dirname(p) for p in sorted(glob.glob('/kaggle/input/**/bge_m3_r13/modules.json', recursive=True))]
+    if not found or not os.path.exists(os.path.join(found[0], 'modules.json')):
+        return None
+    vectors_path = os.path.join(os.path.dirname(found[0]), 'tuned_vectors.npy')
+    if not os.path.exists(vectors_path):
+        return None
+    vectors = np.load(vectors_path).astype(np.float32)
+    if len(vectors) != len(chunks):
+        print(f'조정 인코더 꺼짐: 벡터 {len(vectors)}개, 조각 {len(chunks)}개', flush=True)
+        return None
+    from sentence_transformers import SentenceTransformer
+    model = SentenceTransformer(found[0], device='cuda')
+    model.half()
+    print('조정 인코더:', found[0], flush=True)
+    return (lambda texts: model.encode(list(texts), batch_size=32, normalize_embeddings=True, show_progress_bar=False)), vectors
+
+
 def load_analyzer(encode, device, reranker='tuned'):
     """번역기와 리랭커는 GPU에서만 쓸 만한 속도가 나온다. 자료가 없거나 CPU면 None(구절 유사도만 계산)."""
     if device != 'cuda' or not all(os.path.exists(name) for name in SEARCH_FILES):
@@ -297,8 +334,9 @@ def load_analyzer(encode, device, reranker='tuned'):
     cross = CrossEncoder(path, max_length=512, device='cuda')
     cross.model.half()
     rerank = lambda query, documents: cross.predict([(query, d) for d in documents], batch_size=48, show_progress_bar=False)
-    return QueryAnalyzer(encode, translate, rerank, load_jsonl(SEARCH_FILES[0]), np.load(SEARCH_FILES[1]).astype(np.float32),
-                         json.load(open(SEARCH_FILES[2], encoding='utf-8')))
+    chunks = load_jsonl(SEARCH_FILES[0])
+    return QueryAnalyzer(encode, translate, rerank, chunks, np.load(SEARCH_FILES[1]).astype(np.float32),
+                         json.load(open(SEARCH_FILES[2], encoding='utf-8')), tuned=load_tuned(chunks))
 
 
 def main(config_path='worker_config.json', profiles_path='app_profiles.jsonl'):
