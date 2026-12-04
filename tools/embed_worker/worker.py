@@ -268,6 +268,9 @@ def load_encoder():
 def reranker_path(choice='tuned'):
     """R8: the reranker fine-tuned on graded student queries when its weights are mounted (a Kaggle kernel source with
     reranker_ft/), else the base model. choice='base' (worker_config 'reranker') keeps the base model."""
+    local = os.environ.get('CURRI_RERANKER_DIR')  # a machine of our own: the Kaggle output downloaded there (deploy/vast)
+    if choice != 'base' and local and os.path.exists(os.path.join(local, 'config.json')):
+        return local
     tuned = sorted(glob.glob('/kaggle/input/**/reranker_ft/config.json', recursive=True))
     return os.path.dirname(tuned[0]) if choice != 'base' and tuned else 'BAAI/bge-reranker-v2-m3'
 

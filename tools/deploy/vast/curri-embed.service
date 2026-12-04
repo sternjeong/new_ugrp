@@ -1,0 +1,17 @@
+[Unit]
+Description=3분커리 임베딩·리랭커 워커 (GPU, bge-m3 + 파인튜닝 리랭커)
+After=curri.service
+Requires=curri.service
+
+[Service]
+User=curri
+WorkingDirectory=/opt/curri/embed
+# 리랭커 가중치: Kaggle 출력 woochuljeong/ugrp-rd-203-rd 의 reranker_ft/ 를 여기에 내려받는다 (README 3단계)
+Environment=CURRI_RERANKER_DIR=/opt/curri/embed/reranker_ft
+Environment=HF_HOME=/opt/curri/hf
+ExecStart=/opt/curri/venv/bin/python worker.py worker_config.json app_profiles.jsonl
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

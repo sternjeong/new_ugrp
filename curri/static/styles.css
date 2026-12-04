@@ -1182,3 +1182,7 @@ main:has(.ui-results-head) { padding-inline: var(--s3); }
 .ui-orig .ui-quote { margin-top: var(--s2); }
 .ui-card .ui-chips { margin-bottom: var(--s1); }
 .ui-card .social { margin-top: var(--s2); }
+
+/* AI가 쓴 추천 근거 한 문장 (rag/reasons.py): 결과 카드의 규칙 문장 아래 */
+.ai-reason { margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s3); border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 14px; color: var(--text-2); border-radius: 0 8px 8px 0; }
+.ai-reason .micro { display: block; margin-bottom: 2px; }

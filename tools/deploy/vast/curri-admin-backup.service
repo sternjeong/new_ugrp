@@ -1,0 +1,8 @@
+[Unit]
+Description=3분커리 DB 백업 (이 기계 30일 + backup_remote 사본)
+
+[Service]
+Type=oneshot
+User=curri
+WorkingDirectory=/opt/curri/admin
+ExecStart=/usr/bin/python3 admin_server.py backup 30

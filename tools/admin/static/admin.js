@@ -65,6 +65,26 @@ function download(name, data) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
+// A line chart over any labels (hours, days): series = [{label, values, cls: 'line' | 'line2'}].
+function lines(labels, series) {
+  if (!labels.length) return '<p class="muted">아직 데이터가 없어요.</p>';
+  const max = Math.max(1, ...series.flatMap(s => s.values)), W = 600, H = 120, P = 18, n = Math.max(2, labels.length);
+  const x = i => P + i * (W - 2 * P) / (n - 1), y = v => H - P - v / max * (H - 2 * P);
+  const path = v => v.map((val, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(val).toFixed(1)}`).join('');
+  const area = `${path(series[0].values)}L${x(labels.length - 1)},${H - P}L${x(0)},${H - P}Z`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${h(series.map(s => s.label).join(', '))} 추이"><path class="area" d="${area}"/>${series.map(s => `<path class="${s.cls || 'line'}" d="${path(s.values)}"/>`).join('')}<text x="${P}" y="${H - 3}">${h(labels[0])}</text><text x="${W - P - 60}" y="${H - 3}">${h(labels[labels.length - 1])}</text><text x="${P}" y="11">최대 ${max}</text></svg>`;
+}
+const legend = items => `<span class="legend">${items.map(([label, g]) => `<span><i${g ? ' class="g"' : ''}></i>${h(label)}</span>`).join('')}</span>`;
+const ms = v => v == null ? '–' : v >= 1000 ? (v / 1000).toFixed(1) + '초' : Math.round(v) + 'ms';
+const bytes = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'GB' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'MB' : Math.round(v / 1e3) + 'KB';
+const won = usd => usd == null ? '–' : `$${usd < 0.01 ? usd.toFixed(4) : usd.toFixed(3)}`;
+function csv(name, header, rows) {
+  const esc = v => '"' + String(Array.isArray(v) ? v.join(' | ') : v ?? '').replace(/"/g, '""') + '"';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [header, ...rows].map(r => r.map(esc).join(',')).join('\n')], {type: 'text/csv'}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+const daysBar = (page, opts = [[1, '오늘'], [7, '7일'], [30, '30일'], [90, '90일']]) => `<div class="inline mb12">${opts.map(([n, l]) => `<button class="btn sm ${n === PAGES[page].days ? 'primary' : ''}" data-days="${n}" data-page="${page}">${l}</button>`).join('')}</div>`;
+const SCREEN_NAMES = {home: '홈', results: '검색 결과', detail: '연구실 상세', saved: '나의 탐색', profile: '내 정보', board: '게시판', inbox: '쪽지함', confirm: '입력 확인', searching: '검색 중'};
 const STEP_NAMES = {search: '검색', explore: '연구실 열람', guide_request: '가이드 요청', guide_ready: 'AI 가이드 완성', save: '후보 저장', contact: '쪽지', coffeechat: '커피챗'};
 
 // ---- pages ----
@@ -88,8 +108,8 @@ const PAGES = {
     const [e, host] = await Promise.all([api('errors'), call('/host')]);
     const s = e.system, mem = s.memory_mb, hm = host.memory_mb, last = host.backups[host.backups.length - 1];
     const memLow = mem.available < 150, diskLow = s.disk_gb.free < 3;
-    return `<div class="grid cards">${kpi(ago(s.service_uptime_s), '서비스 가동 시간')}${kpi(`${mem.available}MB`, `서비스 서버 여유 메모리 / ${mem.total}MB`, memLow ? 'alert' : '')}${kpi(`${s.disk_gb.free}GB`, '서비스 서버 남은 디스크', diskLow ? 'alert' : '')}${kpi(s.load ? s.load[0].toFixed(2) : '–', '부하 (1분)')}${kpi(`${s.db_mb}MB`, 'DB 크기')}${kpi(`${hm.available}MB`, '관리자 VM 여유 메모리')}${kpi(e.errors.length, '오류 (30일)', e.errors.length ? 'warn' : 'good')}</div>
-    <div class="card mt12"><h3>연결 상태</h3><div class="status-list"><div class="status-row"><span>${dot(e.llm_online)}AI 워커 (AI 가이드·논문 요약)</span><small>${e.llm_online ? '연결됨' : '꺼짐 — 개발 VM의 tmux 세션 curri-llm 확인'}</small></div><div class="status-row"><span>${dot(e.embedding_online)}의미 검색 워커 (Kaggle)</span><small>${e.embedding_online ? '연결됨' : '꺼짐 — 첫 검색 때 자동 시작'}</small></div><div class="status-row"><span>${dot(e.mail_enabled)}메일</span><small>${e.mail_enabled ? 'SMTP 설정됨' : '미설정'}</small></div><div class="status-row"><span>${dot(!!last)}관리자 VM 백업</span><small>${last ? `${h(last.name)} · ${when(last.time)}` : '없음'}</small></div></div></div>
+    return `<div class="grid cards">${kpi(ago(s.service_uptime_s), '서비스 가동 시간')}${kpi(`${mem.available}MB`, `서비스 서버 여유 메모리 / ${mem.total}MB`, memLow ? 'alert' : '')}${kpi(`${s.disk_gb.free}GB`, '서비스 서버 남은 디스크', diskLow ? 'alert' : '')}${kpi(s.load ? s.load[0].toFixed(2) : '–', '부하 (1분)')}${kpi(`${s.db_mb}MB`, 'DB 크기')}${kpi(`${hm.available}MB`, '관리자 서버 여유 메모리')}${(host.gpus || []).map(g => kpi(`${g.util ?? '–'}% · ${g.mem_used}/${g.mem_total}MB`, `${g.name} 사용률·메모리 ${g.temp != null ? g.temp + '°C' : ''}`, g.mem_total && g.mem_used / g.mem_total > 0.92 ? 'alert' : '')).join('')}${kpi(e.errors.length, '오류 (30일)', e.errors.length ? 'warn' : 'good')}</div>
+    <div class="card mt12"><h3>연결 상태</h3><div class="status-list"><div class="status-row"><span>${dot(e.llm_online)}AI 워커 (AI 가이드·논문 요약)</span><small>${e.llm_online ? '연결됨' : '꺼짐 — 개발 VM의 tmux 세션 curri-llm 확인'}</small></div><div class="status-row"><span>${dot(e.embedding_online)}의미 검색 워커 (Kaggle)</span><small>${e.embedding_online ? '연결됨' : '꺼짐 — 첫 검색 때 자동 시작'}</small></div><div class="status-row"><span>${dot(e.mail_enabled)}메일</span><small>${e.mail_enabled ? 'SMTP 설정됨' : '미설정'}</small></div><div class="status-row"><span>${dot(!!last)}관리자 서버 백업</span><small>${last ? `${h(last.name)} · ${when(last.time)}` : '없음'}</small></div><div class="status-row"><span>${dot(!!host.backup_remote)}기계 밖 백업 사본</span><small>${host.backup_remote ? h(host.backup_remote) : '미설정 — admin.json의 backup_remote'}</small></div></div></div>
     ${section('서비스 오류', '같은 코드 위치가 반복되면 코드를 확인해야 해요. 요청 내용·개인정보는 남기지 않아요.')}${table([['시각', x => when(x.ts)], ['위치', x => h(x.place)], ['종류', x => pill(x.kind, 'red')], ['코드', x => `<code>${h(x.detail)}</code>`]], e.errors, {filter: e.errors.length > 8, empty: '오류가 없어요 👍'})}
     <div class="grid two mt12"><div>${section('실패한 메일')}${table([['종류', x => h(x.kind)], ['오류', x => h(x.error)], ['시도', x => x.attempts, 'num'], ['시각', x => when(x.created)]], e.failed_mail)}</div><div>${section('실패한 AI 작업')}${table([['종류', x => h(x.kind)], ['오류', x => h(x.error)], ['시도', x => x.attempts, 'num'], ['시각', x => when(x.created)]], e.failed_jobs)}</div></div>
     ${section('관리자 VM 백업', '매일 05:00 서비스 DB 사본을 받아 30일 보관')}${table([['파일', b => h(b.name)], ['크기', b => b.mb + 'MB', 'num'], ['시각', b => when(b.time)]], host.backups.slice().reverse())}`;
@@ -146,6 +166,80 @@ const PAGES = {
     return `<div class="grid cards">${kpi(o.llm.online ? '연결됨' : '꺼짐', 'AI 워커', o.llm.online ? 'good' : 'alert')}${kpi(c.queued || 0, '대기')}${kpi(c.running || 0, '처리 중')}${kpi(c.done || 0, '완료')}${kpi(c.failed || 0, '실패', c.failed ? 'warn' : '')}</div>
     <div class="inline my14"><button class="btn" data-prefill>전체 연구실 쉬운 요약 미리 만들기</button></div>
     ${table([['ID', j => j.id, 'num'], ['종류', j => pill(j.kind === 'guide' ? 'AI 가이드' : '쉬운 요약')], ['상태', j => pill(j.status, {done: 'green', failed: 'red', running: 'amber'}[j.status] || '')], ['시도', j => j.attempts, 'num'], ['초', j => j.seconds ?? '', 'num'], ['오류', j => h(j.error)], ['요청', j => when(j.created)]], o.llm.recent, {filter: true})}`;
+  }},
+  traffic: {title: '트래픽·API', sub: '요청 수, 오류, 응답 시간, 방문 클라이언트 (IP는 키를 건 해시로만 세요)', auto: true, hours: 48, async render() {
+    const t = await api('traffic?hours=' + PAGES.traffic.hours), live = t.live;
+    const slow = live.routes.filter(r => r.p95 >= 2000 && !r.route.endsWith('/poll'));
+    const hourly = t.hourly;
+    return `<div class="inline mb12">${[[24, '24시간'], [48, '48시간'], [168, '7일'], [720, '30일']].map(([n, l]) => `<button class="btn sm ${n === PAGES.traffic.hours ? 'primary' : ''}" data-hours="${n}">${l}</button>`).join('')}</div>
+    ${t.error_rate > 0.01 || slow.length ? `<div class="card kpi warn mb12"><b class="title15">확인할 것</b><span>${[t.error_rate > 0.01 && `서버 오류 비율 ${pct(t.errors, t.total)}`, slow.length && `최근 15분 느린 API: ${slow.map(r => `${r.route} (p95 ${ms(r.p95)})`).join(', ')}`].filter(Boolean).map(h).join(' · ')}</span></div>` : ''}
+    <div class="grid cards">${kpi(t.last_24h.toLocaleString(), '요청 (24시간)')}${kpi(live.per_minute, '분당 요청 (최근 15분)')}${kpi(pct(t.errors, t.total), `서버 오류 5xx (${t.errors}건)`, t.error_rate > 0.01 ? 'alert' : 'good')}${kpi((t.clients_by_day.at(-1) || {}).n || 0, '오늘 방문 클라이언트')}${kpi(bytes(t.bytes), `응답 데이터 (${t.hours}시간)`)}${kpi(ago(t.uptime_s), '서비스 가동')}</div>
+    <div class="grid two mt12">
+      <div class="card"><h3>시간별 요청 ${legend([['요청'], ['오류(4xx+5xx)', 1]])}</h3>${lines(hourly.map(x => x.hour), [{label: '요청', values: hourly.map(x => x.n)}, {label: '오류', values: hourly.map(x => x.errors + x.client_errors), cls: 'line2'}])}</div>
+      <div class="card"><h3>일별 방문 클라이언트 <small>IP 해시 기준 · 30일</small></h3>${lines(t.clients_by_day.map(x => x.day.slice(5)), [{label: '클라이언트', values: t.clients_by_day.map(x => x.n)}])}</div>
+    </div>
+    ${section('최근 15분 API', '메모리에서 바로 계산해요. /poll은 워커가 오래 기다리는 연결이라 느린 게 정상이에요.')}
+    ${table([['API', r => `<code>${h(r.route)}</code>`], ['호출', r => r.n, 'num'], ['5xx', r => r.errors ? pill(r.errors, 'red') : 0, 'num'], ['4xx', r => r.client_errors, 'num'], ['p50', r => ms(r.p50), 'num'], ['p95', r => ms(r.p95), 'num'], ['최대', r => ms(r.max), 'num']], live.routes, {empty: '최근 15분 요청이 없어요'})}
+    ${section(`API별 호출량 (${t.hours}시간)`, '1분 단위로 모아 90일 보관해요')}
+    ${table([['API', r => `<code>${h(r.route)}</code>`], ['호출', r => r.n.toLocaleString(), 'num'], ['비율', r => pct(r.n, t.total), 'num'], ['5xx', r => r.errors, 'num'], ['4xx', r => r.client_errors, 'num'], ['평균', r => ms(r.ms_avg), 'num'], ['최대', r => ms(r.ms_max), 'num'], ['1초 이상', r => r.slow, 'num'], ['데이터', r => bytes(r.bytes), 'num']], t.routes, {filter: true})}`;
+  }},
+  usage: {title: '이용 통계', sub: '사람(가명 세션) 수, 화면별 체류, 버튼 선택, 연구실별 관심', days: 30, async render() {
+    const u = await api('usage?days=' + PAGES.usage.days), d = u.daily;
+    const r1 = u.returning_1d, r7 = u.returning_7d;
+    return `${daysBar('usage', [[7, '7일'], [30, '30일'], [90, '90일']])}
+    <div class="grid cards">${kpi(u.dau, '오늘 이용자 (DAU)')}${kpi(u.wau, '7일 이용자 (WAU)')}${kpi(u.mau, '30일 이용자 (MAU)')}${kpi(u.signups, `가입 (${u.days}일)`)}${kpi(r1.rate == null ? '–' : pct(r1.returned, r1.base), `다른 날 다시 온 비율 (${r1.base}명 중)`)}${kpi(r7.rate == null ? '–' : pct(r7.returned, r7.base), '7일 전 이전 첫 방문자의 재방문')}</div>
+    <div class="grid two mt12">
+      <div class="card"><h3>일별 이용자 ${legend([['세션'], ['새 세션', 1]])}</h3>${lines(d.map(x => x.day.slice(5)), [{label: '세션', values: d.map(x => x.sessions)}, {label: '새 세션', values: d.map(x => x.new), cls: 'line2'}])}</div>
+      <div class="card"><h3>일별 행동 ${legend([['검색'], ['연구실 열람', 1]])}</h3>${lines(d.map(x => x.day.slice(5)), [{label: '검색', values: d.map(x => x.searches)}, {label: '열람', values: d.map(x => x.explores), cls: 'line2'}])}</div>
+    </div>
+    ${section('화면별 체류', '앱이 보이고 30초 안에 입력이 있던 시간만 세요 (활성 시간)')}
+    <div class="grid two"><div class="card"><h3>총 체류 (분)</h3>${bars(u.screens.slice(0, 12).map(x => ({label: SCREEN_NAMES[x.screen] || x.screen, n: x.total_min, right: `${x.total_min}분`})))}</div>
+    ${table([['화면', x => h(SCREEN_NAMES[x.screen] || x.screen)], ['사람', x => x.sessions, 'num'], ['1인 평균', x => x.avg_s + '초', 'num'], ['중앙값', x => x.median_s + '초', 'num'], ['합계', x => x.total_min + '분', 'num']], u.screens)}</div>
+    ${section('버튼 선택', '무엇을 눌렀는지 (화면별). 입력한 글은 남기지 않아요')}
+    ${table([['버튼', x => `<code>${h(x.action)}</code>`], ['화면', x => h(SCREEN_NAMES[x.screen] || x.screen)], ['횟수', x => x.n, 'num'], ['사람', x => x.people, 'num']], u.taps, {filter: true})}
+    ${section('연구실별 관심', '열람·저장이 많은 연구실')}
+    ${table([['연구실', x => h(x.name)], ['열람', x => x.opened, 'num'], ['사람', x => x.people, 'num'], ['저장', x => x.saved, 'num'], ['저장/열람', x => pct(x.saved, x.opened), 'num']], u.labs, {filter: true})}
+    ${section('일별 표')}${table([['날짜', x => x.day], ['세션', x => x.sessions, 'num'], ['회원', x => x.members, 'num'], ['새 세션', x => x.new, 'num'], ['검색', x => x.searches, 'num'], ['열람', x => x.explores, 'num'], ['저장', x => x.saves, 'num'], ['활성 시간', x => x.active_min + '분', 'num']], d.slice().reverse())}`;
+  }},
+  searches: {title: '검색 로그', sub: '학생이 쓴 글, 해석, 보여 준 연구실, 열람·만족도 (1년 보관)', days: 7, q: '', intent: '', async render() {
+    const P = PAGES.searches, x = await api(`searches?days=${P.days}&q=${encodeURIComponent(P.q)}&intent=${encodeURIComponent(P.intent)}`), m = x.summary;
+    P.last = x.rows;
+    const INTENT = {search: '검색', too_broad: '너무 넓음', need_likes: '관심 필요', career: '진로 질문', nonsense: '무관', need_clarification: '확인 필요'};
+    return `${daysBar('searches')}
+    <form id="search-filter" class="inline mb12"><input class="field" name="q" value="${h(P.q)}" placeholder="글 내용으로 찾기"><select class="field" name="intent">${[['', '전체 의도'], ...Object.entries(INTENT)].map(([v, l]) => `<option value="${v}" ${v === P.intent ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="btn">찾기</button><button type="button" class="btn" data-searches-csv>CSV 내보내기</button></form>
+    <div class="grid cards">${kpi(m.n, '요청')}${kpi(m.searches, '검색으로 처리')}${kpi(pct(m.zero, m.searches), `결과 0건 (${m.zero})`, m.zero ? 'warn' : '')}${kpi(m.ctr == null ? '–' : pct(m.ctr * 100, 100), '연구실을 연 검색 비율')}${kpi(m.mrr ?? '–', '처음 연 연구실 순위 MRR')}${kpi(m.satisfied == null ? '–' : pct(m.satisfied * 100, 100), `만족 4점 이상 (${m.rated}건 평가)`)}${kpi(pct(m.llm_parsed, m.n), 'LLM 해석 비율')}${kpi(`${ms(m.p50_ms)} / ${ms(m.p95_ms)}`, '검색 시간 p50 / p95')}</div>
+    <div class="mt12">${table([['시각', r => when(r.ts)], ['글', r => `<b>${h(r.text)}</b><br><span class="muted">${r.member ? '회원' : '비회원'} · ${h(r.session)}</span>`], ['해석', r => `${r.intent !== 'search' ? pill(INTENT[r.intent] || r.intent, 'amber') + ' ' : ''}${r.likes.map(l => pill(l, 'green')).join(' ')} ${r.dislikes.map(l => pill('제외 ' + l, 'red')).join(' ')}<br><span class="muted">${h(r.parser)} · ${h(r.mode || '')}${r.excluded ? ` · ${r.excluded}곳 제외` : ''}</span>`], ['상위 결과', r => r.top.map(h).join('<br>') || '<span class="muted">없음</span>'], ['결과', r => r.n, 'num'], ['열람', r => r.opened ? `${r.opened} (${r.opened_ranks.join(',')}위)` : 0, 'num'], ['저장', r => r.saved, 'num'], ['평가', r => (r.rating ? '★' + r.rating : '') + (r.up ? ` 👍${r.up}` : '') + (r.down ? ` 👎${r.down}` : '')], ['시간', r => ms(r.ms), 'num'], ['', r => `<button class="btn sm" data-journey="${h(r.session)}">이용 로그</button>`]], x.rows, {empty: '이 기간에 검색이 없어요'})}</div>`;
+  }},
+  llm: {title: 'LLM 비용', sub: '작업 종류별 토큰·비용, 연구실 하나를 알아보는 흐름의 비용, 미리 만들어 둔 비율', days: 30, async render() {
+    const c = await api('llm/cost?days=' + PAGES.llm.days), cov = c.coverage;
+    const kindName = {query: '검색어 재작성', parse: '질의 해석', guide: 'AI 가이드', summary: '쉬운 요약', evidence: '근거 설명', oneliner: '한 줄 소개', wiki: '위키(클릭)', wiki_pre: '위키(미리)', reason: '추천 근거'};
+    const covered = Object.entries(cov).map(([k, v]) => ({label: kindName[k] || k, n: v.done, right: `${v.done}/${v.labs} · ${pct(v.done, v.labs)}`, tone: v.done >= v.labs ? 'green' : ''}));
+    return `${daysBar('llm', [[7, '7일'], [30, '30일'], [90, '90일']])}
+    <div class="grid cards">${kpi(c.flow_tokens.toLocaleString(), '연구실 1곳 흐름 토큰')}${kpi(won(c.flow_api_cost), 'API로 돌린다면 (새 연구실)')}${kpi(won(c.flow_api_cost_reused), 'API (이미 만든 연구실: 가이드만)')}${kpi(c.wiki_per_explore, '열람당 위키 클릭')}${kpi(c.shared_reuse == null ? '–' : pct(c.shared_reuse * 100, 100), '공유 설명 재사용률')}${kpi(c.explores, `연구실 열람 (${c.days}일)`)}</div>
+    <div class="grid two mt12">
+      <div class="card"><h3>연구실 하나를 알아보는 흐름 <small>평균 토큰 × 횟수 · API 추정</small></h3>${table([['단계', f => h(kindName[f.kind] || f.kind) + (f.shared ? ' ' + pill('연구실 공유') : ' ' + pill('학생별', 'dark'))], ['횟수', f => f.times, 'num'], ['토큰', f => f.tokens.toLocaleString(), 'num'], ['API 비용', f => won(f.api_cost), 'num']], c.flow, {empty: '토큰이 기록된 작업이 아직 없어요'})}<p class="muted small mt10">공유 설명(요약·근거·한 줄·위키)은 연구실마다 한 번 만들고 모든 학생이 같이 써요. 열람이 늘수록 한 사람당 비용은 가이드 쪽으로 줄어요. 가격은 ${Object.values(c.prices).map(p => `${p.model} $${p.in}/$${p.out}`).join(', ')} (100만 토큰당 입력/출력).</p></div>
+      <div class="card"><h3>미리 만든 공유 설명 <small>있으면 학생이 기다리지 않아요</small></h3>${bars(covered)}<div class="inline mt12"><button class="btn sm" data-prefill-kinds="summary">쉬운 요약 채우기</button><button class="btn sm" data-prefill-kinds="evidence">근거 설명 채우기</button><button class="btn sm" data-prefill-kinds="oneliner">한 줄 소개 채우기</button></div><p class="muted small mt10">없는 연구실만 작업을 넣어요. 학생이 기다리는 작업보다 뒤에 처리되고 하루 한도 안에서만 넣어요.</p></div>
+    </div>
+    <div class="card mt12"><h3>일별 토큰 ${legend([['토큰']])}</h3>${lines(c.daily.map(x => x.day.slice(5)), [{label: '토큰', values: c.daily.map(x => x.tokens)}])}</div>
+    ${section('작업 종류별', '토큰은 워커가 보고한 값이에요. 구독(claude CLI)에서는 비용이 0일 수 있어 API 추정 열을 함께 봐요')}
+    ${table([['종류', k => h(kindName[k.kind] || k.kind)], ['모델', k => h(k.model)], ['작업', k => k.jobs, 'num'], ['완료', k => k.done, 'num'], ['실패', k => k.failed, 'num'], ['평균 입력', k => k.avg_in.toLocaleString(), 'num'], ['캐시 읽기', k => k.avg_cached.toLocaleString(), 'num'], ['평균 출력', k => k.avg_out.toLocaleString(), 'num'], ['평균 초', k => k.avg_seconds ?? '–', 'num'], ['보고 비용', k => won(k.avg_cost), 'num'], ['API 추정/건', k => won(k.api_cost), 'num'], ['총 토큰', k => k.total_tokens.toLocaleString(), 'num'], ['엔진', k => Object.entries(k.engines).map(([e, n]) => `${h(e)} ${n}`).join(', ')]], c.kinds)}`;
+  }},
+  limits: {title: '한도·로그인', sub: 'AI 비용을 지키는 단계별 한도와, 로그인 요구가 이탈에 주는 영향', days: 30, async render() {
+    const w = await api('limits?days=' + PAGES.limits.days), l = w.limits;
+    const use = w.usage.reduce((a, u) => ({...a, [u.member ? 'member' : 'guest']: u}), {});
+    return `${daysBar('limits', [[7, '7일'], [30, '30일'], [90, '90일']])}
+    <div class="grid cards">${kpi(w.shown, '로그인 안내를 본 횟수')}${kpi(w.conversion == null ? '–' : pct(w.logged_in, w.shown), `로그인·가입으로 이어짐 (${w.logged_in})`, 'good')}${kpi(w.leave_rate == null ? '–' : pct(w.left, w.shown), `바로 떠남 (${w.left})`, w.leave_rate > 0.5 ? 'alert' : '')}${kpi(w.dismissed, '닫고 계속 둘러봄')}${kpi((use.guest || {}).people || 0, 'AI를 쓴 비회원')}${kpi((use.member || {}).people || 0, 'AI를 쓴 회원')}</div>
+    <div class="grid two mt12">
+      <div class="card"><h3>단계별 한도 <small>하루, 연구실 수 기준</small></h3>
+        <form id="limits-form" class="status-list"><label class="status-row"><span>한도 사용</span><input type="checkbox" name="enabled" ${l.enabled ? 'checked' : ''}></label>
+        <label class="status-row"><span>비회원: 볼 수 있는 연구실 (로그인 안내 전)</span><input class="field num-input" type="number" min="0" max="1000" name="guest_labs" value="${l.guest_labs}"></label>
+        <label class="status-row"><span>회원: 새 AI 설명을 만드는 연구실 / 일</span><input class="field num-input" type="number" min="0" max="1000" name="member_labs" value="${l.member_labs}"></label>
+        <div><button class="btn primary">저장</button></div></form>
+        <p class="muted small mt10">한도를 넘은 연구실도 열리고, 다른 학생 때문에 이미 만들어진 설명은 그대로 보여요. 새 LLM 작업만 막아요. 한도를 끄면 비회원은 첫 연구실만 볼 수 있어요(이전 규칙).</p></div>
+      <div class="card"><h3>지금의 시간당·하루 한도 <small>비교용</small></h3>${table([['종류', x => h(x[0])], ['한도', x => x[1], 'num']], [...Object.entries(w.hourly).map(([k, v]) => [`클라이언트당 시간당 ${k}`, v]), ...Object.entries(w.daily_limit).map(([k, v]) => [`서비스 전체 하루 ${k}`, v])])}</div>
+    </div>
+    ${section('어디서 로그인 안내를 봤나')}${table([['위치', x => h(x.from)], ['본 횟수', x => x.shown, 'num'], ['로그인', x => `${x.done} · ${pct(x.done, x.shown)}`, 'num'], ['떠남', x => `${x.left} · ${pct(x.left, x.shown)}`, 'num']], w.by_from, {empty: '아직 로그인 안내가 뜬 적이 없어요'})}
+    <p class="muted small">‘바로 떠남’은 안내를 본 뒤 1분 안에 그 세션의 기록이 끝난 경우예요. 로그인은 새 세션을 만들기 때문에 안내마다 붙인 임의 ID로 이어서 세요.</p>`;
   }},
   experiments: {title: '실험', sub: '세션마다 무작위로 고정 배정되는 비율', async render() {
     const o = await api('overview');
@@ -206,7 +300,7 @@ const PAGES = {
     return table([['시각', a => when(a.ts)], ['관리자', a => h(a.admin)], ['작업', a => `<code>${h(a.action)}</code>`], ['내용', a => `<span class="muted">${h(a.detail)}</span>`]], d.audit, {filter: true});
   }},
 };
-const NAV = [['운영', ['overview', 'journeys', 'survey', 'status']], ['사람', ['users', 'graduates', 'reports']], ['품질', ['feedback', 'engine', 'ai', 'experiments']], ['시스템', ['mail', 'admins', 'audit']]];
+const NAV = [['운영', ['overview', 'usage', 'searches', 'journeys', 'survey']], ['모니터링', ['traffic', 'status', 'llm', 'limits']], ['사람', ['users', 'graduates', 'reports']], ['품질', ['feedback', 'engine', 'ai', 'experiments']], ['시스템', ['mail', 'admins', 'audit']]];
 
 function paintNav() {
   $('tabs').innerHTML = NAV.map(([group, keys]) => `<div class="group">${group}</div>${keys.map(k => `<button data-tab="${k}" class="${k === current ? 'on' : ''}"><span>${PAGES[k].title}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</button>`).join('')}`).join('');
@@ -244,6 +338,11 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.sdays !== undefined) { PAGES.survey.days = Number(d.sdays); return show('survey'); }
+  if (d.days && d.page) { PAGES[d.page].days = Number(d.days); return show(d.page); }
+  if (d.hours) { PAGES.traffic.hours = Number(d.hours); return show('traffic'); }
+  if ('searchesCsv' in d) return csv(`curri-searches-${new Date().toISOString().slice(0, 10)}.csv`, ['시각', '세션', '회원', '글', '의도', '해석기', '좋아함', '싫어함', '결과 수', '상위 연구실', '열람', '열람 순위', '저장', '평점', '👍', '👎', 'ms'],
+    (PAGES.searches.last || []).map(r => [new Date(r.ts * 1000).toISOString(), r.session, r.member ? 'Y' : 'N', r.text, r.intent, r.parser, r.likes, r.dislikes, r.n, r.top, r.opened, r.opened_ranks, r.saved, r.rating, r.up, r.down, r.ms]));
+  if (d.prefillKinds) return run(async () => { const r = await api('prefill', {kinds: [d.prefillKinds]}); toast(`${Object.values(r.queued)[0]}곳 작업을 넣었어요.${r.stopped_at_daily_limit ? ' 하루 한도에서 멈췄어요.' : ''}`); });
   if ('surveyCsv' in d) {
     try { const x = await api('survey/export'); const esc = v => '"' + String(Array.isArray(v) ? v.join(' | ') : v ?? '').replace(/"/g, '""') + '"'; const rows = [['세션', '회원', '시각', ...x.questions.map(c => c.id)].map(esc).join(',')].concat(x.people.map(p => [p.session, p.member ? 'Y' : 'N', new Date(p.ts * 1000).toISOString(), ...x.questions.map(c => p.answers[c.id])].map(esc).join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], {type: 'text/csv'})); a.download = `curri-survey-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href); } catch (err) { toast(err.message, true); }
     return;
@@ -299,6 +398,8 @@ document.addEventListener('submit', async e => {
     catch (err) { $('login-error').textContent = err.message; }
   }
   else if (e.target.id === 'user-search') { PAGES.users.q = f.get('q'); show('users'); }
+  else if (e.target.id === 'search-filter') { PAGES.searches.q = f.get('q') || ''; PAGES.searches.intent = f.get('intent') || ''; show('searches'); }
+  else if (e.target.id === 'limits-form') run(() => api('limits', {limits: {enabled: f.get('enabled') === 'on', guest_labs: Number(f.get('guest_labs')), member_labs: Number(f.get('member_labs'))}}), '한도를 저장했어요. 바로 적용돼요.');
   else if (e.target.id === 'admin-add') run(() => call('/admins', {action: 'add', name: f.get('name'), password: f.get('password')}), '관리자를 추가했어요.');
   else if (e.target.id === 'admin-pw') run(() => call('/admins', {action: 'password', current: f.get('current'), password: f.get('password')}), '비밀번호를 바꿨어요.');
   else if (e.target.id === 'expand-form') run(() => api('expansions/add', {term: f.get('term'), variants: f.get('variants')}), '사전에 추가했어요.');

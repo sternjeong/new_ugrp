@@ -1,0 +1,14 @@
+[Unit]
+Description=3분커리 운영 콘솔 (같은 기계의 서비스에 바로 연결)
+After=curri.service
+
+[Service]
+User=curri
+WorkingDirectory=/opt/curri/admin
+ExecStart=/usr/bin/python3 admin_server.py serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -31,3 +31,4 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(44
 .mt0{margin-top:0}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}.mb8{margin-bottom:8px}.mb10{margin-bottom:10px}.mb12{margin-bottom:12px}.my14{margin:14px 0}.m0{margin:0}.push{margin-left:auto}.small{font-size:12px}.note{font-size:12.5px}.title15{font-size:15px!important}.how{margin:0;padding-left:18px;line-height:1.8;font-size:12.5px}textarea.short{min-height:80px;font-family:inherit}.wide{min-width:320px}
 
 .jrow{display:block;width:100%;text-align:left;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}.jhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jhead .muted{margin-left:auto}.jmeta{margin-top:6px;font-size:13px;color:var(--muted,#667)}
+.num-input{min-width:90px!important;width:90px}select.field{min-width:140px}

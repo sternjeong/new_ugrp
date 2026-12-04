@@ -42,7 +42,9 @@ FILLER = re.compile(r'딱히\s*없\S*|(?:아직\s*)?(?:잘\s*)?모르겠\S*|관�
                     r'|생각\s*중\S*'
                     # greetings, '컴공 2학년인데요', and procedure words beside an interest
                     r'|(?<!\S)(?:안녕하세요|안녕|반갑습니다|반가워요)\S*|(?<!\S)(?:저는?\s+)?\d\s*학년\S*'
-                    r'|(?<!\S)(?:교수님께?|컨택\S*|메일\S*|학점\S*|대학원\S*|진학\S*)(?!\S)')
+                    r'|(?<!\S)(?:교수님께?|컨택\S*|메일\S*|학점\S*|대학원\S*|진학\S*)(?!\S)'
+                    # '수업 시간에 배운 제어공학': the class time is no topic ('시간' matched in place of 제어공학, 2026-12-03)
+                    r'|(?<!\S)(?:수업|강의)\s*시간에?\s*(?:배운|들은)?(?!\S)')
 KEYBOARD_NOISE = re.compile(r'^(?:asdf|qwer|zxcv|ㅋㅋ+|ㅎㅎ+|ㅠㅠ+|ㅜㅜ+)$', re.I)
 AVOID_ONLY = re.compile(r'피하고\s*싶')
 AVOID_CUE = re.compile(r'피하고\s*싶|못\s*하겠|안\s*했으면')  # a stated avoidance the rule parser may miss; the refusal check reads it as 'only a dislike'
@@ -290,8 +292,10 @@ class CuratedQueryEngine(QueryEngine):
 
 # Past MIN_CARDS, labs whose mean liked-phrase score is under this share of the best are dropped: embeddings
 # always return something, so a floor keeps unrelated labs off the list. From the RAG eval answers
-# (2026-11-02): min 0.76, p10 0.83, median 0.96 of the best score; 0.8 keeps 66 of 69.
-MIN_CARDS, RELATIVE_FLOOR = 5, 0.8
+# (2026-11-02): min 0.76, p10 0.83, median 0.96 of the best score; 0.8 keeps 66 of 69. Lowered to 0.7 (2026-12-04):
+# with the reranker ordering the list, 0.8 cut good labs; 9.4 -> 9.5 labs shown, nDCG@10 +0.0036 dev / +0.0020 test
+# (95% CI above 0 on both, 1,072 graded queries), dislike violations unchanged. Under 0.7 nothing more is kept.
+MIN_CARDS, RELATIVE_FLOOR = 5, 0.7
 # The reranker's probability is well calibrated (50-query review 2026-11-27, one judge): labs under 0.01 were
 # unrelated in 54% of cases, labs over 0.5 in 2%. Past MIN_SHOWN cards, a lab under RERANK_FLOOR is not shown, and
 # a '관심과 일치' badge needs BADGE_FLOOR (under 0.1 the badged cards averaged grade 1.35 of 3).

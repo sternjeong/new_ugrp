@@ -13,6 +13,8 @@ from . import errors
 from .community import Community, NotFound
 from .llm_jobs import QuotaExceeded, cache_key
 from .feedback import query_key
+from .events import CLIENT_EVENTS
+from .rag import reasons as reason_jobs
 from .intent_mirror import build_reading, course_names
 from .meeting_links import MeetingLinkError
 from .platform import Platform
@@ -62,6 +64,8 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
     rewrite_aware = engine is not None and 'rewrite' in inspect.signature(engine.search).parameters
     guides, rewrites, wikis = defaultdict(deque), defaultdict(deque), defaultdict(deque)  # new AI guides and searches that may ask for an R7 rewrite, per client
     P.admin.engine = engine
+    # Guests may open as many labs as the console's AI limit allows before the login wall (1 when the quota is off).
+    store.guest_labs = lambda: P.quota.limits()['guest_labs'] if P.quota.limits()['enabled'] else 1
 
     def limited(bucket, key, count, seconds):
         with lock:
@@ -89,10 +93,15 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             return {'status': 'done', **job['result']}
         return {'status': job['status'], 'job_id': job['id']}
 
-    def ensure_job(kind, key, make_payload):
-        """The finished job for this key, or one queued now. Shared by every student of the lab, so each page is made once."""
+    def ensure_job(kind, key, make_payload, gate=None):
+        """The finished job for this key, or one queued now. Shared by every student of the lab, so each page is made once.
+        gate: () -> None or a status ('login_required', 'limited'): this student's AI quota (analytics.Quota), asked only
+        when a new job would be queued, so pages another student already caused cost nothing."""
         job = P.llm.get(key=key)
         if (job is None or job['status'] == 'failed') and P.llm.online():
+            blocked = gate() if gate else None
+            if blocked:
+                return {'status': blocked}
             payload = make_payload()
             if payload is not None:
                 try:
@@ -138,6 +147,11 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
         if job is None or job['status'] == 'failed':
             if not P.llm.online():
                 guide['ai'] = {'status': 'offline'}
+                return
+            session = store.get_session(token)
+            blocked = P.quota.gate(token, session and session['user_id'], lab_id)
+            if blocked:
+                guide['ai'] = {'status': blocked}
                 return
             if limited(guides, client or token, GUIDES_PER_HOUR, 3600):
                 guide['ai'] = {'status': 'limited'}
@@ -207,6 +221,13 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             session = store.get_session(self.token)
             return bool(session and session['user_id'])
 
+        def user_id(self):
+            session = store.get_session(getattr(self, 'token', None))
+            return session['user_id'] if session else None
+
+        def ai_gate(self, lab_id):
+            return lambda: P.quota.gate(self.token, self.user_id(), lab_id)
+
         def event(self, name, props=None):
             try:
                 P.events.record(self.token, name, props, self.member())
@@ -229,6 +250,10 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 self.send_header('Set-Cookie', cookie)
             self.end_headers()
             self.wfile.write(content)
+            try:  # traffic statistics (analytics.RequestStats); never breaks a response
+                P.requests.record(urlsplit(self.path).path, status, (time.time() - getattr(self, 't0', time.time())) * 1000, len(content), self.client_ip())
+            except Exception:
+                pass
 
         def snapshot(self):
             data = store.snapshot(self.token)
@@ -239,6 +264,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     row['lab'] = None
             data['unread'] = community.unread(self.token) if data['user'] else 0
             data['overseas'] = P.accounts.overseas_allowed(self.token)
+            data['guest_labs'] = store.guest_labs()
             data['features'] = {'ai_guide': P.llm.enabled(), 'ai_online': P.llm.online(), 'mail': P.mailer.enabled}
             if data['user']:
                 session = store.get_session(self.token)
@@ -268,7 +294,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
         # ---- reads that need more than one call ----
         def summary(self, lab_id):
             lab_id = catalog.resolve(lab_id or '')
-            job = ensure_job('summary', P.guide.summary_key(lab_id), lambda: P.guide.summary_payload(lab_id))  # public abstracts only
+            job = ensure_job('summary', P.guide.summary_key(lab_id), lambda: P.guide.summary_payload(lab_id), self.ai_gate(lab_id))  # public abstracts only
             cited = P.guide.papers.cited(lab_id)  # picked in code, shown even without the LLM
             if job and job['status'] == 'done':
                 prefetch_terms(lab_id, P.guide.register_summary_terms(lab_id, job['result']), 16)
@@ -279,9 +305,9 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             lab_id = catalog.resolve(lab_id or '')
             if chunk:  # the passage the student's search matched; looked up here by id, never taken from the client
                 chunk = re.sub(r'[^A-Za-z0-9_-]', '', chunk)[:60]
-                job = ensure_job('evidence', P.guide.chunk_key(lab_id, chunk), lambda: P.guide.chunk_payload(lab_id, chunk))
+                job = ensure_job('evidence', P.guide.chunk_key(lab_id, chunk), lambda: P.guide.chunk_payload(lab_id, chunk), self.ai_gate(lab_id))
             else:
-                job = ensure_job('evidence', P.guide.evidence_key(lab_id), lambda: P.guide.evidence_payload(lab_id))
+                job = ensure_job('evidence', P.guide.evidence_key(lab_id), lambda: P.guide.evidence_payload(lab_id), self.ai_gate(lab_id))
             if job and job['status'] == 'done':
                 return {'status': 'done', 'items': job['result']['items']}
             return {'status': job['status'] if job else ('offline' if P.llm.enabled() else 'unavailable')}
@@ -295,6 +321,9 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             key = P.guide.wiki_key(lab_id, term)
             job = P.llm.get(key=key)
             if (job is None or job['status'] == 'failed') and P.llm.online():
+                blocked = self.ai_gate(lab_id)()
+                if blocked:
+                    return {'status': blocked, 'term': term}
                 if limited(wikis, self.client_ip(), WIKIS_PER_HOUR, 3600):
                     return {'status': 'limited', 'term': term}
                 try:  # public lab material and a term the model wrote itself: no personal data leaves the server
@@ -362,7 +391,31 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             self.event('guide_retry', {'n': len(why)})
             return {'guide': guide}
 
+        def queue_reasons(self, found, options):
+            """One job writes why each of the first cards fits (rag/reasons.py); the cards show it when it is done.
+            Only the phrases the search read and the labs' own evidence are sent, and only with consent to processing abroad."""
+            read = found.get('interpretation') or {}
+            likes, dislikes = read.get('likes') or [], read.get('dislikes') or []
+            labs = found['labs'][:reason_jobs.TOP]
+            key = reason_jobs.key(likes, dislikes, [l['id'] for l in labs])
+            job = P.llm.get(key=key)
+            if job is None or job['status'] == 'failed':
+                if not P.llm.online() or not options.get('allow_remote', P.accounts.overseas_allowed(self.token)) \
+                        or limited(rewrites, 'reason:' + self.client_ip(), REWRITES_PER_HOUR, 3600):
+                    return
+                payload = reason_jobs.payload(likes, dislikes, labs)
+                if payload is None:
+                    return
+                try:
+                    job = P.llm.submit(reason_jobs.KIND, key, payload)
+                except QuotaExceeded:
+                    return
+            found['reasons_key'] = key
+            if job['status'] == 'done':
+                found['ai_reasons'] = job['result']['reasons']
+
         def do_GET(self):
+            self.t0 = time.time()
             url = urlsplit(self.path)
             path, query = url.path, {k: v[0] for k, v in parse_qs(url.query).items()}
             if path == '/api/worker/poll':
@@ -380,7 +433,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     wait = float(query.get('wait', '25'))
                 except ValueError:
                     wait = 25.0
-                return self.respond(200, {'job': P.llm.poll(wait)})
+                return self.respond(200, {'job': P.llm.poll(wait), 'backlog': P.llm.backlog()})
             if path.startswith('/api/admin/'):
                 if not self.admin_authorized():
                     return
@@ -393,6 +446,13 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.fail(exc)
             if path == '/api/engine':
                 return self.respond(200, {'embedding': bool(broker and broker.available())})
+            if path == '/api/reasons':
+                # The one-sentence reasons for the first result cards (rag/reasons.py), once their job is done.
+                key = re.sub(r'[^0-9a-f]', '', query.get('key', ''))[:32]
+                job = P.llm.get(key=key) if len(key) == 32 else None
+                if job and job['status'] == 'done':
+                    return self.respond(200, {'status': 'done', 'reasons': job['result']['reasons']})
+                return self.respond(200, {'status': job['status'] if job else 'unavailable'})
             if path == '/api/courses/names':
                 return self.respond(200, {'names': course_names(catalog)})
             if path == '/api/session':
@@ -431,6 +491,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             self.respond(404, {'error': '찾을 수 없는 페이지입니다.'})
 
         def do_POST(self):
+            self.t0 = time.time()
             path = urlsplit(self.path).path
             internal = path in ('/api/worker/answer', '/api/llm/answer') or path.startswith('/api/admin/')
             origin = self.headers.get('Origin')
@@ -476,7 +537,9 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     options = {'allow_remote': P.accounts.overseas_allowed(self.token)} if remote_aware else {}
                     if rewrite_aware:  # an R7 rewrite costs an LLM call for each new phrase
                         options['rewrite'] = not limited(rewrites, self.client_ip(), REWRITES_PER_HOUR, 3600)
+                    started = time.time()
                     found = engine.search(interests.strip(), **options)
+                    took = (time.time() - started) * 1000
                     found.pop('reasons', None)
                     read = found.get('interpretation') or {}
                     key = query_key(read.get('likes'), interests) if found.get('intent') == 'search' else None
@@ -492,6 +555,12 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if found.get('labs'):
                         done = P.llm.done_results([P.guide.oneliner_key(l['id']) for l in found['labs']])
                         found['labs'] = [{**l, **({'oneliner': done[k]['oneliner'], 'areas_ko': done[k]['areas']} if (k := P.guide.oneliner_key(l['id'])) in done else {})} for l in found['labs']]
+                    try:
+                        found['search_id'] = P.searches.record(self.token, self.user_id(), interests.strip(), found, took, key, rank_arm)
+                    except Exception as exc:  # the log must never break a search
+                        print(f'search log error: {type(exc).__name__}', flush=True)
+                    if found.get('intent') == 'search' and found.get('labs') and P.llm.enabled():
+                        self.queue_reasons(found, options)
                     if found.get('intent') == 'search':
                         read = found.get('interpretation') or {}
                         found['reading'] = build_reading(interests, read.get('likes', ()), read.get('dislikes', ()), catalog, found.pop('read_courses', ()), found.pop('read_unnamed', ()))
@@ -539,6 +608,8 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if register:
                         P.accounts.record_consent(store.current_user(self.token)['id'], consents)
                         self.event('register')
+                    else:
+                        self.event('login')
                     return self.respond(200, self.snapshot())
                 if path == '/api/logout':
                     self.token = store.logout(self.token)
@@ -563,7 +634,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.respond(200, self.snapshot())
                 if path in ('/api/report', '/api/event', '/api/guide/feedback'):
                     if path == '/api/event':
-                        if body.get('name') not in ('result_open', 'summary_view', 'journey', 'wiki_view', 'dwell', 'tap', 'visit'):
+                        if body.get('name') not in CLIENT_EVENTS | {'journey'}:
                             raise ValueError('기록할 수 없는 이벤트입니다.')
                         self.event(body['name'], body.get('props') if isinstance(body.get('props'), dict) else None)
                         return self.respond(200, {'ok': True})
@@ -640,7 +711,10 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 canonical = catalog.resolve(lab_id)
                 if path == '/api/explore':
                     detail = P.guide.annotate(catalog.detail(canonical))
-                    prewarm_lab(canonical)
+                    # The AI quota counts labs opened with new AI work; a lab past it still opens with what exists.
+                    quota = P.quota.claim(self.token, self.user_id(), canonical) if P.llm.enabled() else 'ok'
+                    if quota == 'ok':
+                        prewarm_lab(canonical)
                     variant = guide_variant()
                     if variant == 'B':
                         detail = {**detail, 'research_papers': research_papers.recent(canonical)}
@@ -661,10 +735,13 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if research_papers:
                         store.count_guide_event(variant, 'explore')
                     rank = body.get('rank')
-                    self.event('explore', {'rank': rank if type(rank) is int else -1, 'from': str(body.get('from', ''))[:20], 'lab': canonical[:40]})
+                    sid = body.get('sid')
+                    self.event('explore', {'rank': rank if type(rank) is int else -1, 'from': str(body.get('from', ''))[:20], 'lab': canonical[:40],
+                                           **({'sid': sid} if type(sid) is int else {}), **({'quota': quota} if quota != 'ok' else {})})
                     if body.get('from') == 'results':
                         P.feedback.signal(self.token, 'open', canonical, rank)
-                    return self.respond(200, {'lab': detail, 'exploration': existing, 'guide_variant': variant})
+                    return self.respond(200, {'lab': detail, 'exploration': existing, 'guide_variant': variant,
+                                              'ai_quota': {'status': quota, **P.quota.usage(self.token, self.user_id())}})
                 selected = body.get('selected_ids', [])
                 # Validate course IDs before allocating an anonymous exploration.
                 if not isinstance(selected, list) or len(selected) > len(catalog.courses) or any(not isinstance(x, str) for x in selected):
@@ -706,7 +783,8 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                 guide = existing.get('guide') if set(existing.get('selected_ids', [])) == set(selected) else None
                 store.save_exploration(self.token, canonical, selected, guide, note, saved)
                 if saved and not existing.get('saved'):
-                    self.event('save', {'lab': canonical[:40]})
+                    sid = body.get('sid')
+                    self.event('save', {'lab': canonical[:40], **({'sid': sid} if type(sid) is int else {})})
                     P.feedback.signal(self.token, 'save', canonical)
                 return self.respond(200, {'ok': True})
             except Exception as exc:

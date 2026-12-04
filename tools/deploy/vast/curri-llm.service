@@ -1,0 +1,15 @@
+[Unit]
+Description=3분커리 LLM 워커 (클로즈베타: claude CLI 세션 3~6개 / 오픈베타: --engine api)
+After=curri.service
+
+[Service]
+User=curri
+WorkingDirectory=/opt/curri/app
+# 오픈베타: ExecStart 끝을 --engine api 로 바꾸고 아래 줄의 주석을 푼다 (키는 이 파일이 아니라 600 권한 파일에)
+# EnvironmentFile=/opt/curri/app/.local/anthropic.env
+ExecStart=/usr/bin/python3 tools/llm_worker/worker.py --config .local/llm_worker.json --workers 3 --max-workers 6 --engine claude
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

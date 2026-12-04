@@ -1,0 +1,18 @@
+[Unit]
+Description=3분커리 서비스 (한 기계 배치: 서비스·관리자·모델)
+After=network.target
+
+[Service]
+User=curri
+WorkingDirectory=/opt/curri/app
+Environment=CURRI_LLM_PARSE=1
+# 임베딩·리랭커 워커가 같은 기계에서 늘 떠 있으므로 Kaggle 자동 시작 설정(.local/kaggle_launcher.json)은 두지 않는다.
+ExecStart=/usr/bin/python3 -m curri --host 127.0.0.1 --port 8200 --secure-cookie --no-demo-data
+Restart=on-failure
+RestartSec=3
+MemoryMax=4G
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

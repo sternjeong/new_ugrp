@@ -10,6 +10,13 @@ Admin account changes are logged to admin_accounts.log next to this file.
     python3 admin_server.py backup [keep=30]        # save a DB copy into ./backups (run daily by a timer)
 
 Config (admin.json next to this file): {"main_url": "http://127.0.0.1:18200", "token": "...", "port": 8300, "users": {}}
+
+Two layouts (docs/plans/2026-12-03-admin-and-llm-cost.md):
+- Separate admin VM: main_url is the local end of an SSH tunnel to the service (curri-admin-tunnel).
+- One host (the rented GPU machine runs the service, the console and the models): main_url is the service itself,
+  "http://127.0.0.1:8200". The service accepts admin calls from loopback without a proxy header, so no tunnel is
+  needed. Set "backup_remote" (an scp target such as "oracle-micro:curri-backups/") so each daily backup also
+  leaves the machine: a rented host can disappear with its disk.
 """
 from collections import defaultdict, deque
 import getpass
@@ -23,6 +30,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -77,7 +85,23 @@ def forward(cfg, method, path, body, admin):
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(), exc.headers.get('Content-Type', 'application/json')
     except (urllib.error.URLError, OSError):
-        return 502, json.dumps({'error': '서비스 서버에 연결하지 못했어요. 터널(curri-admin-tunnel)을 확인해 주세요.'}).encode(), 'application/json'
+        return 502, json.dumps({'error': '서비스 서버에 연결하지 못했어요. 서비스(curri)가 떠 있는지, 따로 둔 관리자 VM이면 터널(curri-admin-tunnel)을 확인해 주세요.'}).encode(), 'application/json'
+
+
+def gpu_status():
+    """[{name, util, mem_used, mem_total, temp}] from nvidia-smi, or [] on a machine without a GPU."""
+    try:
+        out = subprocess.run(['nvidia-smi', '--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu', '--format=csv,noheader,nounits'],
+                             capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    rows = []
+    for line in out.strip().splitlines():
+        parts = [p.strip() for p in line.split(',')]
+        if len(parts) == 5:
+            num = lambda v: int(float(v)) if v.replace('.', '', 1).isdigit() else None
+            rows.append({'name': parts[0], 'util': num(parts[1]), 'mem_used': num(parts[2]), 'mem_total': num(parts[3]), 'temp': num(parts[4])})
+    return rows
 
 
 def host_status():
@@ -90,7 +114,8 @@ def host_status():
         pass
     disk = shutil.disk_usage('/')
     backups = sorted((HERE / 'backups').glob('curri-*.sqlite'))
-    return {'load': os.getloadavg(), 'memory_mb': {'total': mem.get('MemTotal'), 'available': mem.get('MemAvailable')},
+    return {'load': os.getloadavg(), 'cpus': os.cpu_count(), 'gpus': gpu_status(), 'backup_remote': load().get('backup_remote') or '',
+            'memory_mb': {'total': mem.get('MemTotal'), 'available': mem.get('MemAvailable')},
             'disk_gb': {'total': round(disk.total / 1e9, 1), 'free': round(disk.free / 1e9, 1)},
             'backups': [{'name': b.name, 'mb': round(b.stat().st_size / 1e6, 2), 'time': b.stat().st_mtime} for b in backups[-10:]]}
 
@@ -248,6 +273,12 @@ def backup(keep=30):
     for old in sorted(folder.glob('curri-*.sqlite'))[:-keep]:
         old.unlink()
     print(target)
+    remote = cfg.get('backup_remote')
+    if remote:  # off the machine too: a rented host can disappear with its disk
+        done = subprocess.run(['scp', '-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', str(target), remote], capture_output=True, text=True, timeout=600)
+        if done.returncode:
+            raise SystemExit(f'backup saved here, copy to {remote} failed: {done.stderr.strip()[:200]}')
+        print(f'copied to {remote}')
 
 
 def main():

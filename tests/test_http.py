@@ -51,6 +51,7 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request('/install.js')[0], 200)
 
     def test_complete_first_exploration_signup_second_and_refresh(self):
+        self.server.platform.quota.set_limits({'guest_labs': 1})  # the console's guest limit (default 5); one lab here
         self.assertEqual(self.request('/api/session')[0], 200)
         status, found = self.request('/api/search', {'interests': 'AI 생명과학', 'goal': 'research'})
         self.assertEqual(status, 200)

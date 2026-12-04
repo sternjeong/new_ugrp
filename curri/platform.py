@@ -10,6 +10,7 @@ import secrets
 from . import errors
 from .accounts import Accounts
 from .admin_api import AdminAPI
+from .analytics import Analytics, Quota, RequestStats, SearchLog
 from .events import Events
 from .survey import Survey
 from .feedback import Feedback
@@ -59,6 +60,12 @@ class Platform:
         self.llm.register('wiki_pre', self.guide.validate_wiki)
         self.llm.register('evidence', self.guide.validate_evidence)
         self.llm.register('oneliner', self.guide.validate_oneliner)
+        from .rag import reasons
+        self.llm.register(reasons.KIND, reasons.validate)
+        self.requests = RequestStats(store, self.secret)
+        self.searches = SearchLog(store, self.secret)
+        self.quota = Quota(store, self.secret, cfg('ai_limits.json'))
+        self.analytics = Analytics(store, catalog, self.requests, self.searches, self.quota)
         self.qna = LabQnA(store, catalog)
         self.notifier = Notifier(store, self.mailer)
         with store.db() as db:  # the new-paper alert feature was removed: drop its tables and bookkeeping
@@ -70,8 +77,10 @@ class Platform:
         self.survey = Survey(store, catalog, self.secret)
         self.admin.feedback = self.feedback
         self.admin.survey = self.survey
+        self.admin.analytics = self.analytics
 
     def start(self):
-        """Background threads: mail sender and notifier."""
+        """Background threads: mail sender, notifier and the per-minute request counters."""
         self.mailer.start()
+        self.requests.start()
         self.notifier.start()

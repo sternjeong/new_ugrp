@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400}
+DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400, 'reason': 1000}
 
 
 class QuotaExceeded(RuntimeError):
@@ -116,12 +116,17 @@ class LLMJobs:
             db.execute('BEGIN IMMEDIATE')
             db.execute("UPDATE llm_jobs SET status='queued' WHERE status='running' AND started<?", (now - LEASE,))
             # A student is waiting on query, guide and a clicked wiki page; summaries, evidence notes and pre-made wiki pages are made ahead of time.
-            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY CASE kind WHEN 'query' THEN 0 WHEN 'parse' THEN 0 WHEN 'guide' THEN 1 WHEN 'wiki' THEN 2 "
+            row = db.execute("SELECT * FROM llm_jobs WHERE status='queued' ORDER BY CASE kind WHEN 'query' THEN 0 WHEN 'parse' THEN 0 WHEN 'guide' THEN 1 WHEN 'reason' THEN 1 WHEN 'wiki' THEN 2 "
                              "WHEN 'summary' THEN 3 WHEN 'evidence' THEN 4 ELSE 5 END, id LIMIT 1").fetchone()
             if row is None:
                 return None
             db.execute("UPDATE llm_jobs SET status='running', started=?, attempts=attempts+1 WHERE id=?", (now, row['id']))
         return {'id': row['id'], 'kind': row['kind'], **json.loads(row['payload'])}
+
+    def backlog(self):
+        """Jobs queued now (a worker that sees a backlog may run more sessions at once)."""
+        with self.store.db() as db:
+            return db.execute("SELECT COUNT(*) FROM llm_jobs WHERE status='queued'").fetchone()[0]
 
     def poll(self, wait=25.0):
         self.last_poll = time.time()
@@ -155,7 +160,7 @@ class LLMJobs:
         with self.store.db() as db:
             usage = body.get('usage') if isinstance(body.get('usage'), dict) else {}
             count = lambda key: usage[key] if type(usage.get(key)) is int and usage[key] >= 0 else None
-            engine = body.get('engine') if body.get('engine') in ('claude', 'codex') else None
+            engine = body.get('engine') if body.get('engine') in ('claude', 'codex', 'api') else None
             db.execute('UPDATE llm_jobs SET status=?, result=?, error=?, finished=?, seconds=?, cost=?, engine=?, tokens_in=?, tokens_cached=?, tokens_out=? WHERE id=?',
                        (status, json.dumps(result, ensure_ascii=False) if result is not None else None, error, time.time(),
                         body.get('seconds') if isinstance(body.get('seconds'), (int, float)) else None,
