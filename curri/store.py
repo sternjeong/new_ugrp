@@ -109,10 +109,17 @@ class Store:
             raise InvalidCredentials('세션이 만료되었습니다. 새로고침해 주세요.')
         return row
 
+    # How many labs a guest may open before logging in (the server sets it from the console's AI limits,
+    # analytics.Quota 'guest_labs'). 1 is the original rule: the first lab only.
+    guest_labs = staticmethod(lambda: 1)
+
     def _authorize(self, db, session, lab_id):
         if not session['user_id']:
-            if session['first_lab_id'] and session['first_lab_id'] != lab_id:
-                raise LoginRequired('다른 연구실도 탐색하려면 로그인해 주세요. 첫 탐색은 그대로 이어집니다.')
+            opened = {r['lab_id'] for r in db.execute('SELECT lab_id FROM explorations WHERE owner=?', (self._owner(session),))}
+            opened |= {session['first_lab_id']} if session['first_lab_id'] else set()
+            if lab_id not in opened and len(opened) >= max(1, int(self.guest_labs())):
+                raise LoginRequired('다른 연구실도 탐색하려면 로그인해 주세요. 이미 연 연구실은 그대로 이어집니다.' if len(opened) > 1 else
+                                    '다른 연구실도 탐색하려면 로그인해 주세요. 첫 탐색은 그대로 이어집니다.')
             if not session['first_lab_id']:
                 db.execute('UPDATE sessions SET first_lab_id=? WHERE token=?', (lab_id, session['token']))
 

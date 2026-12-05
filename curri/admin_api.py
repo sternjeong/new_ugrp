@@ -298,17 +298,75 @@ class AdminAPI:
     def survey_export(self, query):
         return self.survey.export()
 
-    READS = {'survey': survey_view, 'survey/export': survey_export, 'journeys': journeys, 'journey': journey, 'errors': errors_view, 'feedback': feedback_view, 'feedback/eval': feedback_eval, 'feedback/export': feedback_export, 'overview': overview, 'users': users, 'graduates': graduates, 'reports': reports, 'outbox': outbox, 'audit': audit_log}
+    # ---- statistics (analytics.Analytics) ----
+    @staticmethod
+    def _days(query, default, top=400):
+        try:
+            return min(max(int(query.get('days', default)), 1), top)
+        except (TypeError, ValueError):
+            return default
+
+    def traffic_view(self, query):
+        return self.analytics.traffic(hours=min(max(int(query.get('hours', 48) or 48), 1), 24 * 90), days=self._days(query, 30))
+
+    def usage_view(self, query):
+        return self.analytics.usage(self._days(query, 30, 365))
+
+    def searches_view(self, query):
+        return self.analytics.search_rows(self._days(query, 7, 365), str(query.get('q', ''))[:60], str(query.get('intent', ''))[:20],
+                                          int(query.get('limit', 300) or 300))
+
+    def llm_cost_view(self, query):
+        return self.analytics.llm_cost(self._days(query, 30, 365))
+
+    def limits_view(self, query):
+        from .llm_jobs import DAILY_LIMIT
+        from . import server
+        return {**self.analytics.login_wall(self._days(query, 30, 365)), 'daily_limit': DAILY_LIMIT,
+                'hourly': {'guide': server.GUIDES_PER_HOUR, 'rewrite_or_reason': server.REWRITES_PER_HOUR, 'wiki': server.WIKIS_PER_HOUR,
+                           'parse': server.PARSES_PER_HOUR, 'search_per_minute': 20}}
+
+    def set_limits(self, body):
+        return {'limits': self.analytics.quota.set_limits(body.get('limits'))}
+
+    def prefill(self, body):
+        """Queue the shared AI pages (made once per lab for every student) for every lab that does not have them yet:
+        summary (쉬운 요약), evidence (근거 설명), oneliner (결과 카드 한 줄). Behind anything a student waits for."""
+        kinds = body.get('kinds') or ['summary']
+        makers = {'summary': (self.guide.summary_key, self.guide.summary_payload),
+                  'evidence': (self.guide.evidence_key, self.guide.evidence_payload),
+                  'oneliner': (self.guide.oneliner_key, self.guide.oneliner_payload)}
+        if not isinstance(kinds, list) or any(k not in makers for k in kinds):
+            raise ValueError('kinds는 summary, evidence, oneliner 중에서 골라 주세요.')
+        queued, stopped = {k: 0 for k in kinds}, None
+        for kind in kinds:
+            key_of, payload_of = makers[kind]
+            for lab_id in self.catalog.profiles:
+                job = self.llm.get(key=key_of(lab_id))
+                if job and job['status'] in ('done', 'queued', 'running'):
+                    continue
+                payload = payload_of(lab_id)
+                if not payload:
+                    continue
+                try:
+                    queued[kind] += self.llm.submit(kind, key_of(lab_id), payload)['status'] == 'queued'
+                except QuotaExceeded:
+                    stopped = kind
+                    break
+        return {'queued': queued, 'stopped_at_daily_limit': stopped}
+
+    READS = {'traffic': traffic_view, 'usage': usage_view, 'searches': searches_view, 'llm/cost': llm_cost_view, 'limits': limits_view,
+             'survey': survey_view, 'survey/export': survey_export, 'journeys': journeys, 'journey': journey, 'errors': errors_view, 'feedback': feedback_view, 'feedback/eval': feedback_eval, 'feedback/export': feedback_export, 'overview': overview, 'users': users, 'graduates': graduates, 'reports': reports, 'outbox': outbox, 'audit': audit_log}
     WRITES = {'graduates/decide': decide_graduate, 'reports/resolve': resolve_report, 'users/suspend': suspend_user,
               'mail/retry': retry_mail, 'experiments': set_experiments, 'summaries/prefill': prefill_summaries,
               'phrases/warm': warm_phrases, 'feedback/status': feedback_status,
-              'expansions/add': add_expansion}
+              'expansions/add': add_expansion, 'limits': set_limits, 'prefill': prefill}
 
     def handle(self, method, name, data, admin):
         table = self.READS if method == 'GET' else self.WRITES
         if name not in table:
             raise KeyError(name)
         result = table[name](self, data)
-        if method != 'GET' or name in ('users', 'graduates', 'reports', 'outbox', 'journey', 'survey/export'):
+        if method != 'GET' or name in ('users', 'graduates', 'reports', 'outbox', 'journey', 'survey/export', 'searches'):
             self.audit(admin, f'{method} {name}', {k: v for k, v in data.items() if k not in ('phrases',)})
         return result

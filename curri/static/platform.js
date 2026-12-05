@@ -142,6 +142,9 @@ async function loadSummary(labId, tries = 0) {
     el('easy-summary').innerHTML = '<p class="d3-muted">연구실 자료를 쉬운 말로 정리하고 있어요…</p>';
     if (papersBox) papersBox.innerHTML = '<p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p>' + citedHTML(r.cited);
     setTimeout(() => loadSummary(labId, tries + 1), 8000);
+  } else if (['limited', 'login_required'].includes(r.status)) {
+    el('easy-summary').innerHTML = `<p class="d3-muted">${r.status === 'limited' ? '오늘 새로 만들 수 있는 AI 설명을 다 썼어요. 내일 다시 열면 쉬운 요약이 생겨요.' : '로그인하면 이 연구실의 쉬운 요약을 볼 수 있어요.'}</p>`;
+    if (papersBox) papersBox.innerHTML = citedHTML(r.cited) || '';
   } else { el('easy-summary').innerHTML = ''; if (papersBox) papersBox.innerHTML = citedHTML(r.cited) || '<p class="d3-muted">지금은 논문 설명을 만들 수 없어요.</p>'; }
 }
 // "<교수> 교수님 연구실은 …" for every lab: the AI sentence sometimes opens with its own subject ("이 연구실은"), which is
@@ -210,7 +213,7 @@ async function openWiki(term, fromBack = false) {
     if (state.wiki.stack[state.wiki.stack.length - 1] !== term || !dialog.open) return;
     if (r.status === 'done') { $('#sheet-body').innerHTML = wikiPageHTML(r.page, back); $('#sheet-body').scrollTop = 0; api('event', {name: 'wiki_view'}).catch(() => {}); return; }
     if (!['queued', 'running'].includes(r.status)) {
-      const why = {limited: '요청이 많아 잠시 멈췄어요. 조금 뒤에 다시 눌러 주세요.', offline: 'AI 작업자가 잠시 쉬고 있어요. 조금 뒤에 다시 눌러 주세요.', unavailable: '지금은 설명을 만들 수 없어요.'}[r.status] || r.error || '설명을 만들지 못했어요. 다시 눌러 주세요.';
+      const why = {login_required: '로그인하면 이 용어 설명을 볼 수 있어요.', limited: '요청이 많거나 오늘 AI 설명 한도를 다 써서 잠시 멈췄어요. 조금 뒤에 다시 눌러 주세요.', offline: 'AI 작업자가 잠시 쉬고 있어요. 조금 뒤에 다시 눌러 주세요.', unavailable: '지금은 설명을 만들 수 없어요.'}[r.status] || r.error || '설명을 만들지 못했어요. 다시 눌러 주세요.';
       $('#sheet-body').innerHTML = `<article class="wiki">${back}<h2 id="sheet-title">${h(term)}</h2><p>${h(why)}</p></article>`; return;
     }
     await new Promise(res => setTimeout(res, 3000));
@@ -224,6 +227,7 @@ function aiGuideHTML(guide) {
   if (ai.status === 'done') return `<section class="ai-guide"><div class="ai-head"><h3>AI가 고른 학부생 연구 주제</h3><span class="pill neutral">AI 제안 · 근거 인용은 원문과 대조했어요</span></div>${ai.topics.some(t => t.plain) ? '<p class="micro wiki-tip">밑줄 친 말을 누르면 처음 보는 사람도 읽을 수 있는 설명이 열려요.</p>' : ''}<div class="ai-topics">${ai.topics.map((t, i) => `<article class="topic-card ai"><h4>${h(t.title)}</h4>${t.hook ? `<p class="hook">${wikiText(t.hook)}</p>` : ''}${t.plain ? `<p class="plain">${wikiText(t.plain)}</p>` : ''}${exploreHTML(t)}<p class="first-step"><b>첫 단계</b>${wikiText(t.first_step)}</p><details class="topic-more"><summary>연구 질문과 근거 더 보기</summary><div class="more-body"><p class="lbl">연구 질문</p><p>${wikiText(t.question)}</p>${t.interest_link ? `<p class="lbl">내 관심과의 연결</p><p>${h(t.interest_link)}</p>` : ''}${t.courses.length ? `<p class="lbl">내가 수강한 과목과의 연결</p>${t.courses.map(c => `<p><b>${h(c.name)}</b> — ${h(c.concept)}: ${h(c.how_used)}</p>`).join('')}` : ''}${t.gaps.length ? `<p class="lbl">더 배우면 좋은 것</p><ul>${t.gaps.map(g => `<li>${h(String(g).replace(/[.,\s]+$/, ''))}</li>`).join('')}</ul>` : ''}<p class="lbl">이 주제의 근거</p>${evidence(t.evidence)}</div></details><div class="feedback" data-topic="${i}"><span class="micro">이 제안이 도움이 됐나요?</span><button class="fb-btn" data-action="guide-feedback" data-topic="${i}" data-helpful="1">도움 됐어요</button><button class="fb-btn" data-action="guide-down" data-topic="${i}">아쉬워요</button></div></article>`).join('')}</div>${ai.next_courses.length ? `<div class="ai-next"><h4>다음에 수강해 볼 과목</h4>${ai.next_courses.map(c => `<p><b>${h(c.name)}</b> <span class="micro">${h(c.code)}</span> — ${h(c.reason)}</p>`).join('')}</div>` : ''}${ai.caution ? `<p class="micro">${h(ai.caution)}</p>` : ''}${guide.ai_previous?.length ? `<p class="micro">이전 제안(${guide.ai_previous.map(t => h(t.title)).join(' · ')})과 다른 방향으로 다시 받은 결과예요.</p>` : ''}</section>`;
   if (['queued', 'running'].includes(ai.status)) return '<section class="ai-guide pending"><p>' + LOADER + 'AI가 이 연구실의 최근 논문과 내 관심·수강 과목을 보고 주제를 고르고 있어요. 보통 30초쯤 걸려요.</p></section>';
   if (ai.status === 'no_consent') return `<section class="ai-guide muted"><p>AI 연구 가이드는 해외 처리 동의가 있어야 만들 수 있어요. <button class="text-button inline" data-action="toggle-overseas">동의하고 AI 가이드 받기</button></p></section>`;
+  if (ai.status === 'login_required') return '<section class="ai-guide muted"><p>로그인하면 이 연구실의 AI 연구 가이드를 받을 수 있어요. <button class="text-button inline" data-action="menu-go" data-go="login">로그인 · 가입</button></p></section>';
   if (ai.status === 'limited') return '<section class="ai-guide muted"><p>AI 가이드 요청이 많아 잠시 멈췄어요. 아래 기본 가이드를 먼저 보고, 나중에 다시 눌러 주세요.</p></section>';
   if (ai.status === 'offline') return '<section class="ai-guide muted"><p>AI 가이드 작업자가 잠시 쉬고 있어요. 아래 기본 가이드를 먼저 보고, 잠시 뒤 다시 눌러 주세요.</p></section>';
   if (ai.status === 'failed') return '<section class="ai-guide muted"><p>근거를 확인할 수 있는 AI 제안을 만들지 못했어요. 아래 기본 가이드를 보세요.</p></section>';

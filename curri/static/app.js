@@ -202,7 +202,7 @@ function renderHome() {
   setView('home');
   const profile = state.session?.profile || {}, text = profile.interests || state.draftInterests || '';
   homeStopTyping(); homeInput.active = null;
-  main.innerHTML = `<section class="hero"><div><div class="hero-intro"><h1>관심사와 이어지는 POSTECH 연구실을 찾아 드려요.</h1><p>연구실을 선택하면 그곳에서 해 볼 연구 주제와 준비할 과목을 연구 가이드로 정리해 드려요.</p></div><form id="interest-form" class="input-card home-form"><div><label for="interests">관심사를 적어 주세요</label><p class="field-help" id="interests-help">연구 주제가 아니어도 괜찮아요. 관심 있는 대상과 궁금한 점을 함께 적으면 더 정확하게 찾아요.</p></div><textarea id="interests" name="interests" required minlength="2" maxlength="500" aria-describedby="interests-help" placeholder="${homePlaceholder()}">${h(text)}</textarea><div class="examples"><span class="micro" id="examples-title">예시로 시작하기</span><div class="chip-row" role="group" aria-labelledby="examples-title">${HOME_EXAMPLES.map((e, i) => `<button type="button" class="chip" data-action="example" data-i="${i}" aria-pressed="false">${h(e.label)}</button>`).join('')}</div></div><div class="slot-block"><span class="micro" id="slots-title">작성한 글에 포함된 항목</span><ul class="slots" id="slots" aria-labelledby="slots-title">${homeSlotsHTML(text)}</ul></div><button class="primary full" type="submit">작성한 내용 확인하기</button><p class="micro slot-caveat">위 표시는 참고용이에요. 검색이 실제로 읽은 내용은 다음 화면에서 확인하고 수정할 수 있어요.</p></form></div><details class="hero-aside"${window.matchMedia('(min-width: 851px)').matches ? ' open' : ''}><summary><h2>이렇게 진행돼요</h2><span class="micro">입력 내용 확인 › 연구실 고르기 › 수강한 과목 표시 › 연구 가이드</span></summary><ol class="how-list"><li><b>입력 내용 확인</b>작성한 글에서 읽은 관심사와 수업,<br>제외할 분야를 확인하고 수정해요.</li><li><b>연구실 고르기</b>관심사와 겹치는 연구실을<br>근거 문장과 함께 보여 드려요.</li><li><b>수강한 과목 표시</b>그 연구실과 이어지는 과목 중<br>수강한 것을 골라요.</li><li><b>연구 가이드</b>관심사와 수강한 과목을 바탕으로<br>연구 주제와 학습 전략을 제안해요.</li></ol><p class="micro scope">현재 자료 범위는 추천 가능한 연구실 307곳과 과목 1,151개예요. 모든 연구실과 과목이 들어 있지는 않아요. 첫 연구실은 로그인 없이 끝까지 볼 수 있어요.</p></details></section>`;
+  main.innerHTML = `<section class="hero"><div><div class="hero-intro"><h1>관심사와 이어지는 POSTECH 연구실을 찾아 드려요.</h1><p>연구실을 선택하면 그곳에서 해 볼 연구 주제와 준비할 과목을 연구 가이드로 정리해 드려요.</p></div><form id="interest-form" class="input-card home-form"><div><label for="interests">관심사를 적어 주세요</label><p class="field-help" id="interests-help">연구 주제가 아니어도 괜찮아요. 관심 있는 대상과 궁금한 점을 함께 적으면 더 정확하게 찾아요.</p></div><textarea id="interests" name="interests" required minlength="2" maxlength="500" aria-describedby="interests-help" placeholder="${homePlaceholder()}">${h(text)}</textarea><div class="examples"><span class="micro" id="examples-title">예시로 시작하기</span><div class="chip-row" role="group" aria-labelledby="examples-title">${HOME_EXAMPLES.map((e, i) => `<button type="button" class="chip" data-action="example" data-i="${i}" aria-pressed="false">${h(e.label)}</button>`).join('')}</div></div><div class="slot-block"><span class="micro" id="slots-title">작성한 글에 포함된 항목</span><ul class="slots" id="slots" aria-labelledby="slots-title">${homeSlotsHTML(text)}</ul></div><button class="primary full" type="submit">작성한 내용 확인하기</button><p class="micro slot-caveat">위 표시는 참고용이에요. 검색이 실제로 읽은 내용은 다음 화면에서 확인하고 수정할 수 있어요.</p></form></div><details class="hero-aside"${window.matchMedia('(min-width: 851px)').matches ? ' open' : ''}><summary><h2>이렇게 진행돼요</h2><span class="micro">입력 내용 확인 › 연구실 고르기 › 수강한 과목 표시 › 연구 가이드</span></summary><ol class="how-list"><li><b>입력 내용 확인</b>작성한 글에서 읽은 관심사와 수업,<br>제외할 분야를 확인하고 수정해요.</li><li><b>연구실 고르기</b>관심사와 겹치는 연구실을<br>근거 문장과 함께 보여 드려요.</li><li><b>수강한 과목 표시</b>그 연구실과 이어지는 과목 중<br>수강한 것을 골라요.</li><li><b>연구 가이드</b>관심사와 수강한 과목을 바탕으로<br>연구 주제와 학습 전략을 제안해요.</li></ol><p class="micro scope">현재 자료 범위는 추천 가능한 연구실 307곳과 과목 1,151개예요. 모든 연구실과 과목이 들어 있지는 않아요. ${guestLine()}</p></details></section>`;
   homeSync();
 }
 
@@ -404,6 +404,7 @@ async function runSearch(payload) {
   state.results = r.labs;
   state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || []};
   state.searchInfo.reading = r.reading || null;
+  state.searchId = r.search_id || null;
   state.reasons = r.ai_reasons || {};
   if (r.reasons_key && !r.ai_reasons) loadReasons(r.reasons_key);
 }
@@ -504,7 +505,7 @@ function renderDetail() {
     <div class="d3-bar"><button type="button" class="d3-icon" data-action="results" aria-label="연구실 목록으로">${ICON.back}</button><span class="d3-grow"></span><button type="button" class="d3-icon" data-action="share" aria-label="링크 복사">${ICON.share}</button></div>
     <header class="d3-head"><p class="d3-dept">POSTECH ${h(lab.department)}</p><div class="d3-titlerow"><h1>${h(nameOf(lab))}</h1><a class="d3-ext" href="${h(lab.url)}" target="_blank" rel="noopener noreferrer" aria-label="연구실 홈페이지 열기 (새 창)">${ICON.ext}<span>홈페이지</span></a></div>${subtitleOf(lab) ? `<p class="d3-sub">${h(subtitleOf(lab))}</p>` : ''}${areas.length ? `<p class="d3-tagline">${areas.slice(0, 3).map(h).join(' · ')}</p>` : ''}</header>
     <nav class="d3-tabs" role="tablist" aria-label="연구실 정보">${TABS.map(tab).join('')}</nav>
-    ${panel('overview', `${why}<div id="easy-summary"></div><section class="d3-sec"><h2>주요 연구 분야</h2><div id="focus-rows">${areas.length ? rowsOf(areas) : '<p class="d3-muted">연구실 자료에서 분야를 찾지 못했어요.</p>'}</div></section>${reviewRowHTML()}<section class="d3-sec save-panel"><h2>내 메모</h2><p class="d3-muted">이 연구실이 궁금한 이유를 적어 두면 ‘나의 탐색’에서 다시 볼 수 있어요.</p><label class="sr-only" for="note">메모</label><textarea id="note" maxlength="2000" placeholder="이 연구실이 궁금한 이유는…">${h(state.note)}</textarea><button class="secondary" data-action="save">${state.saved ? '메모 저장하기' : '후보와 메모 저장'}</button></section><p class="micro d3-foot">${state.session.user ? '로그인한 계정에 탐색을 이어갑니다.' : '첫 연구실은 로그인 없이 끝까지 볼 수 있어요.'}</p>`)}
+    ${panel('overview', `${why}<div id="easy-summary"></div><section class="d3-sec"><h2>주요 연구 분야</h2><div id="focus-rows">${areas.length ? rowsOf(areas) : '<p class="d3-muted">연구실 자료에서 분야를 찾지 못했어요.</p>'}</div></section>${reviewRowHTML()}<section class="d3-sec save-panel"><h2>내 메모</h2><p class="d3-muted">이 연구실이 궁금한 이유를 적어 두면 ‘나의 탐색’에서 다시 볼 수 있어요.</p><label class="sr-only" for="note">메모</label><textarea id="note" maxlength="2000" placeholder="이 연구실이 궁금한 이유는…">${h(state.note)}</textarea><button class="secondary" data-action="save">${state.saved ? '메모 저장하기' : '후보와 메모 저장'}</button></section><p class="micro d3-foot">${state.session.user ? '로그인한 계정에 탐색을 이어갑니다.' : guestLine()}</p>`)}
     ${panel('papers', `${researchSelectionHTML(lab.research_papers)}<section class="d3-sec"><h2>최근 논문</h2><div id="easy-papers"><p class="d3-muted">논문을 쉬운 말로 정리하고 있어요…</p></div></section><section class="d3-sec"><h2>연구실 자료와 출처</h2>${evidence(lab.evidence)}${lab.overview?.classification?.length ? `<details class="class-tags"><summary>대표 논문의 주제 분류</summary>${tags(lab.overview.classification.map(label => ({label})))}</details>` : ''}</section><details class="d3-note"><summary>추천을 읽기 전에</summary><p class="micro">현재 모집 여부와 연구실 분위기는 확인되지 않았어요. ${concerns.length ? '일부 자료는 내용이 부족하거나 추가 확인이 필요해요.' : ''} 교수별 자료가 공동 홈페이지를 공유할 수 있어요.</p></details>`)}
     ${panel('courses', `<section class="d3-sec course-block"><h2>이 연구실과 이어지는 과목</h2><p class="d3-muted">수강한 과목에 표시하면 가이드에 반영돼요. 아직 수강한 과목이 없어도 가이드를 만들 수 있어요.</p><div class="selection-head"><input id="course-filter" type="search" aria-label="연관 과목 찾기" placeholder="과목명·코드로 찾기"><span class="selection-count"><b id="selected-count">${state.selected.size}</b>개 수강 표시</span></div><p class="micro">연관 과목 ${lab.courses.length}개 · 공식 필수과목 목록이 아닙니다. 수강 여부로 실력이나 지원 자격을 판단하지 않아요.</p><div class="course-list">${lab.courses.length ? lab.courses.map(courseItem).join('') : '<div class="empty"><p>보유한 자료에서 연관 과목을 찾지 못했어요. 수강 선택 없이 연구 내용부터 살펴볼 수 있어요.</p></div>'}</div><p id="course-filter-empty" class="micro" hidden>조건에 맞는 과목이 없어요.</p><p id="dirty-notice" class="dirty-notice" hidden>수강 선택이 바뀌었어요. 가이드를 다시 만들어 주세요.</p></section>`)}
     ${panel('reviews', `${communityHTML()}<section id="qna" class="community"></section>`)}
@@ -552,7 +553,7 @@ async function persist(saved=state.saved) {
   clearTimeout(draftTimer);
   state.note = $('#note')?.value ?? state.note;
   const fingerprint = JSON.stringify([[...state.selected], state.note]);
-  await api('save', {lab_id:state.lab.id, selected_ids:[...state.selected], note:state.note, saved});
+  await api('save', {lab_id:state.lab.id, selected_ids:[...state.selected], note:state.note, saved, ...(state.searchId?{sid:state.searchId}:{})});
   draftUnsaved = fingerprint !== JSON.stringify([[...state.selected], state.note]);
   if (draftUnsaved) scheduleDraft();
   state.saved = saved;
@@ -562,6 +563,8 @@ async function openLab(id, saveCurrent=true, meta=null) {
   if (saveCurrent) await persist();
   try {
     const result=await api('explore',{lab_id:id,...(meta||{})});
+    state.aiQuota=result.ai_quota||null;
+    if(state.aiQuota?.status==='limited')toast(`오늘 AI 설명은 연구실 ${state.aiQuota.limit}곳까지 새로 만들 수 있어요. 이미 만들어진 설명은 그대로 볼 수 있어요.`);
     state.lab=result.lab; state.tab='overview'; state.dirty=false; const existing=result.exploration;
     const offered=new Set(result.lab.courses.map(c=>c.id));
     state.selected=new Set((existing?.selected_ids || []).filter(id=>offered.has(id))); state.guide=existing?.guide || null; state.paperSelected=new Set((state.guide?.research?.selected || []).map(p=>p.id)); state.note=existing?.note || ''; state.saved=existing?.saved || false; state.dirty=false;
@@ -569,7 +572,7 @@ async function openLab(id, saveCurrent=true, meta=null) {
     state.community=await api(`community?lab_id=${encodeURIComponent(state.lab.id)}`);
     sessionStorage.setItem('curri-lab',state.lab.id); await refreshSession(); renderDetail();
   } catch(error) {
-    if (error.code==='login_required') {if (!state.lab) renderHome();state.pendingLab=id;showAuth();} else throw error;
+    if (error.code==='login_required') {if (!state.lab) renderHome();state.pendingLab=id;loginWall('explore');showAuth();} else throw error;
   }
 }
 async function showResults() {
@@ -583,6 +586,21 @@ async function renderSaved() {
   const records=state.session.explorations.filter(r=>r.saved && r.lab);
   main.innerHTML=`<div class="page-top"><button class="back" data-action="home">← 처음으로</button></div><section class="page-heading"><h1>나의 탐색</h1><p>알아본 연구실과 메모가 여기에 모여요. 다시 열어 보면서 관심을 더 구체화해 보세요.</p></section>${!state.session.user?'<div class="notice">이 브라우저의 비회원 세션에 저장되어 있어요. 로그인하면 계정으로 이어집니다. 쿠키를 지우면 비회원 기록에 다시 접근할 수 없어요.</div>':''}${records.length?`<div class="ui-seg" role="group" aria-label="저장한 연구실 보기">${[['all','전체',records.length],['saved','후보',records.filter(r=>!r.guide).length],['guide','가이드',records.filter(r=>r.guide).length]].map(([v,l,n],i)=>`<button type="button" data-action="saved-filter" data-v="${v}" aria-pressed="${i===0}">${l} ${n}</button>`).join('')}</div><div class="saved-grid">${records.map(r=>`<article class="saved-card" data-guide="${r.guide?1:0}"><h3>${h(nameOf(r.lab))}</h3><p class="micro">${h(r.lab.department)} · 수강 표시 ${r.selected_ids.length}개 · ${r.guide?'가이드 확인함':'가이드 보기 전'}</p><div class="note">${h(r.note || '아직 메모가 없어요.')}</div>${savedGuideHTML(r)}${r.previous_versions?.length?`<details><summary>이전 탐색 메모 ${r.previous_versions.length}개</summary>${r.previous_versions.map(v=>`<p class="micro">${h(v.note||'메모 없음')}</p>`).join('')}</details>`:''}<div class="actions"><button class="explore-button" data-action="explore" data-id="${h(r.lab_id)}">이어서 보기</button><button class="text-button" data-action="unsave" data-id="${h(r.lab_id)}">후보에서 빼기</button></div></article>`).join('')}</div>`:'<div class="empty"><h3>아직 저장한 후보가 없어요.</h3><p>연구실 상세 화면 아래의 ‘후보와 메모 저장’을 누르면 여기에 모여요.</p><button class="secondary" data-action="results">연구실 살펴보기</button></div>'}`;
 }
+// The login wall: when a guest reaches the lab limit. Shown, closed and completed walls are counted (admin '한도·로그인')
+// under one random id, since logging in starts a new session.
+function loginWall(from) {
+  state.wall = Math.random().toString(36).slice(2, 10);
+  api('event', {name: 'login_wall', props: {step: 'shown', from, w: state.wall, used: state.session?.guest_labs || 0}}).catch(() => {});
+}
+function wallStep(step) {
+  if (!state.wall) return;
+  api('event', {name: 'login_wall', props: {step, w: state.wall}}).catch(() => {});
+  state.wall = null;
+}
+function guestLine() {
+  const n = state.session?.guest_labs || 1;
+  return n > 1 ? `연구실 ${n}곳까지는 로그인 없이 끝까지 볼 수 있어요.` : '첫 연구실은 로그인 없이 끝까지 볼 수 있어요.';
+}
 function showAuth(register=false) { state.register=register; updateAuth();$('#auth-error').textContent='';$('#auth-dialog').showModal(); }
 function updateAuth() {
   const fields=$('#register-fields');
@@ -594,7 +612,7 @@ function updateAuth() {
   $('#auth-toggle').textContent=state.register?'이미 계정이 있나요? 로그인':'처음 오셨나요? 계정 만들기';
   $('#auth-form input[name=password]').autocomplete=state.register?'new-password':'current-password';
 }
-$('#auth-dialog').addEventListener('cancel',()=>{state.pendingLab=null;});
+$('#auth-dialog').addEventListener('cancel',()=>{state.pendingLab=null;wallStep('dismiss');});
 $('#auth-form').addEventListener('submit',event=>{
   // Read everything before action() disables the inputs (disabled fields are left out of FormData).
   event.preventDefault();const form=new FormData(event.target), account=state.register?readAccount(event.target):null, consents=state.register?readConsents(event.target):null;action(async()=>{
@@ -602,7 +620,7 @@ $('#auth-form').addEventListener('submit',event=>{
     try {
       const credentials={email:form.get('email'),password:form.get('password')};
       if(account) {credentials.account=account;credentials.consents=consents;}
-      state.session=await api(state.register?'register':'login',credentials);header();
+      state.session=await api(state.register?'register':'login',credentials);header();wallStep('done');
       $('#auth-dialog').close();event.target.reset();
       const next=state.pendingLab;state.pendingLab=null;
       if(next) await openLab(next,false);
@@ -653,7 +671,7 @@ document.addEventListener('click',event=>{
   if(name.startsWith('confirm-') && confirmAction(name,button))return;
   if(name==='example'){homeExample(Number(button.dataset.i));return;}
   if(name==='toggle-auth'){state.register=!state.register;updateAuth();return;}
-  if(name==='close-auth'){$('#auth-dialog').close();state.pendingLab=null;return;}
+  if(name==='close-auth'){$('#auth-dialog').close();state.pendingLab=null;wallStep('dismiss');return;}
   if(name==='close-sheet'){$('#sheet-dialog').close();return;}
   if(name==='tab'){showTab(button.dataset.tab);return;}
   if(name==='board-lab'){state.boardLab=state.boardLab===button.dataset.id?'':button.dataset.id;applyBoardFilter();return;}
@@ -666,7 +684,7 @@ document.addEventListener('click',event=>{
   action(async()=>{
     if(name==='home'){await persist();renderHome();}
     else if(name==='results')await showResults();
-    else if(name==='explore')await openLab(button.dataset.id,true,button.dataset.rank!==undefined?{rank:Number(button.dataset.rank),from:state.view}:null);
+    else if(name==='explore')await openLab(button.dataset.id,true,button.dataset.rank!==undefined?{rank:Number(button.dataset.rank),from:state.view,...(state.view==='results'&&state.searchId?{sid:state.searchId}:{})}:null);
     else if(name==='saved')await renderSaved();
     else if(name==='account'){
       if($('#sheet-dialog').open)$('#sheet-dialog').close();
@@ -927,7 +945,7 @@ function menuHTML() {
   const user = state.session?.user, saved = state.session?.explorations.filter(e => e.saved).length || 0, unread = state.session?.unread || 0, dark = document.documentElement.dataset.theme === 'dark';
   const row = (go, label, extra = '') => `<li><button type="button" class="ui-row" data-action="menu-go" data-go="${go}"><span>${label}</span>${extra}${UI_CHEV}</button></li>`;
   return `<div class="ui-menu-top"><h2 id="menu-title">메뉴</h2><button type="button" class="ui-close" data-action="menu-go" data-go="close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <div class="ui-acct">${user ? `<div><b>${h(user.nickname || '내 프로필')}</b><small>${h(user.email)}</small></div><button type="button" class="secondary" data-action="menu-go" data-go="logout">로그아웃</button>` : `<div><b>로그인하면 탐색이 이어져요</b><small>첫 연구실은 로그인 없이 끝까지 볼 수 있어요.</small></div><button type="button" class="primary" data-action="menu-go" data-go="login">로그인 · 가입</button>`}</div>
+  <div class="ui-acct">${user ? `<div><b>${h(user.nickname || '내 프로필')}</b><small>${h(user.email)}</small></div><button type="button" class="secondary" data-action="menu-go" data-go="logout">로그아웃</button>` : `<div><b>로그인하면 탐색이 이어져요</b><small>${guestLine()}</small></div><button type="button" class="primary" data-action="menu-go" data-go="login">로그인 · 가입</button>`}</div>
   <p class="ui-grp">내 활동</p><ul class="ui-rows">${row('saved', '나의 탐색', `<em class="ui-cnt">${saved}</em>`)}${user ? row('inbox', '쪽지함', unread ? `<em class="ui-cnt hot">${unread}</em>` : '') : ''}${user ? row('profile', '내 정보 · 알림 설정') : ''}${row('board', '연구참여 후기')}</ul>
   <p class="ui-grp">도움</p><ul class="ui-rows">${row('survey', '설문 참여')}${row('feedback', '의견 보내기')}${row('install', '홈 화면에 추가')}</ul>
   <p class="ui-grp">화면</p><ul class="ui-rows"><li><button type="button" class="ui-row" data-action="menu-go" data-go="theme" role="switch" aria-checked="${dark}"><span>다크 모드</span><i class="ui-sw${dark ? ' on' : ''}" aria-hidden="true"></i></button></li></ul>

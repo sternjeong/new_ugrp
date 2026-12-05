@@ -93,7 +93,7 @@ class PlatformTests(PlatformBase):
         status, snap = self.register(call)
         self.assertEqual(status, 200)
         self.assertFalse(snap['overseas'])  # optional consent not given
-        self.assertEqual(snap['user']['consent']['version'], '2026-11-07')
+        self.assertEqual(snap['user']['consent']['version'], '2026-12-03')
         status, snap = call('/api/account/overseas', {'allowed': True})
         self.assertTrue(snap['overseas'])
         status, privacy = call('/api/privacy')
