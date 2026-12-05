@@ -380,7 +380,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     wait = float(query.get('wait', '25'))
                 except ValueError:
                     wait = 25.0
-                return self.respond(200, {'job': P.llm.poll(wait)})
+                return self.respond(200, {'job': P.llm.poll(wait), 'backlog': P.llm.backlog()})
             if path.startswith('/api/admin/'):
                 if not self.admin_authorized():
                     return

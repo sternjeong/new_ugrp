@@ -6,6 +6,11 @@ Claude Code CLI is logged in, so no API key is needed:
 It long-polls the service for a job, runs it as an isolated, tool-less `claude -p` call with the job's JSON schema,
 and posts the structured result back. The service validates every answer before showing it.
 Config: {"base_url": "https://3mincurri.duckdns.org", "token": "<same as server .local/llm_worker_token>"}
+
+Engines (--engine): claude (Claude Code CLI on a subscription, the closed beta), codex (Codex CLI), api (the
+Anthropic API with ANTHROPIC_API_KEY, for the open beta; `pip install anthropic`). Parallel sessions: --workers is
+how many run at all times, --max-workers how many may run while the service reports a backlog of queued jobs;
+the extra sessions stop again after a few empty polls.
 """
 import argparse
 import json
@@ -100,15 +105,85 @@ def run_codex(job):
             'seconds': round(time.time() - start, 1), 'cost': None, 'engine': 'codex', 'usage': codex_usage(proc.stdout)}
 
 
-ENGINES = {'claude': run_claude, 'codex': run_codex}
+# The job's model names ('sonnet', 'haiku') as API model ids, and their list prices per million tokens (input,
+# cache read, output) for the cost the worker reports.
+API_MODELS = {'sonnet': ('claude-sonnet-5-5', 2.0, 0.20, 10.0), 'haiku': ('claude-haiku-5-5', 0.10, 0.01, 0.50),
+              'opus': ('claude-opus-5-5', 4.0, 0.40, 20.0)}
+_api = None
 
 
-def serve(base, token, once, name, engine='claude'):
-    backoff = 5
+def run_api(job):
+    """The job through the Anthropic API: structured output with the job's schema (closed and fully required, as
+    structured outputs want), effort from the job. Sonnet runs with the server-side refusal fallback; a refusal or a
+    cut-off answer is reported as a failure, which the service retries once."""
+    global _api
+    import anthropic
+    if _api is None:
+        _api = anthropic.Anthropic(max_retries=3)
+    model, price_in, price_cached, price_out = API_MODELS.get(job.get('model', 'sonnet'), API_MODELS['sonnet'])
+    request = dict(model=model, max_tokens=16000, system=job['system'], messages=[{'role': 'user', 'content': job['prompt']}],
+                   output_config={'effort': job.get('effort', 'medium'), 'format': {'type': 'json_schema', 'schema': strict_schema(job['schema'])}})
+    start = time.time()
+    try:
+        if model == 'claude-sonnet-5-5':
+            response = _api.beta.messages.create(**request, betas=['server-side-fallback-2026-07-01'], fallbacks='default')
+        else:
+            response = _api.messages.create(**request)
+    except anthropic.RateLimitError as exc:
+        time.sleep(min(int(exc.response.headers.get('retry-after', '30') or 30), 120))
+        return {'ok': False, 'error': 'rate_limited', 'seconds': round(time.time() - start, 1), 'engine': 'api'}
+    except anthropic.APIStatusError as exc:
+        return {'ok': False, 'error': f'HTTP {exc.status_code}: {exc.message}'[:300], 'seconds': round(time.time() - start, 1), 'engine': 'api'}
+    except anthropic.APIConnectionError:
+        return {'ok': False, 'error': 'connection', 'seconds': round(time.time() - start, 1), 'engine': 'api'}
+    u = response.usage
+    usage = {'input': (u.input_tokens or 0) + (getattr(u, 'cache_creation_input_tokens', 0) or 0),
+             'cached': getattr(u, 'cache_read_input_tokens', 0) or 0, 'output': u.output_tokens or 0}
+    cost = (usage['input'] * price_in + usage['cached'] * price_cached + usage['output'] * price_out) / 1e6
+    common = {'seconds': round(time.time() - start, 1), 'cost': round(cost, 8), 'engine': 'api', 'usage': usage}
+    if response.stop_reason in ('refusal', 'max_tokens'):
+        return {'ok': False, 'error': response.stop_reason, **common}
+    text = next((b.text for b in response.content if b.type == 'text'), '')
+    try:
+        value = json.loads(text)
+    except ValueError:
+        return {'ok': False, 'error': 'not JSON', **common}
+    return {'ok': isinstance(value, dict), 'result': value if isinstance(value, dict) else None, 'error': None, **common}
+
+
+ENGINES = {'claude': run_claude, 'codex': run_codex, 'api': run_api}
+
+
+class Pool:
+    """How many sessions run: `low` always; up to `high` while the service reports queued jobs."""
+
+    def __init__(self, low, high):
+        self.low, self.high, self.running, self.lock, self.serial = low, max(low, high), 0, threading.Lock(), 0
+
+    def grow(self, backlog, start):
+        with self.lock:
+            if backlog > 0 and self.running < self.high:
+                self.running += 1
+                self.serial += 1
+                start(f'x{self.serial}')
+
+    def leave(self):
+        """True when an extra session may stop (more than `low` running)."""
+        with self.lock:
+            if self.running > self.low:
+                self.running -= 1
+                return True
+            return False
+
+
+def serve(base, token, once, name, engine='claude', pool=None, spawn=None, extra=False):
+    backoff, idle = 5, 0
     while True:
         try:
-            job = http('GET', f'{base}/api/llm/poll?wait=25', token).get('job')
-            backoff = 5
+            polled = http('GET', f'{base}/api/llm/poll?wait=25', token)
+            job, backoff = polled.get('job'), 5
+            if job and pool and spawn:
+                pool.grow(polled.get('backlog') or 0, spawn)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             print(f'[{name}] 서버 연결 실패({type(exc).__name__}), {backoff}초 뒤 재시도', flush=True)
             time.sleep(backoff)
@@ -117,7 +192,12 @@ def serve(base, token, once, name, engine='claude'):
         if not job:
             if once:
                 return
+            idle += 1
+            if extra and idle >= 3 and pool.leave():
+                print(f'[{name}] 대기 작업이 없어 추가 세션을 멈춤', flush=True)
+                return
             continue
+        idle = 0
         print(f"[{name}] 작업 {job['id']} ({job['kind']}) 처리 중…", flush=True)
         try:
             answer = ENGINES[engine](job)
@@ -138,13 +218,22 @@ def main():
     parser.add_argument('--config', type=Path, default=Path('.local/llm_worker.json'))
     parser.add_argument('--once', action='store_true', help='한 작업만 처리하고 끝냄(점검용)')
     parser.add_argument('--workers', type=int, default=3, help='동시에 처리할 작업 수. 학생이 기다리는 작업 앞에 미리 만드는 작업이 쌓이지 않게 한다')
-    parser.add_argument('--engine', choices=sorted(ENGINES), default='claude', help='작업을 처리할 CLI')
+    parser.add_argument('--max-workers', type=int, default=None, help='대기 작업이 쌓였을 때 늘릴 수 있는 최대 동시 세션 수(기본: --workers와 같음)')
+    parser.add_argument('--engine', choices=sorted(ENGINES), default='claude', help='작업을 처리할 엔진: claude·codex CLI, 또는 api(ANTHROPIC_API_KEY)')
     args = parser.parse_args()
     cfg = json.loads(args.config.read_text())
     base, token = cfg['base_url'].rstrip('/'), cfg['token']
-    count = 1 if args.once else max(1, min(args.workers, 6))
-    print(f'LLM 워커 시작: {base} (동시 {count}개, {args.engine})', flush=True)
-    threads = [threading.Thread(target=serve, args=(base, token, args.once, f'w{i + 1}', args.engine), daemon=True) for i in range(count)]
+    count = 1 if args.once else max(1, min(args.workers, 12))
+    high = count if args.once else max(count, min(args.max_workers or count, 12))
+    pool = Pool(count, high)
+    pool.running = count
+    print(f'LLM 워커 시작: {base} (동시 {count}~{high}개, {args.engine})', flush=True)
+
+    def spawn(name):
+        threading.Thread(target=serve, args=(base, token, False, name, args.engine, pool, spawn, True), daemon=True).start()
+        print(f'[{name}] 대기 작업이 있어 세션 추가 ({pool.running}/{high})', flush=True)
+    threads = [threading.Thread(target=serve, args=(base, token, args.once, f'w{i + 1}', args.engine, pool, spawn if high > count else None), daemon=True)
+               for i in range(count)]
     for t in threads:
         t.start()
     for t in threads:
