@@ -24,8 +24,15 @@ LAB_NAME_FILLER = re.compile(r'교수님|교수|연구실|연구팀|실험실|la
 SEARCH_STOPWORDS = {'연구', '관심', '분야', '공부', '하고', '싶어요', '싶다', '싶은', '좋아요', '궁금', '재밌', '수업', 'study', 'research', 'want', 'the', 'and',
                     # Words that frame a question rather than name a topic. Most lab material is English, so these look rare and would count heavily.
                     '영향', '미치', '미치는', '효과', '관계', '방법', '방안', '문제', '사용', '활용', '이용', '결과', '변화', '과정', '역할', '특성', '원인', '현상',
-                    '기술', '개발', '분석', '설계', '시스템', '응용', '기반', '관련', '대한', '위한', '통한', '좋아', '것을', '어떤', '어떻게', '알고', '주는', '연구하고', '연구하는', '연구할', '연구해'}
+                    '기술', '개발', '분석', '설계', '시스템', '응용', '기반', '관련', '대한', '위한', '통한', '좋아', '것을', '어떤', '어떻게', '알고', '주는', '연구하고', '연구하는', '연구할', '연구해',
+                    # Everyday words that occur in a fifth of the Korean lab material ('시간' in 59 of 307 labs, also inside
+                    # '실시간', '시간강사'): they matched and were highlighted in place of the topic ('수업 시간에 배운 제어공학',
+                    # 2026-12-03). Time as a topic is searched through EXPANSIONS (실시간, 시계열, 시간분해, 시간해상도).
+                    '시간', '배운', '들은', '높은', '낮은', '따라', '따라서', '변하는', '변하', '오래', '걸리는', '걸리', '정도', '때문',
+                    '많은', '적은', '다양한', '새로운', '같은', '있는', '없는', '하는', '되는'}
 PARTICLE = re.compile(r'(?:으로|에서|이랑|에게|처럼|까지|부터|을|를|은|는|이|가|와|과|의|에|로|도|만|랑)$')
+# Nouns that end in '도' ('해상도' was cut to '해상'): the particle is not taken off these.
+DO_NOUNS = re.compile(r'(?:해상|온|강|밀|속|농|습|각|감|고|정|순|빈|경|위|명|조|채|난이|민감|선명|정확|투과|전도|적합)도$')
 EXPANSIONS = {
     '자율주행': ['autonomous driving', 'self-driving', 'autonomous vehicle'], '자연어처리': ['natural language', '자연어'],
     '자연어': ['natural language'], '언어모델': ['language model', 'llm'], '드론': ['drone', 'uav', 'unmanned aerial'],
@@ -41,6 +48,8 @@ EXPANSIONS = {
     '메타버스': ['metaverse', 'virtual reality', '가상현실'], '탄소포집': ['carbon capture', 'co2 capture'], '기후': ['climate'],
     '암': ['cancer', 'tumor', '항암', '종양', '암세포'], '면역': ['immun'], '의료영상': ['medical imag'], '나노': ['nano'],
     '잠': ['sleep', '수면'], '수면': ['sleep'], '뇌': ['brain', 'neuro', '뇌과학', '신경'],
+    '실시간': ['real-time', 'realtime'], '시계열': ['time series', 'time-series'], '시간분해': ['time-resolved', 'time resolved', '시간분해능'],
+    '시간해상도': ['temporal resolution', 'time resolution'], '해상도': ['resolution'],
 }
 COMMON_FRACTION = 0.25  # a word found in more labs than this says little on its own
 COURSE_CUE = re.compile(r'수업|과목|강의|수강')
@@ -84,18 +93,20 @@ def course_base(title):
 
 def search_terms(text):
     """Query words without particles, each with its English/spacing variants (all lowercase, spaces removed)."""
-    words = []
+    stems = []
     for raw in re.findall(r'[가-힣]+|[A-Za-z][A-Za-z0-9-]*', text):
         word = raw.lower()
-        if re.fullmatch(r'[가-힣]+', word) and len(word) > 2:
+        if word in EXPANSIONS or DO_NOUNS.search(word):
+            pass
+        elif re.fullmatch(r'[가-힣]+', word) and len(word) > 2:
             word = PARTICLE.sub('', word) if len(PARTICLE.sub('', word)) >= 2 else word
         elif PARTICLE.sub('', word) in EXPANSIONS:  # 잠이 → 잠, 암을 → 암: short words keep theirs unless the stem is a known term
             word = PARTICLE.sub('', word)
-        if word in SEARCH_STOPWORDS or (re.fullmatch(r'[가-힣]+', word) and len(word) < 2 and word not in EXPANSIONS) or (word.isascii() and len(word) < 3):
-            continue
-        words.append(word)
-    # Adjacent Korean words may form one known term ("컴퓨터 비전" → 컴퓨터비전, "언어 모델" → 언어모델).
-    joined = [a + b for a, b in zip(words, words[1:]) if a + b in EXPANSIONS]
+        stems.append(word)
+    # Adjacent Korean words may form one known term ("컴퓨터 비전" → 컴퓨터비전, "시간 해상도" → 시간해상도), even when a
+    # part alone is a stopword.
+    joined = [a + b for a, b in zip(stems, stems[1:]) if a + b in EXPANSIONS]
+    words = [w for w in stems if not (w in SEARCH_STOPWORDS or (re.fullmatch(r'[가-힣]+', w) and len(w) < 2 and w not in EXPANSIONS) or (w.isascii() and len(w) < 3))]
     terms = {}
     for word in dict.fromkeys(joined + words):
         # A one-letter Korean word (암) would match inside unrelated words, so only its variants are searched.

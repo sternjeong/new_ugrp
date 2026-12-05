@@ -26,7 +26,9 @@ CLAUSE_BREAK = re.compile(r'(?<=[.!?])\s+|\n+|(?<=싶고),\s*|(?<=좋고),\s*|(?
 NOT_WANT = re.compile(r'(?:\s*(?:을|를|은|는|까지는?|도))?\s+(?:\S+고\s*)?싶지\s*(?:는|도|가)?\s*않(?:음|아요?|고|은데|는데|습니다|다|지만)?')
 DONT_LIKE = re.compile(r'(?:\s*(?:은|는|이|가|도))?\s*(?:별로\s*)?안\s*좋아(?:해요?|함|하고|하는데|합니다|해서)?')
 # Words that say nothing about a topic and would otherwise stay inside a liked phrase.
-FILLER = re.compile(r'(?:아직\s*)?(?:잘\s*)?모르겠\S*|관심\s*분야\S*|(?<=\s)등(?=\s|$)')
+FILLER = re.compile(r'(?:아직\s*)?(?:잘\s*)?모르겠\S*|관심\s*분야\S*|(?<=\s)등(?=\s|$)'
+                    # '수업 시간에 배운 제어공학': the class time is no topic ('시간' matched in place of 제어공학, 2026-12-03)
+                    r'|(?<!\S)(?:수업|강의)\s*시간에?\s*(?:배운|들은)?(?!\S)')
 KEYBOARD_NOISE = re.compile(r'^(?:asdf|qwer|zxcv|ㅋㅋ+|ㅎㅎ+|ㅠㅠ+|ㅜㅜ+)$', re.I)
 AVOID_ONLY = re.compile(r'피하고\s*싶')
 AVOID_CUE = re.compile(r'피하고\s*싶|못\s*하겠|안\s*했으면')  # a stated avoidance the rule parser may miss; the refusal check reads it as 'only a dislike'
