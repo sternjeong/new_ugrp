@@ -213,7 +213,7 @@ function labCard(lab,index) {
   const korean = x => /[가-힣]/.test(x);
   const chips = (lab.areas_ko && lab.areas_ko.length ? lab.areas_ko : [...new Set([...hits, ...(lab.overview?.items || [])])].filter(korean)).slice(0, 3);
   const meta = [lab.department, professorLine(lab)].filter(Boolean).join(' · ');
-  return `<article class="lab-card ui-card" data-index="${index}" data-search-text="${h((nameOf(lab)+' '+lab.department+' '+lab.topics.map(t=>t.label).join(' ')).toLowerCase())}"><div class="ui-card-head"><div class="ui-card-title"><h3>${h(nameOf(lab))}</h3>${subtitleOf(lab)?`<p class="micro">${h(subtitleOf(lab))}</p>`:''}<p class="lab-meta">${h(meta)}</p></div></div>${lab.oneliner?`<p class="ui-one">${h(lab.oneliner)}</p>`:''}${chips.length?`<div class="ui-chips">${chips.map(c=>`<span class="ui-chip">${h(c)}</span>`).join('')}</div>`:''}<p class="reason">${h(lab.reason)}</p>${lead?(lab.oneliner||!korean(lead.snippet)?`<details class="ui-orig"><summary>겹친 원문 문장 보기${korean(lead.snippet)?'':' (영어)'}</summary><div class="ui-quote"><p>${marked(lead.snippet, lead.marks)}</p></div></details>`:`<div class="ui-quote"><p>${marked(lead.snippet, lead.marks)}</p></div>`):''}${lab.social?`<p class="micro social">${h(lab.social)}</p>`:''}<button class="ui-explore" data-action="explore" data-id="${h(lab.id)}" data-rank="${index}">연구실 알아보기</button></article>`;
+  return `<article class="lab-card ui-card" data-index="${index}" data-search-text="${h((nameOf(lab)+' '+lab.department+' '+lab.topics.map(t=>t.label).join(' ')).toLowerCase())}"><div class="ui-card-head"><div class="ui-card-title"><h3>${h(nameOf(lab))}</h3>${subtitleOf(lab)?`<p class="micro">${h(subtitleOf(lab))}</p>`:''}<p class="lab-meta">${h(meta)}</p></div></div>${lab.oneliner?`<p class="ui-one">${h(lab.oneliner)}</p>`:''}${chips.length?`<div class="ui-chips">${chips.map(c=>`<span class="ui-chip">${h(c)}</span>`).join('')}</div>`:''}<p class="reason">${h(lab.reason)}</p>${reasonHTML(lab)}${lead?(lab.oneliner||!korean(lead.snippet)?`<details class="ui-orig"><summary>겹친 원문 문장 보기${korean(lead.snippet)?'':' (영어)'}</summary><div class="ui-quote"><p>${marked(lead.snippet, lead.marks)}</p></div></details>`:`<div class="ui-quote"><p>${marked(lead.snippet, lead.marks)}</p></div>`):''}${lab.social?`<p class="micro social">${h(lab.social)}</p>`:''}<button class="ui-explore" data-action="explore" data-id="${h(lab.id)}" data-rank="${index}">연구실 알아보기</button></article>`;
 }
 function syncMore() {
   const cards=[...document.querySelectorAll('.labs-grid .lab-card')]; if(!cards.length)return;
@@ -404,6 +404,29 @@ async function runSearch(payload) {
   state.results = r.labs;
   state.searchInfo = {intent: r.intent || 'search', message: r.message || '', interpretation: r.interpretation || {likes: [], dislikes: []}, mode: r.mode || '', uncertain: !!r.uncertain, courses: r.courses || []};
   state.searchInfo.reading = r.reading || null;
+  state.reasons = r.ai_reasons || {};
+  if (r.reasons_key && !r.ai_reasons) loadReasons(r.reasons_key);
+}
+
+// One sentence per first card on why it fits (server rag/reasons.py), written by the AI worker after the results
+// are shown; the cards are filled in place when it is done.
+async function loadReasons(key, tries = 0) {
+  const r = await api(`reasons?key=${encodeURIComponent(key)}`).catch(() => null);
+  if (!r || state.view !== 'results') return;
+  if (r.status === 'done') { state.reasons = r.reasons; paintReasons(); api('event', {name: 'reason_view', props: {n: Object.keys(r.reasons).length}}).catch(() => {}); }
+  else if (['queued', 'running'].includes(r.status) && tries < 20) setTimeout(() => loadReasons(key, tries + 1), 3000);
+}
+function reasonHTML(lab) {
+  const text = (state.reasons || {})[lab.id];
+  return text ? `<p class="ai-reason"><span class="micro">AI가 본 이어지는 점</span>${h(text)}</p>` : '';
+}
+function paintReasons() {
+  document.querySelectorAll('.lab-card .ui-explore[data-id]').forEach(b => {
+    const card = b.closest('.lab-card'), lab = (state.results || []).find(l => l.id === b.dataset.id);
+    if (!card || !lab || card.querySelector('.ai-reason')) return;
+    const html = reasonHTML(lab); if (!html) return;
+    const anchor = card.querySelector('.reason'); if (anchor) anchor.insertAdjacentHTML('afterend', html);
+  });
 }
 
 function searchInfoHTML() {

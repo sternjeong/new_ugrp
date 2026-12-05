@@ -16,7 +16,7 @@ MAX_ATTEMPTS = 2
 ONLINE_WINDOW = 90
 # New jobs per kind over the last 24 hours, for the whole service: the worker runs on one Claude subscription,
 # so a script or a crowd must not use it up. A cached answer (same key) never counts.
-DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400}
+DAILY_LIMIT = {'query': 2000, 'parse': 2000, 'guide': 400, 'summary': 400, 'wiki': 800, 'wiki_pre': 800, 'evidence': 400, 'oneliner': 400, 'reason': 1000}
 
 
 class QuotaExceeded(RuntimeError):

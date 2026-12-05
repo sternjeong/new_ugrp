@@ -13,6 +13,7 @@ from . import errors
 from .community import Community, NotFound
 from .llm_jobs import QuotaExceeded, cache_key
 from .feedback import query_key
+from .rag import reasons as reason_jobs
 from .intent_mirror import build_reading, course_names
 from .meeting_links import MeetingLinkError
 from .platform import Platform
@@ -362,6 +363,29 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
             self.event('guide_retry', {'n': len(why)})
             return {'guide': guide}
 
+        def queue_reasons(self, found, options):
+            """One job writes why each of the first cards fits (rag/reasons.py); the cards show it when it is done.
+            Only the phrases the search read and the labs' own evidence are sent, and only with consent to processing abroad."""
+            read = found.get('interpretation') or {}
+            likes, dislikes = read.get('likes') or [], read.get('dislikes') or []
+            labs = found['labs'][:reason_jobs.TOP]
+            key = reason_jobs.key(likes, dislikes, [l['id'] for l in labs])
+            job = P.llm.get(key=key)
+            if job is None or job['status'] == 'failed':
+                if not P.llm.online() or not options.get('allow_remote', P.accounts.overseas_allowed(self.token)) \
+                        or limited(rewrites, 'reason:' + self.client_ip(), REWRITES_PER_HOUR, 3600):
+                    return
+                payload = reason_jobs.payload(likes, dislikes, labs)
+                if payload is None:
+                    return
+                try:
+                    job = P.llm.submit(reason_jobs.KIND, key, payload)
+                except QuotaExceeded:
+                    return
+            found['reasons_key'] = key
+            if job['status'] == 'done':
+                found['ai_reasons'] = job['result']['reasons']
+
         def do_GET(self):
             url = urlsplit(self.path)
             path, query = url.path, {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -393,6 +417,13 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.fail(exc)
             if path == '/api/engine':
                 return self.respond(200, {'embedding': bool(broker and broker.available())})
+            if path == '/api/reasons':
+                # The one-sentence reasons for the first result cards (rag/reasons.py), once their job is done.
+                key = re.sub(r'[^0-9a-f]', '', query.get('key', ''))[:32]
+                job = P.llm.get(key=key) if len(key) == 32 else None
+                if job and job['status'] == 'done':
+                    return self.respond(200, {'status': 'done', 'reasons': job['result']['reasons']})
+                return self.respond(200, {'status': job['status'] if job else 'unavailable'})
             if path == '/api/courses/names':
                 return self.respond(200, {'names': course_names(catalog)})
             if path == '/api/session':
@@ -492,6 +523,8 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     if found.get('labs'):
                         done = P.llm.done_results([P.guide.oneliner_key(l['id']) for l in found['labs']])
                         found['labs'] = [{**l, **({'oneliner': done[k]['oneliner'], 'areas_ko': done[k]['areas']} if (k := P.guide.oneliner_key(l['id'])) in done else {})} for l in found['labs']]
+                    if found.get('intent') == 'search' and found.get('labs') and P.llm.enabled():
+                        self.queue_reasons(found, options)
                     if found.get('intent') == 'search':
                         read = found.get('interpretation') or {}
                         found['reading'] = build_reading(interests, read.get('likes', ()), read.get('dislikes', ()), catalog, found.pop('read_courses', ()), found.pop('read_unnamed', ()))
@@ -563,7 +596,7 @@ def make_server(host, port, catalog, store, secure_cookie=False, community=None,
                     return self.respond(200, self.snapshot())
                 if path in ('/api/report', '/api/event', '/api/guide/feedback'):
                     if path == '/api/event':
-                        if body.get('name') not in ('result_open', 'summary_view', 'journey', 'wiki_view', 'dwell', 'tap', 'visit'):
+                        if body.get('name') not in ('result_open', 'summary_view', 'journey', 'wiki_view', 'dwell', 'tap', 'visit', 'reason_view'):
                             raise ValueError('기록할 수 없는 이벤트입니다.')
                         self.event(body['name'], body.get('props') if isinstance(body.get('props'), dict) else None)
                         return self.respond(200, {'ok': True})

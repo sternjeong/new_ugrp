@@ -59,6 +59,8 @@ class Platform:
         self.llm.register('wiki_pre', self.guide.validate_wiki)
         self.llm.register('evidence', self.guide.validate_evidence)
         self.llm.register('oneliner', self.guide.validate_oneliner)
+        from .rag import reasons
+        self.llm.register(reasons.KIND, reasons.validate)
         self.qna = LabQnA(store, catalog)
         self.notifier = Notifier(store, self.mailer)
         with store.db() as db:  # the new-paper alert feature was removed: drop its tables and bookkeeping
